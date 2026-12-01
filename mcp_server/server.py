@@ -1,0 +1,202 @@
+"""ResearchBridge MCP server.
+
+Tools are thin adapters over the same services as the REST API. Every result
+is the common envelope, including evidence objects and not_reported fields.
+"""
+
+from __future__ import annotations
+
+import sys
+from typing import Literal
+
+from mcp.server.mcpserver import MCPServer
+
+from app.config import get_settings
+from app.models.schemas import Envelope
+from mcp_server.service import MCPService
+
+INSTRUCTIONS = """ResearchBridge finds papers, indexes open-access PDFs and answers
+questions with verified evidence. Use search_papers first; pass the returned
+paper_id to read_paper, summarize_paper, extract_methodology, extract_results,
+ask_paper and compare_papers. Never invent citations: when a field is
+not_reported, say so. Responses use status ok, partial or error."""
+
+
+def build_server(service: MCPService) -> MCPServer:
+    mcp = MCPServer(
+        name="researchbridge",
+        version="0.1.0",
+        instructions=INSTRUCTIONS,
+    )
+
+    @mcp.tool(
+        description=(
+            "Search arXiv, OpenAlex, Semantic Scholar and Crossref for papers. "
+            "Returns ranked results with paper_id, title, authors, year, venue, "
+            "abstract snippet and link. Use paper_id with the other tools."
+        )
+    )
+    async def search_papers(
+        query: str,
+        limit: int = 10,
+        year_from: int | None = None,
+        sources: list[str] | None = None,
+    ) -> Envelope:
+        return await service.search_papers(
+            query=query,
+            limit=limit,
+            year_from=year_from,
+            sources=sources,
+        )
+
+    @mcp.tool(
+        description=(
+            "Get metadata and access status for one paper by paper_id, DOI, "
+            "arXiv id or URL. Resolves the identifier from academic sources if "
+            "the paper is not cached locally."
+        )
+    )
+    async def get_paper(paper_id: str) -> Envelope:
+        return await service.get_paper(paper_id)
+
+    @mcp.tool(
+        description=(
+            "Read indexed section text with page references. Optionally pass a "
+            "list of section names from the fixed taxonomy (abstract, "
+            "introduction, related_work, method, experiments, results, "
+            "discussion, limitations, conclusion, future_work, references, "
+            "appendix, other)."
+        )
+    )
+    async def read_paper(paper_id: str, sections: list[str] | None = None) -> Envelope:
+        return await service.read_paper(paper_id, sections)
+
+    @mcp.tool(
+        description=(
+            "Summarize one paper. mode is skim, understand or reproduce. "
+            "Every field is {status, value, evidence}; missing facts are "
+            "not_reported with no evidence."
+        )
+    )
+    async def summarize_paper(
+        paper_id: str,
+        mode: Literal["skim", "understand", "reproduce"] = "skim",
+    ) -> Envelope:
+        return await service.summarize_paper(paper_id, mode)
+
+    @mcp.tool(
+        description=(
+            "Extract algorithms, architecture, hyperparameters and training "
+            "setup with verified evidence."
+        )
+    )
+    async def extract_methodology(paper_id: str) -> Envelope:
+        return await service.extract_methodology(paper_id)
+
+    @mcp.tool(
+        description=(
+            "Extract datasets, metrics, reported values and baselines with "
+            "verified evidence. Numbers are copied verbatim from the paper."
+        )
+    )
+    async def extract_results(paper_id: str) -> Envelope:
+        return await service.extract_results(paper_id)
+
+    @mcp.tool(
+        description=(
+            "Ask a question about one paper and get a cited answer. Optionally "
+            "restrict retrieval to section names. Returns not_reported when the "
+            "paper does not answer the question. Abstract-only papers include a "
+            "warning."
+        )
+    )
+    async def ask_paper(
+        paper_id: str,
+        question: str,
+        sections: list[str] | None = None,
+    ) -> Envelope:
+        return await service.ask_paper(paper_id, question, sections)
+
+    @mcp.tool(
+        description=(
+            "Compare 2 to 6 papers by aspect. Default aspects are architecture, "
+            "dataset, metrics, results and limitations. Each cell is "
+            "{status, value, evidence} or not_reported."
+        )
+    )
+    async def compare_papers(
+        paper_ids: list[str],
+        aspects: list[str] | None = None,
+    ) -> Envelope:
+        return await service.compare_papers(paper_ids, aspects)
+
+    @mcp.resource(
+        "library://papers",
+        name="Saved papers",
+        description="The current user's saved papers with metadata.",
+        mime_type="application/json",
+    )
+    async def library_resource() -> str:
+        return await service.library_resource()
+
+    @mcp.resource(
+        "paper://{paper_id}",
+        name="Paper metadata and summary",
+        description="Metadata and a structured summary for one paper.",
+        mime_type="application/json",
+    )
+    async def paper_resource(paper_id: str) -> str:
+        return await service.paper_resource(paper_id)
+
+    @mcp.prompt(description="Plan a literature review for a topic using ResearchBridge tools.")
+    def literature_review(topic: str) -> str:
+        return (
+            f"Plan a literature review on: {topic}. Use search_papers with "
+            "several query phrasings, then compare_papers on the most relevant "
+            "2-6 papers. For each claim, cite paper_id and the evidence excerpt. "
+            "Mark anything the papers do not state as not_reported."
+        )
+
+    @mcp.prompt(description="Turn one indexed paper into an implementation plan.")
+    def implement_from_paper(paper_id: str) -> str:
+        return (
+            f"Use get_paper, read_paper, summarize_paper, extract_methodology "
+            f"and extract_results for paper_id {paper_id}. Produce an "
+            "implementation plan. Every step must be grounded in a cited "
+            "passage; call out missing details as not_reported instead of "
+            "filling them in."
+        )
+
+    @mcp.prompt(description="Improve a project using evidence from saved papers.")
+    def improve_my_project(project_context: str) -> str:
+        return (
+            "Read the library://papers resource, select 2-6 relevant papers, "
+            "and compare_papers across architecture, dataset, metrics, results "
+            "and limitations. Propose improvements only when each suggestion is "
+            "linked to a verified passage. Separate the authors' statements "
+            "from your suggestions.\n\nProject context:\n"
+            f"{project_context}"
+        )
+
+    return mcp
+
+
+def main() -> None:
+    settings = get_settings()
+    if not settings.researchbridge_api_token:
+        print(
+            "RESEARCHBRIDGE_API_TOKEN is not set. Run "
+            "python -m app.scripts.seed_demo and put the printed token in the "
+            "environment before starting the MCP server.",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+    mcp = build_server(MCPService(token=settings.researchbridge_api_token))
+    mcp.run(transport="stdio")
+
+
+mcp = build_server(MCPService())
+
+
+if __name__ == "__main__":
+    main()

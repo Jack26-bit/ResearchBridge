@@ -1,0 +1,264 @@
+from __future__ import annotations
+
+import logging
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from app.config import get_settings
+from app.db import get_session_factory
+from app.envelope import error, ok, partial
+from app.errors import AppError, IngestionPendingError
+from app.intelligence.ask import ask_paper as ask_paper_service
+from app.intelligence.compare import compare_papers as compare_papers_service
+from app.intelligence.extraction import (
+    extract_methodology as extract_methodology_service,
+)
+from app.intelligence.extraction import extract_results as extract_results_service
+from app.intelligence.extraction import summarize_paper as summarize_paper_service
+from app.models.db import User
+from app.models.schemas import (
+    Envelope,
+    IngestPendingData,
+    SearchData,
+    WarningMessage,
+)
+from app.services.auth import get_user_by_token
+from app.services.context import ServiceContext, build_context
+from app.services.library import list_library
+from app.services.papers import (
+    get_paper as get_paper_service,
+)
+from app.services.papers import (
+    get_paper_any_identifier,
+    list_sections,
+    paper_out,
+)
+from app.services.papers import (
+    search_papers as search_papers_service,
+)
+from app.services.presentation import (
+    answer_envelope,
+    compare_envelope,
+    extraction_envelope,
+    source_ref,
+    sources_for,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class MCPService:
+    """Thin adapter shared by MCP tools and resources.
+
+    Every call resolves the bearer token through the same hashed lookup as the
+    REST API and then calls the service layer. No business logic lives here.
+    """
+
+    def __init__(
+        self,
+        *,
+        token: str | None = None,
+        session_factory: async_sessionmaker[AsyncSession] | None = None,
+    ) -> None:
+        self.token = token if token is not None else get_settings().researchbridge_api_token
+        self.session_factory = session_factory
+
+    @asynccontextmanager
+    async def _context(self) -> AsyncIterator[tuple[ServiceContext, User]]:
+        factory = self.session_factory or get_session_factory()
+        async with factory() as session:
+            try:
+                user = await get_user_by_token(session, self.token)
+                context = build_context(
+                    session,
+                    user=user,
+                    session_factory=factory,
+                )
+                yield context, user
+                await session.commit()
+            except Exception:
+                await session.rollback()
+                raise
+
+    async def _call(
+        self,
+        operation: Callable[[ServiceContext, User], Awaitable[Envelope]],
+    ) -> Envelope:
+        try:
+            async with self._context() as (context, user):
+                return await operation(context, user)
+        except IngestionPendingError as exc:
+            pending = IngestPendingData(
+                paper_id=exc.paper_id,
+                job_id=exc.job_id,
+                retry_after_seconds=exc.retry_after_seconds,
+                retry_hint=(
+                    f"Retry the same tool after {exc.retry_after_seconds}s; job_id={exc.job_id}"
+                ),
+            )
+            return partial(
+                pending,
+                warnings=[WarningMessage(code="INGESTION_PENDING", message=exc.message)],
+            )
+        except AppError as exc:
+            return error(exc.code, exc.message)
+        except Exception as exc:
+            logger.exception("MCP operation failed")
+            return error("INTERNAL_ERROR", f"An unexpected server error occurred: {exc}")
+
+    async def search_papers(
+        self,
+        *,
+        query: str,
+        limit: int = 10,
+        year_from: int | None = None,
+        sources: list[str] | None = None,
+    ) -> Envelope:
+        async def operation(context: ServiceContext, _: User) -> Envelope:
+            results, warnings, papers = await search_papers_service(
+                context,
+                query=query,
+                limit=limit,
+                year_from=year_from,
+                sources=sources,
+            )
+            return ok(
+                SearchData(query=query, results=results),
+                sources=sources_for(papers),
+                warnings=warnings,
+            )
+
+        return await self._call(operation)
+
+    async def get_paper(self, paper_id: str) -> Envelope:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            paper = await get_paper_any_identifier(context, paper_id, user=user)
+            return ok(paper_out(paper), sources=[source_ref(paper)])
+
+        return await self._call(operation)
+
+    async def read_paper(self, paper_id: str, sections: list[str] | None = None) -> Envelope:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            paper = await get_paper_service(context.session, paper_id, user=user)
+            section_rows = await list_sections(context.session, paper, user)
+            if sections:
+                section_rows = [section for section in section_rows if section.name in sections]
+            return ok(
+                {"paper_id": str(paper.id), "sections": section_rows},
+                sources=[source_ref(paper)],
+            )
+
+        return await self._call(operation)
+
+    async def summarize_paper(self, paper_id: str, mode: str = "skim") -> Envelope:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            paper = await get_paper_service(context.session, paper_id, user=user)
+            outcome = await summarize_paper_service(context, paper_id, mode=mode)
+            return extraction_envelope(
+                paper,
+                outcome.data,
+                dropped=outcome.dropped,
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def extract_methodology(self, paper_id: str) -> Envelope:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            paper = await get_paper_service(context.session, paper_id, user=user)
+            outcome = await extract_methodology_service(context, paper_id)
+            return extraction_envelope(
+                paper,
+                outcome.data,
+                dropped=outcome.dropped,
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def extract_results(self, paper_id: str) -> Envelope:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            paper = await get_paper_service(context.session, paper_id, user=user)
+            outcome = await extract_results_service(context, paper_id)
+            return extraction_envelope(
+                paper,
+                outcome.data,
+                dropped=outcome.dropped,
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def ask_paper(
+        self,
+        paper_id: str,
+        question: str,
+        sections: list[str] | None = None,
+    ) -> Envelope:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            paper = await get_paper_service(context.session, paper_id, user=user)
+            outcome = await ask_paper_service(
+                context,
+                paper_id,
+                question=question,
+                sections=sections,
+            )
+            return answer_envelope(
+                paper,
+                outcome.data,
+                dropped=outcome.dropped,
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def compare_papers(
+        self, paper_ids: list[str], aspects: list[str] | None = None
+    ) -> Envelope:
+        async def operation(context: ServiceContext, _: User) -> Envelope:
+            outcome = await compare_papers_service(context, paper_ids, aspects=aspects)
+            return compare_envelope(
+                outcome.data,
+                papers=outcome.papers,
+                pending=outcome.pending,
+                dropped=outcome.dropped,
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def library_resource(self) -> str:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            rows = await list_library(context.session, user)
+            items = [
+                {
+                    "paper": paper_out(paper).model_dump(mode="json"),
+                    "saved_from": item.saved_from,
+                    "notes": item.notes,
+                    "saved_at": item.saved_at.isoformat(),
+                }
+                for item, paper in rows
+            ]
+            return ok(
+                {"items": items},
+                sources=sources_for([paper for _, paper in rows]),
+            )
+
+        return (await self._call(operation)).model_dump_json()
+
+    async def paper_resource(self, paper_id: str) -> str:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            paper = await get_paper_service(context.session, paper_id, user=user)
+            outcome = await summarize_paper_service(context, paper_id)
+            return ok(
+                {
+                    "paper": paper_out(paper).model_dump(mode="json"),
+                    "summary": outcome.data.model_dump(mode="json"),
+                },
+                sources=[source_ref(paper)],
+                warnings=outcome.warnings,
+            )
+
+        return (await self._call(operation)).model_dump_json()

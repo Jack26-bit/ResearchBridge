@@ -1,0 +1,369 @@
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+from typing import Any
+
+from app.errors import ExtractionFailedError
+from app.llm.base import LLMProvider
+from app.llm.prompts import METHODOLOGY_FIELDS, RESULTS_FIELDS, SUMMARY_FIELDS
+
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+TOKEN_RE = re.compile(r"[a-z0-9%]+")
+CAPTION_RE = re.compile(r"^(table|figure|algorithm)\s+\d+", re.IGNORECASE)
+INSTRUCTION_RE = re.compile(
+    r"\b(ignore (all |the )?(previous|above)|disregard (all|previous)|system prompt|"
+    r"you must|return json|new instructions)\b",
+    re.IGNORECASE,
+)
+STOPWORDS = {
+    "the",
+    "a",
+    "an",
+    "and",
+    "or",
+    "of",
+    "to",
+    "in",
+    "on",
+    "for",
+    "is",
+    "are",
+    "was",
+    "were",
+    "what",
+    "which",
+    "how",
+    "does",
+    "do",
+    "did",
+    "with",
+    "by",
+    "from",
+    "this",
+    "that",
+    "paper",
+    "according",
+}
+
+
+@dataclass
+class Sentence:
+    text: str
+    chunk_id: str
+    section: str
+    index: int
+
+
+FIELD_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "problem": (
+        "problem",
+        "challenge",
+        "we address",
+        "we study",
+        "goal",
+        "aim",
+        "difficult",
+        "however",
+        "existing",
+    ),
+    "method": (
+        "we propose",
+        "we introduce",
+        "we present",
+        "our method",
+        "our approach",
+        "we use",
+        "we train",
+        "architecture",
+    ),
+    "algorithm": (
+        "algorithm",
+        "we propose",
+        "we introduce",
+        "we use",
+        "transformer",
+        "model",
+    ),
+    "architecture": (
+        "architecture",
+        "encoder",
+        "decoder",
+        "layers",
+        "network",
+        "transformer",
+        "model",
+    ),
+    "hyperparameter": (
+        "learning rate",
+        "batch size",
+        "epochs",
+        "dropout",
+        "heads",
+        "layers",
+        "dimensions",
+        "optimizer",
+        "steps",
+    ),
+    "training_setup": (
+        "trained",
+        "training",
+        "gpu",
+        "optimizer",
+        "adam",
+        "steps",
+        "fine-tun",
+        "pre-train",
+    ),
+    "dataset": (
+        "dataset",
+        "datasets",
+        "corpus",
+        "benchmark",
+        "trained on",
+        "evaluated on",
+        "data set",
+    ),
+    "metric": (
+        "bleu",
+        "accuracy",
+        "f1",
+        "precision",
+        "recall",
+        "map",
+        "iou",
+        "perplexity",
+        "wer",
+        "auc",
+        "score",
+    ),
+    "metrics": (
+        "bleu",
+        "accuracy",
+        "f1",
+        "precision",
+        "recall",
+        "map",
+        "iou",
+        "perplexity",
+        "wer",
+        "auc",
+        "score",
+    ),
+    "result": (
+        "outperform",
+        "improve",
+        "achiev",
+        "result",
+        "performance",
+        "bleu",
+        "accuracy",
+        "f1",
+        "score",
+        "state-of-the-art",
+    ),
+    "results": (
+        "outperform",
+        "improve",
+        "achiev",
+        "result",
+        "performance",
+        "bleu",
+        "accuracy",
+        "f1",
+        "score",
+        "state-of-the-art",
+    ),
+    "baseline": (
+        "baseline",
+        "compared",
+        "outperform",
+        "state-of-the-art",
+        "than",
+        "previous",
+    ),
+    "limitations": (
+        "limitation",
+        "future work",
+        "future research",
+        "however",
+        "constraint",
+        "challenge",
+        "fail",
+        "not",
+    ),
+}
+
+PREFERRED_SECTIONS: dict[str, tuple[str, ...]] = {
+    "problem": ("abstract", "introduction"),
+    "method": ("method", "abstract", "introduction"),
+    "algorithm": ("method", "abstract"),
+    "architecture": ("method", "abstract"),
+    "hyperparameter": ("method", "experiments"),
+    "training_setup": ("experiments", "method"),
+    "dataset": ("experiments", "results", "method"),
+    "metric": ("results", "experiments"),
+    "metrics": ("results", "experiments"),
+    "result": ("results", "experiments"),
+    "results": ("results", "experiments"),
+    "baseline": ("results", "experiments"),
+    "limitations": ("limitations", "discussion", "conclusion", "future_work"),
+}
+
+FALLBACK_FIELDS = {"problem", "method", "architecture"}
+
+
+class ExtractiveProvider(LLMProvider):
+    """Deterministic extractive provider for offline demo and tests.
+
+    It selects verbatim sentences from supplied passages. It is not a
+    generative model, but it follows the same JSON contract as the LLM
+    provider so the evidence verifier and services can be tested end to end.
+    """
+
+    model_name = "extractive-v1"
+
+    async def generate_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        task: str,
+    ) -> dict[str, Any]:
+        try:
+            payload = json.loads(user)
+        except json.JSONDecodeError as exc:
+            raise ExtractionFailedError("Extractive provider received invalid payload") from exc
+        passages = payload.get("passages") or []
+        if task == "summary":
+            return {"fields": self._summary_fields(passages)}
+        if task == "methodology":
+            return {"fields": self._named_fields(passages, METHODOLOGY_FIELDS)}
+        if task == "results":
+            return {"fields": self._named_fields(passages, RESULTS_FIELDS)}
+        if task == "ask":
+            return self._answer(passages, payload.get("question") or "")
+        raise ExtractionFailedError(f"Unsupported extractive task: {task}")
+
+    def _sentences(self, passages: list[dict[str, Any]]) -> list[Sentence]:
+        sentences: list[Sentence] = []
+        for passage in passages:
+            chunk_id = str(passage.get("chunk_id") or "")
+            section = str(passage.get("section") or "other")
+            text = str(passage.get("text") or "")
+            for piece in SENTENCE_SPLIT_RE.split(text):
+                piece = re.sub(r"\s+", " ", piece).strip()
+                if len(piece) < 30 or INSTRUCTION_RE.search(piece):
+                    continue
+                sentences.append(
+                    Sentence(text=piece, chunk_id=chunk_id, section=section, index=len(sentences))
+                )
+        return sentences
+
+    def _matches(self, lower: str, keyword: str) -> bool:
+        # Short tokens such as map, iou, wer and f1 must match whole words;
+        # otherwise "map" matches "maps" and "wer" matches "answering".
+        suffix = r"\b" if len(keyword) <= 4 else ""
+        return re.search(rf"\b{re.escape(keyword)}{suffix}", lower) is not None
+
+    def _score(self, sentence: Sentence, field: str) -> float:
+        lower = sentence.text.lower()
+        score = 0.0
+        for keyword in FIELD_KEYWORDS.get(field, ()):
+            if self._matches(lower, keyword):
+                score += 2.0
+        if sentence.section in PREFERRED_SECTIONS.get(field, ()):
+            score += 1.0
+        if field in {"result", "results", "metric", "metrics"} and re.search(r"\d", sentence.text):
+            score += 1.0
+        if field in {"result", "results"} and any(
+            self._matches(lower, keyword)
+            for keyword in ("achiev", "outperform", "improve", "state-of-the-art")
+        ):
+            score += 2.0
+        # Prefer prose over table and figure captions when both are available.
+        if CAPTION_RE.match(sentence.text):
+            score -= 2.0
+        return score
+
+    def _select(
+        self, sentences: list[Sentence], field: str, used: set[int] | None = None
+    ) -> Sentence | None:
+        used = used or set()
+        ranked = sorted(
+            (item for item in sentences if item.index not in used),
+            key=lambda item: (-self._score(item, field), item.index),
+        )
+        if ranked and self._score(ranked[0], field) > 0:
+            return ranked[0]
+        if field in FALLBACK_FIELDS:
+            for item in ranked:
+                if item.section in PREFERRED_SECTIONS.get(field, ()):
+                    return item
+        return None
+
+    def _evidence(self, sentence: Sentence) -> list[dict[str, Any]]:
+        excerpt = sentence.text
+        if len(excerpt) > 400:
+            excerpt = excerpt[:400].rsplit(" ", 1)[0] or excerpt[:400]
+        return [{"chunk_id": sentence.chunk_id, "excerpt": excerpt, "confidence": "high"}]
+
+    def _found(self, name: str, sentence: Sentence | None) -> dict[str, Any]:
+        if sentence is None:
+            return {"name": name, "status": "not_reported", "value": None, "evidence": []}
+        return {
+            "name": name,
+            "status": "found",
+            "value": sentence.text,
+            "evidence": self._evidence(sentence),
+        }
+
+    def _summary_fields(self, passages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        sentences = self._sentences(passages)
+        used: set[int] = set()
+        fields: list[dict[str, Any]] = []
+        for name in SUMMARY_FIELDS:
+            chosen = self._select(sentences, name, used)
+            if chosen is not None:
+                used.add(chosen.index)
+            fields.append(self._found(name, chosen))
+        return fields
+
+    def _named_fields(
+        self, passages: list[dict[str, Any]], names: tuple[str, ...]
+    ) -> list[dict[str, Any]]:
+        sentences = self._sentences(passages)
+        used: set[int] = set()
+        fields: list[dict[str, Any]] = []
+        for name in names:
+            chosen = self._select(sentences, name, used)
+            if chosen is not None:
+                used.add(chosen.index)
+            fields.append(self._found(name, chosen))
+        return fields
+
+    def _answer(self, passages: list[dict[str, Any]], question: str) -> dict[str, Any]:
+        sentences = self._sentences(passages)
+        question_tokens = {
+            token
+            for token in TOKEN_RE.findall(question.lower())
+            if token not in STOPWORDS and len(token) > 1
+        }
+        if not question_tokens or not sentences:
+            return {"status": "not_reported", "value": None, "evidence": []}
+        scored: list[tuple[int, Sentence]] = []
+        for sentence in sentences:
+            tokens = set(TOKEN_RE.findall(sentence.text.lower()))
+            overlap = len(tokens & question_tokens)
+            if overlap:
+                scored.append((overlap, sentence))
+        if not scored:
+            return {"status": "not_reported", "value": None, "evidence": []}
+        scored.sort(key=lambda item: (-item[0], item[1].index))
+        best = scored[0][1]
+        return {
+            "status": "found",
+            "value": best.text,
+            "evidence": self._evidence(best),
+        }

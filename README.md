@@ -1,0 +1,104 @@
+# ResearchBridge
+
+MCP-based research intelligence for AI coding agents. This repository is the P0 backend and MCP vertical slice: academic search, PDF ingestion, pgvector retrieval, cited summaries and Q&A, comparison, REST API and MCP tools.
+
+## Prerequisites
+
+- Python 3.11+
+- Docker Desktop with Compose
+
+## Quick start
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]"
+docker compose up -d db
+Copy-Item .env.example .env
+# Edit .env: set DEMO_API_TOKEN and RESEARCHBRIDGE_API_TOKEN to the same
+# long random value, and set TOKEN_HASH_PEPPER.
+cd backend
+..\.venv\Scripts\alembic upgrade head
+..\.venv\Scripts\python -m app.scripts.seed_demo
+cd ..
+```
+
+`seed_demo` prints the user id and API token. Only the token hash is stored in `users.api_token_hash`; the plaintext token is never persisted. The MCP server reads `RESEARCHBRIDGE_API_TOKEN` from `.env`, or from the process environment.
+
+## REST API
+
+```powershell
+.\.venv\Scripts\uvicorn app.main:app --app-dir backend --reload
+```
+
+All endpoints require `Authorization: Bearer <token>` and return the common envelope (`status`, `data`, `sources`, `warnings`, `error`).
+
+```powershell
+$headers = @{ Authorization = "Bearer $env:RESEARCHBRIDGE_API_TOKEN" }
+Invoke-RestMethod "http://localhost:8000/v1/papers/search?query=attention" -Headers $headers
+```
+
+P0 routes: `/v1/papers/search`, `/v1/papers/resolve`, `/v1/papers/upload`, `/v1/papers/{id}`, `/v1/papers/{id}/sections`, `/summary`, `/methodology`, `/results`, `/ask`, `/v1/compare`, `/v1/library`, `/v1/jobs/{id}`.
+
+## MCP server
+
+The server speaks MCP over stdio and uses the same services and bearer-token lookup as REST. Run the seed script before starting it.
+
+Claude Code:
+
+```powershell
+claude mcp add researchbridge -- C:\path\to\ResearchBridge\.venv\Scripts\python.exe -m mcp_server.server
+```
+
+Generic stdio configuration (Claude Desktop-style):
+
+```json
+{
+  "mcpServers": {
+    "researchbridge": {
+      "command": "C:\\path\\to\\ResearchBridge\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "mcp_server.server"]
+    }
+  }
+}
+```
+
+OpenCode (`opencode.json`):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "researchbridge": {
+      "type": "local",
+      "command": ["C:\\path\\to\\ResearchBridge\\.venv\\Scripts\\python.exe", "-m", "mcp_server.server"],
+      "enabled": true
+    }
+  }
+}
+```
+
+Tools: `search_papers`, `get_paper`, `read_paper`, `summarize_paper`, `extract_methodology`, `extract_results`, `ask_paper`, `compare_papers`. Resources: `library://papers` and `paper://{paper_id}`. Prompts: literature review, implementation plan and project improvement.
+
+Tools wait up to 60 seconds for lazy ingestion. If indexing is still running they return `partial` with a `job_id` and retry hint; abstract-only papers answer with an `ABSTRACT_ONLY` warning.
+
+## Demo over three papers
+
+```powershell
+.\.venv\Scripts\python.exe demo\ingest_demo.py
+.\.venv\Scripts\python.exe demo\mcp_demo.py
+```
+
+`ingest_demo.py` resolves and indexes arXiv `1706.03762` (Transformer), `1810.04805` (BERT) and `2005.11401` (RAG). `mcp_demo.py` starts the real MCP server with stdio, calls `search_papers`, resolves the three papers, calls `summarize_paper` and `compare_papers`, and prints every envelope with its evidence excerpts.
+
+Search depends on public academic APIs, so a Semantic Scholar rate limit can add a `SOURCE_UNAVAILABLE` warning without failing the response.
+
+## Tests and lint
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest backend/tests -q
+.\.venv\Scripts\ruff.exe check backend/app backend/tests mcp_server demo
+```
+
+## Scope and limitations
+
+P0 only. Web app, Chrome extension, future-scope tools, `analyse_project` and `suggest_improvements` are not part of this slice. The deterministic `extractive` provider is for offline demos/tests; configure an OpenAI-compatible provider for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.

@@ -1,0 +1,197 @@
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field, model_validator
+
+EnvelopeStatus = Literal["ok", "partial", "error"]
+FieldStatus = Literal["found", "not_reported"]
+Provenance = Literal["published", "ai_suggested"]
+Confidence = Literal["high", "medium", "low"]
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+
+
+class SourceRef(BaseModel):
+    paper_id: str
+    title: str
+    url: str | None = None
+
+
+class WarningMessage(BaseModel):
+    code: str
+    message: str
+
+
+class Envelope(BaseModel):
+    status: EnvelopeStatus
+    data: Any | None = None
+    sources: list[SourceRef] = Field(default_factory=list)
+    warnings: list[WarningMessage] = Field(default_factory=list)
+    error: ErrorDetail | None = None
+
+    @model_validator(mode="after")
+    def error_matches_status(self) -> Envelope:
+        if self.status == "error" and self.error is None:
+            raise ValueError("status=error requires an error object")
+        if self.status != "error" and self.error is not None:
+            raise ValueError("error must be null unless status=error")
+        return self
+
+
+class Evidence(BaseModel):
+    paper_id: str
+    chunk_id: str
+    section: str
+    page: int | None = None
+    excerpt: str
+    provenance: Provenance
+    confidence: Confidence
+
+
+class ExtractedField(BaseModel):
+    name: str | None = None
+    status: FieldStatus
+    value: Any | None = None
+    evidence: list[Evidence] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def valid_shape(self) -> ExtractedField:
+        if self.status == "found":
+            if self.value is None or self.value == "" or not self.evidence:
+                raise ValueError("found fields require a value and evidence")
+        else:
+            if self.value is not None or self.evidence:
+                raise ValueError("not_reported fields require value=null and no evidence")
+        return self
+
+
+class SummaryData(BaseModel):
+    paper_id: str
+    mode: Literal["skim", "understand", "reproduce"]
+    fields: list[ExtractedField]
+
+
+class MethodologyData(BaseModel):
+    paper_id: str
+    fields: list[ExtractedField]
+
+
+class ResultsData(BaseModel):
+    paper_id: str
+    fields: list[ExtractedField]
+
+
+class AnswerData(BaseModel):
+    paper_id: str
+    question: str
+    status: FieldStatus
+    value: str | None = None
+    evidence: list[Evidence] = Field(default_factory=list)
+    provenance: Provenance = "ai_suggested"
+
+
+class CompareCell(BaseModel):
+    status: FieldStatus
+    value: str | None = None
+    evidence: list[Evidence] = Field(default_factory=list)
+
+
+class CompareMatrix(BaseModel):
+    papers: list[str]
+    aspects: list[str]
+    cells: dict[str, dict[str, CompareCell]]
+    summary: str
+    summary_provenance: Provenance = "ai_suggested"
+    summary_evidence: list[Evidence] = Field(default_factory=list)
+
+
+class PaperOut(BaseModel):
+    id: str
+    doi: str | None = None
+    arxiv_id: str | None = None
+    title: str
+    authors: list[dict[str, Any]]
+    year: int | None = None
+    venue: str | None = None
+    abstract: str | None = None
+    source: str
+    license: str | None = None
+    access_status: str
+    url: str | None = None
+    pdf_url: str | None = None
+    owner_id: str | None = None
+
+
+class SearchResult(BaseModel):
+    paper_id: str
+    title: str
+    authors: list[str]
+    year: int | None = None
+    venue: str | None = None
+    abstract_snippet: str | None = None
+    link: str | None = None
+    source: str
+    doi: str | None = None
+    arxiv_id: str | None = None
+
+
+class SectionOut(BaseModel):
+    id: str
+    name: str
+    ordinal: int
+    page_start: int | None = None
+    page_end: int | None = None
+    text: str
+
+
+class JobOut(BaseModel):
+    id: str
+    paper_id: str | None = None
+    status: str
+    error: str | None = None
+    created_at: str
+
+
+class LibraryItemOut(BaseModel):
+    paper: PaperOut
+    saved_from: str | None = None
+    notes: str | None = None
+    saved_at: str
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    sections: list[str] | None = None
+
+
+class CompareRequest(BaseModel):
+    paper_ids: list[str] = Field(min_length=2, max_length=6)
+    aspects: list[str] | None = None
+
+
+class ResolveRequest(BaseModel):
+    url: str | None = None
+    doi: str | None = None
+    arxiv_id: str | None = None
+
+
+class SaveLibraryRequest(BaseModel):
+    paper_id: str
+    saved_from: str = "web"
+    notes: str | None = None
+
+
+class SearchData(BaseModel):
+    query: str
+    results: list[SearchResult]
+
+
+class IngestPendingData(BaseModel):
+    paper_id: str
+    job_id: str
+    retry_after_seconds: int
+    retry_hint: str

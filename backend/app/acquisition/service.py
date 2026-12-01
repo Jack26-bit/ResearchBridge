@@ -1,0 +1,232 @@
+from __future__ import annotations
+
+import asyncio
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+import httpx
+
+from app.acquisition.arxiv import ArxivClient
+from app.acquisition.base import (
+    BaseSourceClient,
+    PaperCandidate,
+    normalize_arxiv_id,
+    normalize_doi,
+    normalize_title,
+)
+from app.acquisition.cache import TTLCache
+from app.acquisition.crossref import CrossrefClient
+from app.acquisition.openalex import OpenAlexClient
+from app.acquisition.semantic_scholar import SemanticScholarClient
+from app.config import Settings, get_settings
+from app.errors import InvalidInputError, NotFoundError
+from app.models.schemas import WarningMessage
+
+DOI_IN_URL_RE = re.compile(r"(10\.\d{4,9}/[^\s?#]+)", re.IGNORECASE)
+ARXIV_IN_URL_RE = re.compile(
+    r"arxiv\.org/(?:abs|pdf)/([^/?#]+?)(?:\.pdf)?(?:[?#]|$)", re.IGNORECASE
+)
+
+
+@dataclass
+class SearchOutcome:
+    results: list[PaperCandidate]
+    warnings: list[WarningMessage] = field(default_factory=list)
+
+
+class AcquisitionService:
+    def __init__(
+        self,
+        *,
+        settings: Settings | None = None,
+        clients: dict[str, BaseSourceClient] | None = None,
+        cache: TTLCache | None = None,
+        http_client: httpx.AsyncClient | None = None,
+    ) -> None:
+        self.settings = settings or get_settings()
+        self._owns_http = http_client is None
+        self.http = http_client or httpx.AsyncClient(
+            timeout=self.settings.http_timeout_seconds,
+            headers={"User-Agent": self.settings.user_agent},
+            follow_redirects=True,
+        )
+        self.clients = clients or {
+            "arxiv": ArxivClient(settings=self.settings, http_client=self.http),
+            "openalex": OpenAlexClient(settings=self.settings, http_client=self.http),
+            "semanticscholar": SemanticScholarClient(settings=self.settings, http_client=self.http),
+            "crossref": CrossrefClient(settings=self.settings, http_client=self.http),
+        }
+        self.cache = cache or TTLCache()
+
+    async def close(self) -> None:
+        for client in self.clients.values():
+            await client.close()
+        if self._owns_http:
+            await self.http.aclose()
+
+    async def search(
+        self,
+        query: str,
+        *,
+        limit: int = 10,
+        year_from: int | None = None,
+        sources: list[str] | None = None,
+    ) -> SearchOutcome:
+        query = query.strip()
+        if not query:
+            raise InvalidInputError("query must not be empty")
+        selected = sources or self.settings.default_search_sources
+        unknown = [source for source in selected if source not in self.clients]
+        if unknown:
+            raise InvalidInputError(f"Unknown sources: {', '.join(unknown)}")
+        if not 1 <= limit <= 50:
+            raise InvalidInputError("limit must be between 1 and 50")
+
+        cache_key = f"search:{query}:{limit}:{year_from}:{','.join(sorted(selected))}"
+        cached = await self.cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        tasks = [
+            self.clients[source].search(query, limit=limit, year_from=year_from)
+            for source in selected
+        ]
+        outcomes = await asyncio.gather(*tasks, return_exceptions=True)
+        warnings: list[WarningMessage] = []
+        candidates: list[PaperCandidate] = []
+        for source, outcome in zip(selected, outcomes, strict=True):
+            if isinstance(outcome, Exception):
+                warnings.append(
+                    WarningMessage(
+                        code="SOURCE_UNAVAILABLE",
+                        message=f"{source} did not return results: {outcome}",
+                    )
+                )
+                continue
+            candidates.extend(outcome)
+        merged = self._dedupe(candidates)[:limit]
+        result = SearchOutcome(results=merged, warnings=warnings)
+        await self.cache.set(cache_key, result)
+        return result
+
+    async def resolve_url(self, url: str) -> PaperCandidate:
+        arxiv_match = ARXIV_IN_URL_RE.search(url)
+        if arxiv_match:
+            paper = await self.get_by_arxiv(arxiv_match.group(1))
+            if paper:
+                return paper
+        doi_match = DOI_IN_URL_RE.search(url)
+        if doi_match:
+            return await self.get_by_doi(doi_match.group(1).rstrip(".,;"))
+        raise InvalidInputError("URL does not contain a supported arXiv id or DOI")
+
+    async def get_by_arxiv(self, identifier: str) -> PaperCandidate:
+        arxiv_id = normalize_arxiv_id(identifier)
+        if not arxiv_id:
+            raise InvalidInputError("Invalid arXiv id")
+        cache_key = f"arxiv:{arxiv_id}"
+        cached = await self.cache.get(cache_key)
+        if cached is not None:
+            return cached
+        candidate = await self.clients["arxiv"].get_by_id(arxiv_id)
+        if candidate is None:
+            raise NotFoundError(f"arXiv paper {arxiv_id} was not found")
+        await self.cache.set(cache_key, candidate)
+        return candidate
+
+    async def get_by_doi(self, identifier: str) -> PaperCandidate:
+        doi = normalize_doi(identifier)
+        if not doi:
+            raise InvalidInputError("Invalid DOI")
+        cache_key = f"doi:{doi}"
+        cached = await self.cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        order = ("crossref", "openalex", "semanticscholar")
+        last_error: Exception | None = None
+        for source in order:
+            try:
+                candidate = await self.clients[source].get_by_id(doi)
+            except Exception as exc:  # source failure falls through to the next source
+                last_error = exc
+                continue
+            if candidate is not None:
+                await self.cache.set(cache_key, candidate)
+                return candidate
+        if last_error is not None:
+            raise NotFoundError(f"DOI {doi} was not found in available sources")
+        raise NotFoundError(f"DOI {doi} was not found")
+
+    async def download_pdf(self, candidate: PaperCandidate) -> bytes:
+        if not candidate.pdf_url:
+            raise NotFoundError("No PDF URL is available for this paper")
+        response = await self.http.get(candidate.pdf_url)
+        response.raise_for_status()
+        content = response.content
+        if len(content) > self.settings.max_upload_bytes:
+            raise InvalidInputError("PDF exceeds the maximum allowed size")
+        if not content.startswith(b"%PDF"):
+            raise InvalidInputError("Downloaded content is not a PDF")
+        return content
+
+    def _dedupe(self, candidates: list[PaperCandidate]) -> list[PaperCandidate]:
+        merged: list[PaperCandidate] = []
+        index_by_key: dict[str, int] = {}
+        for candidate in candidates:
+            keys = self._keys(candidate)
+            existing_index = next((index_by_key[key] for key in keys if key in index_by_key), None)
+            if existing_index is None:
+                merged.append(candidate)
+                for key in keys:
+                    index_by_key[key] = len(merged) - 1
+                continue
+            merged[existing_index] = self._merge(merged[existing_index], candidate)
+            for key in self._keys(merged[existing_index]):
+                index_by_key[key] = existing_index
+        return merged
+
+    def _keys(self, candidate: PaperCandidate) -> list[str]:
+        keys = []
+        if candidate.doi:
+            keys.append(f"doi:{candidate.doi}")
+        if candidate.arxiv_id:
+            keys.append(f"arxiv:{candidate.arxiv_id}")
+        keys.append(f"title:{normalize_title(candidate.title)}:{candidate.year or ''}")
+        return keys
+
+    def _merge(self, base: PaperCandidate, other: PaperCandidate) -> PaperCandidate:
+        base.title = max((base.title, other.title), key=len)
+        if len(other.authors) > len(base.authors):
+            base.authors = other.authors
+        base.year = base.year or other.year
+        base.venue = base.venue or other.venue
+        if len(other.abstract or "") > len(base.abstract or ""):
+            base.abstract = other.abstract
+        base.doi = base.doi or other.doi
+        base.arxiv_id = base.arxiv_id or other.arxiv_id
+        base.url = base.url or other.url
+        base.pdf_url = base.pdf_url or other.pdf_url
+        base.license = base.license or other.license
+        if base.access_status != "full_text" and other.access_status == "full_text":
+            base.access_status = "full_text"
+        return base
+
+
+def parse_identifier(value: str) -> dict[str, Any]:
+    """Parse a DOI, arXiv id or URL into lookup kwargs for the service."""
+    text = value.strip()
+    arxiv_id = normalize_arxiv_id(text)
+    if arxiv_id:
+        return {"arxiv_id": arxiv_id}
+    doi = normalize_doi(text)
+    if doi:
+        return {"doi": doi}
+    arxiv_match = ARXIV_IN_URL_RE.search(text)
+    if arxiv_match:
+        return {"url": text}
+    doi_match = DOI_IN_URL_RE.search(text)
+    if doi_match:
+        return {"doi": doi_match.group(1).rstrip(".,;")}
+    return {"url": text}

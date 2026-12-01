@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "researchbridge"
+version = "0.1.0"
+description = "MCP-based research intelligence for AI coding agents"
+requires-python = ">=3.11"
+dependencies = [
+  "alembic>=1.13",
+  "asyncpg>=0.29",
+  "fastapi>=0.115",
+  "httpx>=0.27",
+  "mcp>=1.2",
+  "numpy>=1.26",
+  "pgvector>=0.3",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.5",
+  "pymupdf>=1.24",
+  "python-multipart>=0.0.9",
+  "sentence-transformers>=3.0",
+  "sqlalchemy[asyncio]>=2.0.35",
+  "uvicorn[standard]>=0.30",
+]
+
+[project.optional-dependencies]
+dev = [
+  "aiosqlite>=0.20",
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "ruff>=0.7",
+]
+
+[tool.setuptools.packages.find]
+where = ["backend", "."]
+include = ["app*", "mcp_server*"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+  "ignore::DeprecationWarning:multipart.*",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["backend", "mcp_server", "backend/tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]
+
+[tool.ruff.format]
+quote-style = "double"
