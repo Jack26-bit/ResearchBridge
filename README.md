@@ -24,6 +24,19 @@ cd ..
 
 `seed_demo` prints the user id and API token. Only the token hash is stored in `users.api_token_hash`; the plaintext token is never persisted. The MCP server reads `RESEARCHBRIDGE_API_TOKEN` from `.env`, or from the process environment.
 
+## LLM configuration
+
+The P0 default is Gemini through Google's OpenAI-compatible endpoint. Set these values in `.env`:
+
+```dotenv
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your-key
+GEMINI_MODEL=gemini-3.5-flash-lite
+LLM_REASONING_EFFORT=low
+```
+
+`LLM_API_KEY` takes precedence over `GEMINI_API_KEY` when both are set. `LLM_REASONING_EFFORT` accepts `minimal`, `low`, `medium` or `high`. Provider errors redact the key, and request headers and bodies are not logged. For offline tests and demos, set `LLM_PROVIDER=extractive`. See section 2.8 of `docs/ResearchBridge Documentation Pack.md` for all provider settings.
+
 ## REST API
 
 ```powershell
@@ -43,11 +56,14 @@ P0 routes: `/v1/papers/search`, `/v1/papers/resolve`, `/v1/papers/upload`, `/v1/
 
 The server speaks MCP over stdio and uses the same services and bearer-token lookup as REST. Run the seed script before starting it.
 
-Claude Code:
+Claude Code (Windows):
 
 ```powershell
-claude mcp add researchbridge -- C:\path\to\ResearchBridge\.venv\Scripts\python.exe -m mcp_server.server
+claude mcp add researchbridge "C:\path\to\ResearchBridge\scripts\run_mcp_server.cmd"
+claude mcp list
 ```
+
+The full Claude Code walkthrough, including troubleshooting and the verified transcript, is in [`docs/mcp-setup.md`](docs/mcp-setup.md). `scripts/run_mcp_server.cmd` sets `PYTHONPATH` and starts `python -m mcp_server.server`; using the launcher avoids PowerShell parsing `-m` as a Claude Code option.
 
 Generic stdio configuration (Claude Desktop-style):
 
@@ -55,8 +71,7 @@ Generic stdio configuration (Claude Desktop-style):
 {
   "mcpServers": {
     "researchbridge": {
-      "command": "C:\\path\\to\\ResearchBridge\\.venv\\Scripts\\python.exe",
-      "args": ["-m", "mcp_server.server"]
+      "command": "C:\\path\\to\\ResearchBridge\\scripts\\run_mcp_server.cmd"
     }
   }
 }
@@ -70,7 +85,7 @@ OpenCode (`opencode.json`):
   "mcp": {
     "researchbridge": {
       "type": "local",
-      "command": ["C:\\path\\to\\ResearchBridge\\.venv\\Scripts\\python.exe", "-m", "mcp_server.server"],
+      "command": ["C:\\path\\to\\ResearchBridge\\scripts\\run_mcp_server.cmd"],
       "enabled": true
     }
   }
@@ -101,4 +116,4 @@ Search depends on public academic APIs, so a Semantic Scholar rate limit can add
 
 ## Scope and limitations
 
-P0 only. Web app, Chrome extension, future-scope tools, `analyse_project` and `suggest_improvements` are not part of this slice. The deterministic `extractive` provider is for offline demos/tests; configure an OpenAI-compatible provider for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.
+P0 only. Web app, Chrome extension, future-scope tools, `analyse_project` and `suggest_improvements` are not part of this slice. The deterministic `extractive` provider is for offline demos/tests; Gemini or another configured provider is required for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. Figure and table captions are excluded from indexed body sections; section detection is still heuristic. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.

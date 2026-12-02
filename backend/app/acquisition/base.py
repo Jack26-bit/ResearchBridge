@@ -11,6 +11,7 @@ import httpx
 
 from app.config import Settings, get_settings
 from app.errors import RateLimitedError
+from app.retry import backoff_seconds, retry_after_seconds
 
 ARXIV_ID_RE = re.compile(r"^(?:[a-z-]+(?:\.[A-Z]{2})?/\d{7}|\d{4}\.\d{4,5})$")
 DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$", re.IGNORECASE)
@@ -104,21 +105,35 @@ class BaseSourceClient(ABC):
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
     ) -> httpx.Response:
-        await self._throttle()
+        max_attempts = 3
         last_error: Exception | None = None
-        for attempt in range(2):
+        for attempt in range(max_attempts):
+            await self._throttle()
             try:
                 response = await self.http.get(url, params=params, headers=headers)
             except httpx.HTTPError as exc:
                 last_error = exc
-                if attempt == 0:
-                    await asyncio.sleep(1.0)
+                if attempt + 1 < max_attempts:
+                    await asyncio.sleep(backoff_seconds(attempt))
                     continue
                 raise
             if response.status_code == 429:
+                if attempt + 1 < max_attempts:
+                    await asyncio.sleep(
+                        retry_after_seconds(
+                            response.headers.get("Retry-After"),
+                            default=float(self.settings.retry_after_seconds),
+                        )
+                    )
+                    continue
                 raise RateLimitedError(f"{self.name} rate limit reached")
-            if response.status_code >= 500 and attempt == 0:
-                await asyncio.sleep(1.0)
+            if response.status_code >= 500 and attempt + 1 < max_attempts:
+                await asyncio.sleep(
+                    retry_after_seconds(
+                        response.headers.get("Retry-After"),
+                        default=backoff_seconds(attempt),
+                    )
+                )
                 continue
             response.raise_for_status()
             return response

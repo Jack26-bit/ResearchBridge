@@ -14,6 +14,7 @@ from app.acquisition.openalex import OpenAlexClient, reconstruct_abstract
 from app.acquisition.semantic_scholar import SemanticScholarClient
 from app.acquisition.service import AcquisitionService
 from app.config import Settings
+from app.errors import RateLimitedError
 
 ARXIV_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
@@ -236,4 +237,83 @@ async def test_service_reports_source_failure_as_warning():
     outcome = await service.search("x", sources=["arxiv"])
     assert outcome.results == []
     assert outcome.warnings[0].code == "SOURCE_UNAVAILABLE"
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_acquisition_retries_429_and_respects_retry_after(monkeypatch):
+    sleeps: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+
+    monkeypatch.setattr("app.acquisition.base.asyncio.sleep", fake_sleep)
+    calls = 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(429, headers={"Retry-After": "2"})
+        return httpx.Response(200, text=ARXIV_XML)
+
+    http = make_client(handler)
+    client = ArxivClient(settings=Settings(retry_after_seconds=5), http_client=http)
+    client.min_interval_seconds = 0
+    results = await client.search("attention", limit=1)
+    assert len(results) == 1
+    assert calls == 2
+    assert sleeps == [2.0]
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_acquisition_raises_rate_limited_after_429_retries(monkeypatch):
+    sleeps: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+
+    monkeypatch.setattr("app.acquisition.base.asyncio.sleep", fake_sleep)
+    calls = 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(429, headers={"Retry-After": "1"})
+
+    http = make_client(handler)
+    client = ArxivClient(settings=Settings(retry_after_seconds=5), http_client=http)
+    client.min_interval_seconds = 0
+    with pytest.raises(RateLimitedError):
+        await client.search("attention")
+    assert calls == 3
+    assert sleeps == [1.0, 1.0]
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_acquisition_retries_5xx_with_exponential_backoff(monkeypatch):
+    sleeps: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+
+    monkeypatch.setattr("app.acquisition.base.asyncio.sleep", fake_sleep)
+    calls = 0
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(503)
+        return httpx.Response(200, text=ARXIV_XML)
+
+    http = make_client(handler)
+    client = ArxivClient(settings=Settings(), http_client=http)
+    client.min_interval_seconds = 0
+    results = await client.search("attention", limit=1)
+    assert len(results) == 1
+    assert calls == 2
+    assert sleeps == [1.0]
     await http.aclose()

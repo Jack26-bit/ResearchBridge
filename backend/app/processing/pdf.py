@@ -9,6 +9,18 @@ import fitz
 from app.errors import ExtractionFailedError
 from app.processing.sections import map_section_name
 
+# Captions are prose-like and often use the body font, so their label is the
+# reliable signal. Requiring punctuation after the number avoids treating body
+# references such as "Table 2 summarizes ..." as captions.
+_CAPTION_RE = re.compile(
+    r"^(?:figure|fig\.?|table)\s+[A-Z]?\d+(?:\.\d+)?\s*[:.\-\u2013\u2014]\s+\S",
+    re.IGNORECASE,
+)
+
+
+def _is_caption(text: str) -> bool:
+    return bool(_CAPTION_RE.match(text.strip()))
+
 
 @dataclass
 class PageSegment:
@@ -182,6 +194,11 @@ def extract_pdf(content: bytes) -> ExtractedDocument:
 
         for page_number in range(1, document.page_count + 1):
             for block in page_blocks.get(page_number, []):
+                if _is_caption(block.text):
+                    # Captions describe figures and tables; keeping them in the
+                    # current section makes retrieval quote table labels as if
+                    # they were findings. They are not part of the body prose.
+                    continue
                 if _looks_like_heading(block, body_size):
                     mapped = map_section_name(block.text)
                     flush()

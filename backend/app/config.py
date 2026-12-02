@@ -50,9 +50,15 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.openai.com/v1"
     llm_api_key: str = ""
     llm_model: str = "gpt-4o-mini"
+    llm_reasoning_effort: str | None = None
     llm_temperature: float = 0.0
     llm_max_tokens: int = 1800
     llm_timeout_seconds: float = 60.0
+
+    # Gemini's OpenAI-compatible endpoint. LLM_API_KEY takes precedence when set.
+    gemini_api_key: str = ""
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     # Academic source APIs
     semantic_scholar_api_key: str = ""

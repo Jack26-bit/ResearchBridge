@@ -92,7 +92,7 @@ The MCP server is a thin adapter. It calls the same service layer as the REST AP
 | D6 | Provenance | Every item tagged published or ai\_suggested | Separates author claims from our inference |
 | D7 | MCP transport | stdio for local clients, streamable HTTP for hosted | Covers Claude Code and OpenCode |
 | D8 | Extraction | PyMuPDF first, optional GROBID later | Start simple, upgrade if section detection is weak |
-| D9 | LLM access | Behind a provider interface; default is an env-configured OpenAI-compatible provider, with a deterministic extractive provider for local tests/demo | Swap models without rebuilding; no direct SDK calls |
+| D9 | LLM access | Behind a provider interface; Gemini through its OpenAI-compatible endpoint, generic OpenAI-compatible endpoints, and a deterministic extractive provider for local tests/demo | Swap models without rebuilding; no direct SDK calls |
 | D10 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` by default, 384 dimensions; the model name is stored on every chunk | Reproducible retrieval; schema dimension is explicit |
 | D11 | Authentication | Bearer tokens hashed in `users`; one lookup path for REST and MCP. Registration/login are P1 | No special-case demo auth path |
 | D12 | Ingestion | Lazy, cached ingestion; MCP waits up to 60 seconds, then returns `partial` with `job_id` and a retry hint | Keeps agent calls bounded while allowing first-use ingestion |
@@ -124,7 +124,7 @@ The MCP server is a thin adapter. It calls the same service layer as the REST AP
 ### 1.9 Open questions
 
 - Verify the Paper2Agent publication details (Nature, 16 September 2026) against the primary source before citing them.
-- Which hosted LLM provider and budget will the team use for production? P0 defaults to an env-configured OpenAI-compatible endpoint and a deterministic extractive provider for local demo/tests.
+- Production LLM budget: P0 uses Gemini through its OpenAI-compatible endpoint; the deterministic extractive provider remains available for offline tests/demo.
 - Hosting for the backend and database: local demo or deployed?
 - Which MCP configuration does Google Antigravity support? (P2)
 
@@ -197,11 +197,24 @@ Executable paper agents, redistribution of restricted full text, a mobile app, a
 
 ### 2.7 Known P0 limitations
 
-- The deterministic extractive provider copies verbatim sentences. It is suitable for offline tests and demos, but a configured OpenAI-compatible provider is required for production-quality summaries.
+- The deterministic extractive provider copies verbatim sentences. It is suitable for offline tests and demos, but Gemini or another configured provider is required for production-quality summaries.
 - Ingestion runs as an in-process background task, not a durable queue. A process restart can leave a queued job unfinished; retrying the paper starts a new job.
 - Search depends on public academic APIs. A source rate limit produces a `SOURCE_UNAVAILABLE` warning and results from the other sources.
-- Section detection is heuristic. Table headers and unusual layouts may land in `other`, and page ranges come from the source PDF.
+- Source and LLM HTTP calls make up to three attempts on 429 and 5xx responses. `Retry-After` is honoured when present, with exponential backoff and a 60-second cap.
+- Section detection is heuristic. Figure and table captions are excluded from body sections; unusual layouts may still land in `other`, and page ranges come from the source PDF.
 - P0 has a seeded user and bearer token only; registration and login are P1.
+
+### 2.8 LLM provider configuration
+
+The hosted provider is Gemini through Google's OpenAI-compatible endpoint:
+
+- `LLM_PROVIDER=gemini`
+- `GEMINI_API_KEY` or `LLM_API_KEY` (the latter takes precedence when both are set)
+- `GEMINI_BASE_URL` (default `https://generativelanguage.googleapis.com/v1beta/openai/`)
+- `GEMINI_MODEL` (default `gemini-3.5-flash-lite`)
+- `LLM_REASONING_EFFORT` (optional: `minimal`, `low`, `medium` or `high`)
+
+Keys come only from the environment. Provider errors redact the key, and the provider never logs request headers or bodies. Set `LLM_PROVIDER=extractive` for offline tests and demos.
 
 ## 3. MCP Tool Specifications
 

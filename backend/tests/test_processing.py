@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import math
+import re
+from pathlib import Path
 
 import fitz
 import pytest
@@ -39,6 +41,31 @@ def make_pdf() -> bytes:
         ("[1] A. Example. A paper. 2020.", 10),
     ]:
         page2.insert_text((72, y), text, fontsize=size)
+        y += 28
+    data = document.tobytes()
+    document.close()
+    return data
+
+
+def make_caption_pdf() -> bytes:
+    document = fitz.open()
+    page = document.new_page()
+    y = 72
+    lines = [
+        ("Caption Study", 20),
+        ("Abstract", 14),
+        ("This paper studies captions in research papers.", 10),
+        ("1 Method", 14),
+        ("We propose a two-stage retrieval method.", 10),
+        ("Figure 1: A diagram of the retrieval method.", 10),
+        ("The method uses a verifier after retrieval.", 10),
+        ("Table 1: Results on the held-out test set.", 10),
+        ("Table 1 shows the main results.", 10),
+        ("2 Results", 14),
+        ("The method reaches 91.2% accuracy.", 10),
+    ]
+    for text, size in lines:
+        page.insert_text((72, y), text, fontsize=size)
         y += 28
     data = document.tobytes()
     document.close()
@@ -133,3 +160,80 @@ async def test_hash_embeddings_are_deterministic_and_normalised():
     assert len(first) == 384
     assert math.isclose(sum(value * value for value in first), 1.0, rel_tol=1e-6)
     assert provider.model_name == "hash-bow-384"
+
+
+CAPTION_LINE_RE = re.compile(
+    r"^(?:figure|fig\.?|table)\s+[A-Z]?\d+(?:\.\d+)?\s*[:.\-\u2013\u2014]\s+\S",
+    re.IGNORECASE,
+)
+
+DEMO_PDFS = {
+    "transformer": (
+        Path(__file__).resolve().parents[1]
+        / ".data"
+        / "pdfs"
+        / "e77f26ca-5a82-481c-bf67-18ceaacf9442.pdf"
+    ),
+    "bert": (
+        Path(__file__).resolve().parents[1]
+        / ".data"
+        / "pdfs"
+        / "2e76c398-fd7c-4762-89ca-49b225429fd8.pdf"
+    ),
+    "rag": (
+        Path(__file__).resolve().parents[1]
+        / ".data"
+        / "pdfs"
+        / "1587c145-184f-4a59-a314-5a72b6502f33.pdf"
+    ),
+}
+
+
+@pytest.fixture(scope="module")
+def demo_documents():
+    missing = [str(path) for path in DEMO_PDFS.values() if not path.exists()]
+    if missing:
+        pytest.skip(f"demo PDFs are not present: {', '.join(missing)}")
+    return {label: extract_pdf(path.read_bytes()) for label, path in DEMO_PDFS.items()}
+
+
+def test_extract_pdf_excludes_figure_and_table_captions():
+    document = extract_pdf(make_caption_pdf())
+    text = "\n".join(section.text for section in document.sections)
+
+    assert "Figure 1: A diagram of the retrieval method." not in text
+    assert "Table 1: Results on the held-out test set." not in text
+    assert "Table 1 shows the main results." in text
+    assert "The method uses a verifier after retrieval." in text
+    assert not any(CAPTION_LINE_RE.match(line) for line in text.splitlines())
+
+
+def test_demo_papers_exclude_captions_from_body_sections(demo_documents):
+    captions = {
+        "transformer": (
+            "Figure 1: The Transformer - model architecture.",
+            "Table 3: Variations on the Transformer architecture.",
+        ),
+        "bert": (
+            "Figure 1: Overall pre-training",
+            "Table 5: Ablation over the pre-training tasks",
+            "Table 7: CoNLL-2003 Named Entity Recognition",
+        ),
+        "rag": (
+            "Figure 1: Overview of our approach.",
+            "Table 4: Human assessments for the Jeopardy Question Generation Task.",
+            "Table 5: Ratio of distinct to total tri-grams for generation tasks.",
+        ),
+    }
+    body_references = {
+        "transformer": "Table 2 summarizes our results",
+        "bert": "Table 2 shows top leaderboard entries",
+        "rag": "Table 1 shows results for RAG",
+    }
+
+    for label, document in demo_documents.items():
+        text = "\n".join(section.text for section in document.sections)
+        assert not any(CAPTION_LINE_RE.match(line) for line in text.splitlines()), label
+        for caption in captions[label]:
+            assert caption not in text, (label, caption)
+        assert body_references[label] in text, label
