@@ -191,12 +191,14 @@ def _cell_for(entry: _PaperData, aspect: str) -> CompareCell:
         return _cell_from_fields(
             _find(entry.methodology, "architecture") or _find(entry.methodology, "algorithm")
         )
+    # Summary fields are curated from a wider retrieval set and read better in a
+    # matrix; results extraction is the fallback when the summary has no value.
     if aspect == "dataset":
-        return _cell_from_fields(_find(entry.results, "dataset") or _find(entry.summary, "dataset"))
+        return _cell_from_fields(_find(entry.summary, "dataset") or _find(entry.results, "dataset"))
     if aspect == "metrics":
-        return _cell_from_fields(_find(entry.results, "metric") or _find(entry.summary, "metrics"))
+        return _cell_from_fields(_find(entry.summary, "metrics") or _find(entry.results, "metric"))
     if aspect == "results":
-        return _cell_from_fields(_find(entry.results, "result") or _find(entry.summary, "results"))
+        return _cell_from_fields(_find(entry.summary, "results") or _find(entry.results, "result"))
     return _cell_from_fields(_find(entry.summary, "limitations"))
 
 

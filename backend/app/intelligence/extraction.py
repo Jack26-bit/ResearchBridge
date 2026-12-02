@@ -61,8 +61,7 @@ METHODOLOGY_QUERIES = (
 )
 
 RESULTS_QUERIES = (
-    # `other` is a fallback for body text that section detection could not map.
-    ("dataset benchmark corpus used for evaluation", ("experiments", "results", "other")),
+    ("dataset benchmark corpus used for evaluation", ("experiments", "results")),
     ("metric BLEU accuracy F1 precision recall mAP", ("results", "experiments")),
     ("reported result value performance score", ("results",)),
     ("baseline comparison state of the art previous methods", ("results", "experiments")),

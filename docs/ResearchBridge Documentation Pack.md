@@ -291,7 +291,7 @@ Executable paper agents, redistribution of restricted full text, a mobile app, a
 
 - Input: paper\_ids (2 to 6), aspects (default: architecture, dataset, metrics, results, limitations).
 - Output: a matrix of papers by aspect. Each cell uses `{status, value, evidence}`; missing cells are `not_reported`. A short summary of key differences is labelled ai\_suggested and is derived only from verified cells.
-- P0 derives cells from the cached summary, methodology and results extractions. It does not make a separate comparison LLM call, which keeps the matrix reproducible and cheap.
+- P0 derives cells from the cached summary, methodology and results extractions. For dataset, metrics and results it prefers the summary field and falls back to results extraction when the summary value is missing. It does not make a separate comparison LLM call, which keeps the matrix reproducible and cheap.
 
 ### 3.4 MCP resources and prompts
 
