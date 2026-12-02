@@ -222,22 +222,41 @@ async def _collect_passages(
 ) -> list[dict[str, Any]]:
     seen: set[uuid.UUID] = set()
     retrieved: list[RetrievedChunk] = []
+    per_query: list[list[RetrievedChunk]] = []
     for query, sections in queries.values():
-        chunks = await retrieve_chunks(
-            context.session,
-            context.embeddings,
-            query,
-            paper_ids=[paper_id],
-            sections=list(sections) if sections else None,
-            limit=2,
+        per_query.append(
+            await retrieve_chunks(
+                context.session,
+                context.embeddings,
+                query,
+                paper_ids=[paper_id],
+                sections=list(sections) if sections else None,
+                limit=2,
+            )
         )
+
+    # Give every query one slot before filling the remaining budget with
+    # second choices. Otherwise early queries can consume the whole cap and
+    # starve later fields such as limitations.
+    for chunks in per_query:
         for item in chunks:
             if item.chunk.id in seen:
                 continue
             seen.add(item.chunk.id)
             retrieved.append(item)
+            break
+
+    for chunks in per_query:
+        for item in chunks:
+            if item.chunk.id in seen:
+                continue
+            seen.add(item.chunk.id)
+            retrieved.append(item)
+            if len(retrieved) >= 10:
+                break
         if len(retrieved) >= 10:
             break
+
     return [
         {
             "chunk_id": str(item.chunk.id),

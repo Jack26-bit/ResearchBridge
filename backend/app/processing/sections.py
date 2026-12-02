@@ -56,12 +56,19 @@ def _normalise_heading(text: str) -> str:
     return re.sub(r"\s+", " ", value).strip()
 
 
+def _matches_phrase(normalised: str, phrase: str) -> bool:
+    # Word boundaries stop "abstractive" matching "abstract"; the optional
+    # plural keeps headings such as "Limitations" and "Methods" working.
+    pattern = rf"\b{re.escape(phrase)}(?:s|es)?\b"
+    return re.search(pattern, normalised) is not None
+
+
 def map_section_name(heading: str) -> str | None:
     normalised = _normalise_heading(heading)
     if not normalised:
         return None
     for section, phrases in _HEADING_RULES:
-        if any(phrase in normalised for phrase in phrases):
+        if any(_matches_phrase(normalised, phrase) for phrase in phrases):
             return section
     return None
 

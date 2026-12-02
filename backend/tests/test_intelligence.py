@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import uuid
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -10,12 +12,16 @@ from app.intelligence.ask import ask_paper
 from app.intelligence.compare import compare_papers
 from app.intelligence.evidence import EvidenceVerifier
 from app.intelligence.extraction import (
+    SUMMARY_QUERIES,
+    _collect_passages,
     extract_methodology,
     extract_results,
     summarize_paper,
 )
+from app.intelligence.retrieval import RetrievedChunk
 from app.llm.base import LLMProvider
 from app.llm.extractive import ExtractiveProvider, Sentence
+from app.llm.prompts import system_prompt
 from app.models.db import Chunk, Paper, Section
 from app.models.schemas import Envelope
 from app.processing.chunking import chunk_text
@@ -178,6 +184,49 @@ class FakeSupportProvider(LLMProvider):
                 }
             )
         return {"results": results}
+
+
+def test_summary_prompt_defines_limitations_as_own_future_work():
+    prompt = system_prompt("summary", "skim").lower()
+    assert "future-work statement" in prompt
+    assert "limitations of prior work" in prompt
+
+
+@pytest.mark.asyncio
+async def test_summary_passages_include_limitations_query(db_session, monkeypatch):
+    calls: list[tuple[str, tuple[str, ...]]] = []
+
+    async def fake_retrieve(
+        session,
+        embeddings,
+        query,
+        *,
+        paper_ids=None,
+        sections=None,
+        limit=8,
+    ):
+        section = (sections or ["other"])[0]
+        calls.append((query, tuple(sections or ())))
+        return [
+            RetrievedChunk(
+                chunk=SimpleNamespace(
+                    id=uuid.uuid4(),
+                    text=f"{section} passage {index}",
+                    page_start=1,
+                ),
+                section_name=section,
+                score=0.0,
+            )
+            for index in range(2)
+        ]
+
+    monkeypatch.setattr("app.intelligence.extraction.retrieve_chunks", fake_retrieve)
+    context = make_context(db_session)
+    passages = await _collect_passages(context, uuid.uuid4(), SUMMARY_QUERIES)
+
+    assert any(call[0] == SUMMARY_QUERIES["limitations"][0] for call in calls)
+    assert any(passage["section"] == "limitations" for passage in passages)
+    assert len(passages) == 10
 
 
 @pytest.mark.asyncio

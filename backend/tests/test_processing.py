@@ -94,6 +94,9 @@ def test_section_taxonomy_mapping():
     assert map_section_name("References") == "references"
     assert map_section_name("Appendix A") == "appendix"
     assert map_section_name("A Random Heading") is None
+    assert map_section_name("3.2 Abstractive Question Answering") is None
+    assert map_section_name("Limitations") == "limitations"
+    assert map_section_name("Methods") == "method"
 
 
 def test_extract_pdf_sections_and_pages():
