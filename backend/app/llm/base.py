@@ -19,15 +19,22 @@ class LLMProvider(ABC):
         system: str,
         user: str,
         task: str,
+        temperature: float | None = None,
     ) -> dict[str, Any]:
         raise NotImplementedError
 
-    async def judge_support(self, *, items: list[dict[str, Any]]) -> dict[str, Any]:
+    async def judge_support(
+        self,
+        *,
+        items: list[dict[str, Any]],
+        temperature: float | None = None,
+    ) -> dict[str, Any]:
         """Ask the provider whether excerpts directly support extracted values."""
         return await self.generate_json(
             system=SUPPORT_SYSTEM_PROMPT,
             user=support_payload(items),
             task="evidence_support",
+            temperature=temperature,
         )
 
     async def close(self) -> None:

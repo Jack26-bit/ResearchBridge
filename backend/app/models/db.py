@@ -6,6 +6,7 @@ from typing import Any
 
 from sqlalchemy import (
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -17,6 +18,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.config import get_settings
+from app.llm.prompts import SUPPORT_PROMPT_VERSION
 from app.models.types import EmbeddingVector, JSONType
 
 
@@ -112,12 +114,28 @@ class Extraction(Base):
     content: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False)
     model: Mapped[str] = mapped_column(String(255), nullable=False)
     prompt_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    support_prompt_version: Mapped[str] = mapped_column(
+        String(64),
+        nullable=False,
+        default=SUPPORT_PROMPT_VERSION,
+        server_default=SUPPORT_PROMPT_VERSION,
+    )
+    temperature: Mapped[float] = mapped_column(
+        Float, nullable=False, default=0.0, server_default="0.0"
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
     )
 
     __table_args__ = (
-        UniqueConstraint("paper_id", "kind", "prompt_version", name="uq_extractions_cache"),
+        UniqueConstraint(
+            "paper_id",
+            "kind",
+            "prompt_version",
+            "support_prompt_version",
+            "model",
+            name="uq_extractions_cache",
+        ),
     )
 
 

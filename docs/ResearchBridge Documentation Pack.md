@@ -387,8 +387,10 @@ CREATE TABLE extractions (
   content JSONB NOT NULL,         -- items, each with an evidence object
   model TEXT NOT NULL,
   prompt_version TEXT NOT NULL,
+  support_prompt_version TEXT NOT NULL,
+  temperature DOUBLE PRECISION NOT NULL DEFAULT 0.0,
   created_at TIMESTAMPTZ DEFAULT now(),
-  UNIQUE (paper_id, kind, prompt_version)
+  UNIQUE (paper_id, kind, prompt_version, support_prompt_version, model)
 );
 
 CREATE TABLE library_items (
@@ -641,7 +643,7 @@ See docs/ for the PRD, PDR and tool specs. Business logic lives in backend/app/s
 6. All tool and API responses use the common envelope: status (ok, partial, error), data, sources, warnings, error.
 7. Copy numbers from papers verbatim with units. Do not round or recompute.
 8. LLM calls go through the provider interface in backend/app/llm. No direct SDK calls elsewhere.
-9. Prompts are versioned. Changing a prompt means bumping prompt_version and rerunning eval/.
+9. Prompts are versioned. Changing a prompt means bumping prompt_version and rerunning eval/. Every extraction stores its model, extraction prompt version, support prompt version and temperature; extraction and support judging run at temperature 0.
 10. API tokens are stored hashed in users and checked through the normal hash lookup. Never accept a plaintext token comparison.
 11. MCP tools wait up to 60 seconds for lazy ingestion, then return partial with job_id and a retry hint. abstract_only papers answer from the abstract with a warning.
 

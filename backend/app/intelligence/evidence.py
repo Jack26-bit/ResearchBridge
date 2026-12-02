@@ -35,6 +35,7 @@ class AnswerVerification:
 
 CONTEXT_BEFORE = 800
 CONTEXT_AFTER = 300
+SUPPORT_TEMPERATURE = 0.0
 
 
 def normalise_text(value: str) -> str:
@@ -151,7 +152,7 @@ class EvidenceVerifier:
     async def _support_verdicts(self, items: list[dict[str, Any]]) -> dict[str, bool]:
         if not items:
             return {}
-        response = await self.llm.judge_support(items=items)
+        response = await self.llm.judge_support(items=items, temperature=SUPPORT_TEMPERATURE)
         raw_results = response.get("results") if isinstance(response, dict) else None
         verdicts: dict[str, bool] = {}
         if isinstance(raw_results, list):

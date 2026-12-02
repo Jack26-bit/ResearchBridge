@@ -10,9 +10,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic import op
 from pgvector.sqlalchemy import Vector
 from sqlalchemy.dialects import postgresql
+
+from alembic import op
 
 revision: str = "0001_initial"
 down_revision: str | None = None
@@ -149,9 +150,7 @@ def upgrade() -> None:
         ),
         sa.ForeignKeyConstraint(["paper_id"], ["papers.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint(
-            "paper_id", "kind", "prompt_version", name="uq_extractions_cache"
-        ),
+        sa.UniqueConstraint("paper_id", "kind", "prompt_version", name="uq_extractions_cache"),
     )
     op.create_index("ix_extractions_paper_id", "extractions", ["paper_id"], unique=False)
 

@@ -31,6 +31,7 @@ from app.services.ingestion import ensure_ingested
 from app.services.papers import get_paper
 
 SummaryMode = Literal["skim", "understand", "reproduce"]
+EXTRACTION_TEMPERATURE = 0.0
 
 SUMMARY_QUERIES: dict[str, tuple[str, tuple[str, ...] | None]] = {
     "problem": ("research problem motivation challenge addressed", ("abstract", "introduction")),
@@ -144,6 +145,8 @@ async def _run_extraction(
             Extraction.paper_id == paper.id,
             Extraction.kind == kind,
             Extraction.prompt_version == version,
+            Extraction.support_prompt_version == SUPPORT_PROMPT_VERSION,
+            Extraction.model == context.llm.model_name,
         )
     )
     if cached is not None:
@@ -279,7 +282,12 @@ async def _generate_fields(
     last_error: Exception | None = None
     for attempt in range(2):
         try:
-            raw = await context.llm.generate_json(system=system, user=user, task=task)
+            raw = await context.llm.generate_json(
+                system=system,
+                user=user,
+                task=task,
+                temperature=EXTRACTION_TEMPERATURE,
+            )
             fields = raw.get("fields")
             if not isinstance(fields, list) or not all(isinstance(item, dict) for item in fields):
                 raise ValueError("LLM response must contain a fields list")
@@ -392,6 +400,8 @@ async def _save_extraction(
             content=content,
             model=context.llm.model_name,
             prompt_version=version,
+            support_prompt_version=SUPPORT_PROMPT_VERSION,
+            temperature=EXTRACTION_TEMPERATURE,
         )
     )
     await context.session.commit()

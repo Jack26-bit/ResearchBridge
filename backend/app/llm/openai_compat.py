@@ -38,6 +38,7 @@ class OpenAICompatibleProvider(LLMProvider):
         system: str,
         user: str,
         task: str,
+        temperature: float | None = None,
     ) -> dict[str, Any]:
         if not self.settings.llm_api_key:
             raise ExtractionFailedError(
@@ -51,7 +52,7 @@ class OpenAICompatibleProvider(LLMProvider):
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
-            "temperature": self.settings.llm_temperature,
+            "temperature": (self.settings.llm_temperature if temperature is None else temperature),
             "max_tokens": self.settings.llm_max_tokens,
             "response_format": {"type": "json_object"},
         }

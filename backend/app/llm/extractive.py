@@ -230,6 +230,7 @@ class ExtractiveProvider(LLMProvider):
         system: str,
         user: str,
         task: str,
+        temperature: float | None = None,
     ) -> dict[str, Any]:
         try:
             payload = json.loads(user)
@@ -246,7 +247,12 @@ class ExtractiveProvider(LLMProvider):
             return self._answer(passages, payload.get("question") or "")
         raise ExtractionFailedError(f"Unsupported extractive task: {task}")
 
-    async def judge_support(self, *, items: list[dict[str, Any]]) -> dict[str, Any]:
+    async def judge_support(
+        self,
+        *,
+        items: list[dict[str, Any]],
+        temperature: float | None = None,
+    ) -> dict[str, Any]:
         """Deterministic support check for the offline provider.
 
         The real providers use the support prompt. This provider copies the

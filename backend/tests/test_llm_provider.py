@@ -60,6 +60,28 @@ async def test_gemini_provider_uses_compatible_endpoint_and_reasoning_effort():
 
 
 @pytest.mark.asyncio
+async def test_provider_honours_explicit_zero_temperature():
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["payload"] = json.loads(request.content)
+        return completion_response()
+
+    client = make_client(handler)
+    settings = Settings(
+        _env_file=None,
+        llm_provider="gemini",
+        gemini_api_key="gemini-test-key",
+        llm_temperature=0.7,
+    )
+    provider = GeminiProvider(settings=settings, http_client=client)
+    await provider.generate_json(system="system", user="{}", task="summary", temperature=0.0)
+    await client.aclose()
+
+    assert captured["payload"]["temperature"] == 0.0
+
+
+@pytest.mark.asyncio
 async def test_openai_provider_omits_reasoning_effort_when_unset():
     captured: dict[str, object] = {}
 
