@@ -13,6 +13,7 @@ from app.llm.prompts import (
     METHODOLOGY_FIELDS,
     RESULTS_FIELDS,
     SUMMARY_FIELDS,
+    SUPPORT_PROMPT_VERSION,
     prompt_version,
     system_prompt,
     user_payload,
@@ -177,6 +178,7 @@ async def _run_extraction(
         content = {
             "fields": [item.model_dump(mode="json") for item in fields],
             "verification_dropped": 0,
+            "verification_prompt_version": SUPPORT_PROMPT_VERSION,
             "no_passages": True,
         }
         await _save_extraction(context, paper.id, kind, version, content)
@@ -194,12 +196,13 @@ async def _run_extraction(
 
     raw_fields = await _generate_fields(context, task, mode, passages)
     ordered = _normalise_fields(raw_fields, expected_fields, single_value=single_value)
-    verifier = EvidenceVerifier(context.session, paper.id)
+    verifier = EvidenceVerifier(context.session, paper.id, context.llm)
     verification = await verifier.verify_fields(ordered)
     fields = _ensure_expected(verification.fields, expected_fields, single_value)
     content = {
         "fields": [item.model_dump(mode="json") for item in fields],
         "verification_dropped": verification.dropped,
+        "verification_prompt_version": SUPPORT_PROMPT_VERSION,
     }
     await _save_extraction(context, paper.id, kind, version, content)
     warnings = outcome.warnings + verification.warnings

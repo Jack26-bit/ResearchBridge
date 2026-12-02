@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.llm.base import LLMProvider
 from app.models.db import Chunk, Section
 from app.models.schemas import (
     AnswerData,
@@ -32,6 +33,10 @@ class AnswerVerification:
     warnings: list[WarningMessage] = field(default_factory=list)
 
 
+CONTEXT_BEFORE = 800
+CONTEXT_AFTER = 300
+
+
 def normalise_text(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip()
 
@@ -48,11 +53,11 @@ def _confidence(value: Any) -> Confidence:
 
 
 class EvidenceVerifier:
-    def __init__(self, session: AsyncSession, paper_id: uuid.UUID) -> None:
+    def __init__(self, session: AsyncSession, paper_id: uuid.UUID, llm: LLMProvider) -> None:
         self.session = session
         self.paper_id = paper_id
-        self._chunks: dict[uuid.UUID, tuple[Chunk, str]] | None = None
-        self._cache_by_id: dict[uuid.UUID, tuple[Chunk, str]] = {}
+        self.llm = llm
+        self._cache_by_id: dict[uuid.UUID, tuple[Chunk, str, str]] = {}
 
     async def _load(self, chunk_ids: set[uuid.UUID]) -> None:
         missing = [chunk_id for chunk_id in chunk_ids if chunk_id not in self._cache_by_id]
@@ -60,13 +65,13 @@ class EvidenceVerifier:
             return
         rows = (
             await self.session.execute(
-                select(Chunk, Section.name)
+                select(Chunk, Section.name, Section.text)
                 .join(Section, Chunk.section_id == Section.id)
                 .where(Chunk.id.in_(missing))
             )
         ).all()
-        for chunk, section_name in rows:
-            self._cache_by_id[chunk.id] = (chunk, section_name)
+        for chunk, section_name, section_text in rows:
+            self._cache_by_id[chunk.id] = (chunk, section_name, section_text)
 
     async def _verify_evidence(self, raw_evidence: list[dict[str, Any]]) -> list[Evidence]:
         parsed: list[tuple[uuid.UUID, dict[str, Any]]] = []
@@ -81,7 +86,7 @@ class EvidenceVerifier:
             row = self._cache_by_id.get(chunk_id)
             if row is None:
                 continue
-            chunk, section_name = row
+            chunk, section_name, _ = row
             if chunk.paper_id != self.paper_id:
                 continue
             excerpt = normalise_text(str(item.get("excerpt") or ""))
@@ -102,15 +107,76 @@ class EvidenceVerifier:
             )
         return verified
 
+    def _excerpt_context(self, evidence: Evidence) -> str:
+        """Return the section text around an excerpt so the judge can read it in context.
+
+        Section text is used rather than the chunk because a sentence can straddle a
+        chunk boundary, which would hide the very context that explains an excerpt.
+        """
+        chunk_id = _parse_uuid(evidence.chunk_id)
+        row = self._cache_by_id.get(chunk_id) if chunk_id is not None else None
+        if row is None:
+            return ""
+        text = normalise_text(row[2])
+        chunk_text = normalise_text(row[0].text)
+        excerpt = normalise_text(evidence.excerpt)
+        chunk_start = text.find(chunk_text)
+        if chunk_start >= 0:
+            position = text.find(excerpt, chunk_start, chunk_start + len(chunk_text))
+        else:
+            position = text.find(excerpt)
+        if position < 0:
+            return ""
+        start = max(0, position - CONTEXT_BEFORE)
+        end = min(len(text), position + len(excerpt) + CONTEXT_AFTER)
+        return text[start:end]
+
+    def _support_item(
+        self,
+        item_id: str,
+        *,
+        name: str | None,
+        value: Any,
+        evidence: list[Evidence],
+    ) -> dict[str, Any]:
+        contexts = [self._excerpt_context(item) for item in evidence]
+        return {
+            "id": item_id,
+            "name": name,
+            "value": str(value),
+            "excerpts": [item.excerpt for item in evidence],
+            "contexts": [context for context in contexts if context],
+        }
+
+    async def _support_verdicts(self, items: list[dict[str, Any]]) -> dict[str, bool]:
+        if not items:
+            return {}
+        response = await self.llm.judge_support(items=items)
+        raw_results = response.get("results") if isinstance(response, dict) else None
+        verdicts: dict[str, bool] = {}
+        if isinstance(raw_results, list):
+            for item in raw_results:
+                if not isinstance(item, dict) or item.get("id") is None:
+                    continue
+                verdicts[str(item["id"])] = item.get("supported") is True
+        return verdicts
+
+    async def _is_supported(self, *, name: str, value: Any, evidence: list[Evidence]) -> bool:
+        verdicts = await self._support_verdicts(
+            [self._support_item("item", name=name, value=value, evidence=evidence)]
+        )
+        return verdicts.get("item") is True
+
     async def verify_fields(self, raw_fields: list[dict[str, Any]]) -> VerificationResult:
-        fields: list[ExtractedField] = []
+        results: list[ExtractedField | None] = [None] * len(raw_fields)
+        pending: list[tuple[int, str | None, Any, list[Evidence]]] = []
         dropped = 0
         warnings: list[WarningMessage] = []
-        for raw in raw_fields:
+        for index, raw in enumerate(raw_fields):
             name = raw.get("name")
             if raw.get("status") == "not_reported":
-                fields.append(
-                    ExtractedField(name=name, status="not_reported", value=None, evidence=[])
+                results[index] = ExtractedField(
+                    name=name, status="not_reported", value=None, evidence=[]
                 )
                 continue
             value = raw.get("value")
@@ -133,7 +199,32 @@ class EvidenceVerifier:
                     )
                 )
                 continue
-            fields.append(ExtractedField(name=name, status="found", value=value, evidence=evidence))
+            pending.append((index, name, value, evidence))
+
+        if pending:
+            support_items = [
+                self._support_item(str(position), name=name, value=value, evidence=evidence)
+                for position, (_, name, value, evidence) in enumerate(pending)
+            ]
+            verdicts = await self._support_verdicts(support_items)
+            for position, (index, name, value, evidence) in enumerate(pending):
+                if verdicts.get(str(position)) is True:
+                    results[index] = ExtractedField(
+                        name=name, status="found", value=value, evidence=evidence
+                    )
+                else:
+                    dropped += 1
+                    warnings.append(
+                        WarningMessage(
+                            code="EVIDENCE_UNSUPPORTED",
+                            message=(
+                                f"Dropped field {name!r}: excerpt does not directly "
+                                "support the value."
+                            ),
+                        )
+                    )
+
+        fields = [field for field in results if field is not None]
         return VerificationResult(fields=fields, dropped=dropped, warnings=warnings)
 
     async def verify_answer(
@@ -165,6 +256,26 @@ class EvidenceVerifier:
                         code="EVIDENCE_DROPPED",
                         message=(
                             "The answer was dropped because none of its excerpts were verified."
+                        ),
+                    )
+                ],
+            )
+        if not await self._is_supported(name="answer", value=raw["value"], evidence=evidence):
+            return AnswerVerification(
+                answer=AnswerData(
+                    paper_id=str(paper_id),
+                    question=question,
+                    status="not_reported",
+                    value=None,
+                    evidence=[],
+                ),
+                dropped=1,
+                warnings=[
+                    WarningMessage(
+                        code="EVIDENCE_UNSUPPORTED",
+                        message=(
+                            "The answer was dropped because its excerpts do not directly "
+                            "support it."
                         ),
                     )
                 ],

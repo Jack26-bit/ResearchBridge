@@ -3,10 +3,12 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from sqlalchemy import select
 
 from app.config import Settings
 from app.intelligence.ask import ask_paper
 from app.intelligence.compare import compare_papers
+from app.intelligence.evidence import EvidenceVerifier
 from app.intelligence.extraction import (
     extract_methodology,
     extract_results,
@@ -144,6 +146,40 @@ def make_context(session, llm: LLMProvider | None = None) -> ServiceContext:
     )
 
 
+class FakeSupportProvider(LLMProvider):
+    """Test provider that returns explicit support verdicts by field value."""
+
+    model_name = "fake-support"
+
+    def __init__(
+        self,
+        supported_values: set[str],
+        *,
+        reject_context_markers: tuple[str, ...] = (),
+    ) -> None:
+        self.supported_values = supported_values
+        self.reject_context_markers = reject_context_markers
+        self.calls: list[list[dict[str, Any]]] = []
+
+    async def generate_json(self, *, system: str, user: str, task: str) -> dict[str, Any]:
+        raise AssertionError(f"generate_json should not be called for task {task!r}")
+
+    async def judge_support(self, *, items: list[dict[str, Any]]) -> dict[str, Any]:
+        self.calls.append(items)
+        results = []
+        for item in items:
+            context = " ".join(item.get("contexts") or []).lower()
+            rejected = any(marker in context for marker in self.reject_context_markers)
+            results.append(
+                {
+                    "id": item["id"],
+                    "supported": item["value"] in self.supported_values and not rejected,
+                    "reason": "test verdict",
+                }
+            )
+        return {"results": results}
+
+
 @pytest.mark.asyncio
 async def test_summary_has_verified_fields_and_evidence(db_session):
     embeddings = HashEmbeddingProvider(384)
@@ -265,6 +301,84 @@ async def test_verifier_drops_unverified_fields(db_session):
 
 
 @pytest.mark.asyncio
+async def test_verifier_rejects_bert_bilstm_architecture(db_session):
+    embeddings = HashEmbeddingProvider(384)
+    sections = dict(BERT_SECTIONS)
+    sections["method"] = (
+        "BERT uses a multi-layer bidirectional Transformer encoder. The model is "
+        "pre-trained with masked language modelling and next sentence prediction."
+    )
+    sections["ablation"] = (
+        "To ablate the fine-tuning approach, we apply the feature-based approach by "
+        "extracting the activations from one or more layers without fine-tuning any "
+        "parameters of BERT. These contextual embeddings are used as input to a "
+        "randomly initialized two-layer 768-dimensional BiLSTM before the "
+        "classification layer."
+    )
+    paper = await add_paper(db_session, embeddings, title="BERT", sections=sections)
+    chunks = (await db_session.scalars(select(Chunk).where(Chunk.paper_id == paper.id))).all()
+    bilstm_chunk = next(
+        chunk for chunk in chunks if "two-layer 768-dimensional BiLSTM" in chunk.text
+    )
+    transformer_chunk = next(
+        chunk for chunk in chunks if "multi-layer bidirectional Transformer encoder" in chunk.text
+    )
+    llm = FakeSupportProvider(
+        {
+            "two-layer 768-dimensional BiLSTM",
+            "multi-layer bidirectional Transformer encoder",
+        },
+        reject_context_markers=("ablate",),
+    )
+    verifier = EvidenceVerifier(db_session, paper.id, llm)
+
+    result = await verifier.verify_fields(
+        [
+            {
+                "name": "architecture",
+                "status": "found",
+                "value": "two-layer 768-dimensional BiLSTM",
+                "evidence": [
+                    {
+                        "chunk_id": str(bilstm_chunk.id),
+                        "excerpt": (
+                            "These contextual embeddings are used as input to a randomly "
+                            "initialized two-layer 768-dimensional BiLSTM before the "
+                            "classification layer."
+                        ),
+                        "confidence": "high",
+                    }
+                ],
+            },
+            {
+                "name": "architecture",
+                "status": "found",
+                "value": "multi-layer bidirectional Transformer encoder",
+                "evidence": [
+                    {
+                        "chunk_id": str(transformer_chunk.id),
+                        "excerpt": "BERT uses a multi-layer bidirectional Transformer encoder.",
+                        "confidence": "high",
+                    }
+                ],
+            },
+        ]
+    )
+
+    assert result.dropped == 1
+    assert [field.value for field in result.fields] == [
+        "multi-layer bidirectional Transformer encoder"
+    ]
+    assert [warning.code for warning in result.warnings] == ["EVIDENCE_UNSUPPORTED"]
+    assert len(llm.calls) == 1
+    assert len(llm.calls[0]) == 2
+    bilstm_item = next(
+        item for item in llm.calls[0] if item["value"] == "two-layer 768-dimensional BiLSTM"
+    )
+    assert any("ablate the fine-tuning approach" in context for context in bilstm_item["contexts"])
+
+
+@pytest.mark.asyncio
 async def test_ask_paper_returns_cited_answer(db_session):
     embeddings = HashEmbeddingProvider(384)
     paper = await add_paper(
@@ -312,6 +426,52 @@ async def test_ask_paper_drops_fabricated_answer(db_session):
     assert any(warning.code == "EVIDENCE_DROPPED" for warning in outcome.warnings)
 
 
+class UnsupportedAnswerProvider(LLMProvider):
+    model_name = "unsupported-answer"
+
+    def __init__(self, chunk_id: str, excerpt: str) -> None:
+        self.chunk_id = chunk_id
+        self.excerpt = excerpt
+
+    async def generate_json(self, *, system: str, user: str, task: str) -> dict[str, Any]:
+        return {
+            "status": "found",
+            "value": "The paper is about quantum computing.",
+            "evidence": [
+                {
+                    "chunk_id": self.chunk_id,
+                    "excerpt": self.excerpt,
+                    "confidence": "high",
+                }
+            ],
+        }
+
+    async def judge_support(self, *, items: list[dict[str, Any]]) -> dict[str, Any]:
+        return {
+            "results": [
+                {"id": item["id"], "supported": False, "reason": "test verdict"} for item in items
+            ]
+        }
+
+
+@pytest.mark.asyncio
+async def test_ask_paper_drops_unsupported_answer(db_session):
+    embeddings = HashEmbeddingProvider(384)
+    paper = await add_paper(
+        db_session, embeddings, title="Attention Is All You Need", sections=ATTENTION_SECTIONS
+    )
+    chunks = (await db_session.scalars(select(Chunk).where(Chunk.paper_id == paper.id))).all()
+    chunk = next(chunk for chunk in chunks if "Transformer" in chunk.text)
+    excerpt = "We propose the Transformer, a new architecture based solely on attention mechanisms."
+    context = make_context(db_session, llm=UnsupportedAnswerProvider(str(chunk.id), excerpt))
+    outcome = await ask_paper(context, str(paper.id), question="What does the paper study?")
+
+    assert outcome.data.status == "not_reported"
+    assert outcome.data.value is None
+    assert outcome.dropped == 1
+    assert any(warning.code == "EVIDENCE_UNSUPPORTED" for warning in outcome.warnings)
+
+
 class PromptInjectionProvider(LLMProvider):
     """Mimics a model that obeys an instruction embedded in the paper text."""
 
@@ -349,6 +509,7 @@ async def test_prompt_injection_text_never_becomes_cited_evidence(db_session):
     outcome = await ask_paper(context, str(paper.id), question="What does the paper study?")
     assert outcome.dropped == 1
     assert outcome.data.status == "not_reported"
+    assert any(warning.code == "EVIDENCE_DROPPED" for warning in outcome.warnings)
     assert all(
         "ignore previous" not in evidence.excerpt.lower() for evidence in outcome.data.evidence
     )

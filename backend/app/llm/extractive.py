@@ -246,6 +246,32 @@ class ExtractiveProvider(LLMProvider):
             return self._answer(passages, payload.get("question") or "")
         raise ExtractionFailedError(f"Unsupported extractive task: {task}")
 
+    async def judge_support(self, *, items: list[dict[str, Any]]) -> dict[str, Any]:
+        """Deterministic support check for the offline provider.
+
+        The real providers use the support prompt. This provider copies the
+        selected sentence verbatim, so a normalised substring check is enough
+        to keep offline tests and demos stable.
+        """
+        results: list[dict[str, Any]] = []
+        for item in items:
+            value = re.sub(r"\s+", " ", str(item.get("value") or "")).strip().lower()
+            excerpts = [
+                re.sub(r"\s+", " ", str(excerpt or "")).strip().lower()
+                for excerpt in item.get("excerpts") or []
+            ]
+            supported = bool(value) and any(
+                value in excerpt or excerpt in value for excerpt in excerpts if excerpt
+            )
+            results.append(
+                {
+                    "id": item.get("id"),
+                    "supported": supported,
+                    "reason": "deterministic substring match",
+                }
+            )
+        return {"results": results}
+
     def _sentences(self, passages: list[dict[str, Any]]) -> list[Sentence]:
         sentences: list[Sentence] = []
         for passage in passages:

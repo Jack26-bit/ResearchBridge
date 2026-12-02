@@ -115,7 +115,7 @@ async def ask_paper(
     if raw is None:
         raise ExtractionFailedError(f"Q&A extraction failed after one retry: {last_error}")
 
-    verifier = EvidenceVerifier(context.session, paper.id)
+    verifier = EvidenceVerifier(context.session, paper.id, context.llm)
     verification = await verifier.verify_answer(raw, paper_id=paper.id, question=question)
     warnings.extend(verification.warnings)
     if paper.access_status == "abstract_only":
