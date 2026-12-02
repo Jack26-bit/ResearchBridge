@@ -1,0 +1,92 @@
+name: Evaluation harness
+
+on:
+  push:
+    paths:
+      - "backend/app/llm/**"
+      - "backend/app/intelligence/**"
+      - "backend/app/config.py"
+      - "backend/app/models/db.py"
+      - "backend/app/services/**"
+      - "mcp_server/**"
+      - "demo/**"
+      - "eval/**"
+      - ".github/workflows/eval.yml"
+  pull_request:
+    paths:
+      - "backend/app/llm/**"
+      - "backend/app/intelligence/**"
+      - "backend/app/config.py"
+      - "backend/app/models/db.py"
+      - "backend/app/services/**"
+      - "mcp_server/**"
+      - "demo/**"
+      - "eval/**"
+      - ".github/workflows/eval.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: evaluation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: researchbridge
+          POSTGRES_USER: researchbridge
+          POSTGRES_PASSWORD: researchbridge
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U researchbridge -d researchbridge"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://researchbridge:researchbridge@localhost:5432/researchbridge
+      STORAGE_DIR: ${{ github.workspace }}/backend/.data
+      TOKEN_HASH_PEPPER: ci-eval-pepper
+      DEMO_API_TOKEN: ci-eval-token
+      RESEARCHBRIDGE_API_TOKEN: ci-eval-token
+      LLM_PROVIDER: extractive
+      EMBEDDING_PROVIDER: sentence_transformers
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Migrate
+        working-directory: backend
+        run: alembic upgrade head
+
+      - name: Seed demo user
+        run: python -m app.scripts.seed_demo
+
+      - name: Ingest demo papers
+        run: python demo/ingest_demo.py
+
+      - name: Run evaluation harness
+        run: python -m eval.harness --name ci --fail-on-error
+
+      - name: Upload evaluation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-sample
+          path: |
+            eval/results/ci.json
+            eval/results/ci.md
+          if-no-files-found: warn

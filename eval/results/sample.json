@@ -1,0 +1,1275 @@
+{
+  "schema_version": "1.0",
+  "run_id": "f72608fd8dd8484fbd17f6d37d59fd3f",
+  "mode": "sample",
+  "started_at": "2026-12-02T18:24:32.814205+00:00",
+  "finished_at": "2026-12-02T18:26:00.199134+00:00",
+  "manifest": {
+    "path": "eval\\sample.json",
+    "annotation_source": null,
+    "papers": 3,
+    "queries": 3,
+    "annotated_papers_from_csv": 0
+  },
+  "provenance": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_versions": {
+      "summary": "summary.v3:skim",
+      "summary_understand": "summary.v3:understand",
+      "methodology": "methodology.v1",
+      "results": "results.v1",
+      "ask": "ask.v1",
+      "support": "evidence_support.v1"
+    },
+    "temperature": {
+      "extraction": 0.0,
+      "support_judge": 0.0
+    },
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "chunking": {
+      "chunk_size": 1200,
+      "chunk_overlap": 200
+    }
+  },
+  "papers": [
+    {
+      "paper_key": "demo-transformer",
+      "category": "nlp",
+      "arxiv_id": "1706.03762",
+      "paper_id": "e77f26ca-5a82-481c-bf67-18ceaacf9442",
+      "title": "Attention Is All You Need",
+      "gold_status": "unannotated",
+      "extraction_provenance": {
+        "summary": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "summary.v3:skim",
+          "support_prompt_version": "evidence_support.v1",
+          "temperature": 0.0,
+          "created_at": "2026-12-02T17:38:51.724288+00:00"
+        },
+        "methodology": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "methodology.v1",
+          "support_prompt_version": "evidence_support.v1",
+          "temperature": 0.0,
+          "created_at": "2026-12-02T17:38:54.286007+00:00"
+        },
+        "results": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "results.v1",
+          "support_prompt_version": "evidence_support.v1",
+          "temperature": 0.0,
+          "created_at": "2026-12-02T17:38:55.402648+00:00"
+        }
+      }
+    },
+    {
+      "paper_key": "demo-bert",
+      "category": "nlp",
+      "arxiv_id": "1810.04805",
+      "paper_id": "2e76c398-fd7c-4762-89ca-49b225429fd8",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "gold_status": "unannotated",
+      "extraction_provenance": {
+        "summary": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "summary.v3:skim",
+          "support_prompt_version": "evidence_support.v1",
+          "temperature": 0.0,
+          "created_at": "2026-12-02T17:39:01.303565+00:00"
+        },
+        "methodology": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "methodology.v1",
+          "support_prompt_version": "evidence_support.v1",
+          "temperature": 0.0,
+          "created_at": "2026-12-02T17:39:04.543419+00:00"
+        },
+        "results": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "results.v1",
+          "support_prompt_version": "evidence_support.v1",
+          "temperature": 0.0,
+          "created_at": "2026-12-02T17:39:08.060061+00:00"
+        }
+      }
+    },
+    {
+      "paper_key": "demo-rag",
+      "category": "nlp",
+      "arxiv_id": "2005.11401",
+      "paper_id": "1587c145-184f-4a59-a314-5a72b6502f33",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "gold_status": "unannotated",
+      "extraction_provenance": {
+        "summary": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "summary.v3:skim",
+          "support_prompt_version": "evidence_support.v1",
+          "temperature": 0.0,
+          "created_at": "2026-12-02T17:39:11.882680+00:00"
+        },
+        "methodology": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "methodology.v1",
+          "support_prompt_version": "evidence_support.v1",
+          "temperature": 0.0,
+          "created_at": "2026-12-02T17:39:14.239815+00:00"
+        },
+        "results": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "results.v1",
+          "support_prompt_version": "evidence_support.v1",
+          "temperature": 0.0,
+          "created_at": "2026-12-02T17:39:29.483288+00:00"
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "search": {
+      "status": "partial",
+      "k_default": 10,
+      "queries": [
+        {
+          "query_id": "sample-transformer",
+          "query": "attention is all you need transformer",
+          "k": 10,
+          "status": "partial",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "hits": 0,
+          "relevant_total": 1,
+          "retrieved": [
+            {
+              "rank": 1,
+              "paper_id": "0f83f472-c93b-4ce2-b038-29a09ab6b66d",
+              "arxiv_id": "2209.15001",
+              "title": "Dilated Neighborhood Attention Transformer",
+              "relevant": false
+            },
+            {
+              "rank": 2,
+              "paper_id": "37a719ed-a7b9-445b-bafd-609989e4a4c8",
+              "arxiv_id": "2105.02723",
+              "title": "Do You Even Need Attention? A Stack of Feed-Forward Layers Does Surprisingly Well on ImageNet",
+              "relevant": false
+            },
+            {
+              "rank": 3,
+              "paper_id": "989369ef-3990-433e-8838-6d48b99108c5",
+              "arxiv_id": "2605.26355",
+              "title": "Energy-Gated Attention and Wavelet Positional Encoding: Complementary Inductive Biases for Transformer Attention",
+              "relevant": false
+            },
+            {
+              "rank": 4,
+              "paper_id": "a67cc2d7-0d63-48e1-82a2-6735cf7efe5d",
+              "arxiv_id": "2512.19700",
+              "title": "\"All You Need\" is Not All You Need for a Paper Title: On the Origins of a Scientific Meme",
+              "relevant": false
+            },
+            {
+              "rank": 5,
+              "paper_id": "edb37391-f7c5-445a-b58d-3ae676dd0536",
+              "arxiv_id": "2309.01692",
+              "title": "Mask-Attention-Free Transformer for 3D Instance Segmentation",
+              "relevant": false
+            },
+            {
+              "rank": 6,
+              "paper_id": "fa1bd109-a319-4707-afd3-eeb7b9c02b89",
+              "arxiv_id": "1806.11202",
+              "title": "Quit When You Can: Efficient Evaluation of Ensembles with Ordering Optimization",
+              "relevant": false
+            },
+            {
+              "rank": 7,
+              "paper_id": "9ec2e784-5eec-48cc-b542-71bc7b492dfd",
+              "arxiv_id": "2103.05236",
+              "title": "GAN Vocoder: Multi-Resolution Discriminator Is All You Need",
+              "relevant": false
+            },
+            {
+              "rank": 8,
+              "paper_id": "28470b12-3013-4830-9b6f-a1d3cdce4ebe",
+              "arxiv_id": "2204.00509",
+              "title": "Relative quantum cohomology under birational transformations",
+              "relevant": false
+            },
+            {
+              "rank": 9,
+              "paper_id": "43205ccc-f2f3-473d-982c-1e91fe0831e5",
+              "arxiv_id": "2402.04563",
+              "title": "Attention Guided CAM: Visual Explanations of Vision Transformer Guided by Self-Attention",
+              "relevant": false
+            },
+            {
+              "rank": 10,
+              "paper_id": "16336392-94d5-434b-8bca-953d0bbba5af",
+              "arxiv_id": "1809.04281",
+              "title": "Music Transformer",
+              "relevant": false
+            }
+          ],
+          "warnings": [
+            {
+              "code": "SOURCE_UNAVAILABLE",
+              "message": "semanticscholar did not return results: semanticscholar rate limit reached"
+            }
+          ]
+        },
+        {
+          "query_id": "sample-bert",
+          "query": "BERT pre-training deep bidirectional transformers",
+          "k": 10,
+          "status": "partial",
+          "precision_at_k": 0.1,
+          "recall_at_k": 1.0,
+          "hits": 1,
+          "relevant_total": 1,
+          "retrieved": [
+            {
+              "rank": 1,
+              "paper_id": "acea76dc-fabe-4658-8973-2abcc579215c",
+              "arxiv_id": "2106.08254",
+              "title": "BEiT: BERT Pre-Training of Image Transformers",
+              "relevant": false
+            },
+            {
+              "rank": 2,
+              "paper_id": "2e76c398-fd7c-4762-89ca-49b225429fd8",
+              "arxiv_id": "1810.04805",
+              "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+              "relevant": true
+            },
+            {
+              "rank": 3,
+              "paper_id": "3723e6ab-98ee-42a0-920c-5a90a8bc4447",
+              "arxiv_id": "2005.07202",
+              "title": "Pre-training technique to localize medical BERT and enhance biomedical BERT",
+              "relevant": false
+            },
+            {
+              "rank": 4,
+              "paper_id": "294bc503-978b-4138-ac67-cf0a45316944",
+              "arxiv_id": "2210.12440",
+              "title": "Spectrum-BERT: Pre-training of Deep Bidirectional Transformers for Spectral Classification of Chinese Liquors",
+              "relevant": false
+            },
+            {
+              "rank": 5,
+              "paper_id": "5b291703-8005-4119-8a5d-181f193e8134",
+              "arxiv_id": "2103.16110",
+              "title": "Kaleido-BERT: Vision-Language Pre-training on Fashion Domain",
+              "relevant": false
+            },
+            {
+              "rank": 6,
+              "paper_id": "dd926cfa-a634-45fe-897d-080c6c82c52e",
+              "arxiv_id": "2205.10063",
+              "title": "Uniform Masking: Enabling MAE Pre-training for Pyramid-based Vision Transformers with Locality",
+              "relevant": false
+            },
+            {
+              "rank": 7,
+              "paper_id": "a6c06e25-6e68-46cb-80b4-468008673642",
+              "arxiv_id": "2301.00942",
+              "title": "Deep Learning and Computational Physics (Lecture Notes)",
+              "relevant": false
+            },
+            {
+              "rank": 8,
+              "paper_id": "45b7a824-4cf8-4d36-acca-4b7973f8d424",
+              "arxiv_id": "2012.06469",
+              "title": "DILIE: Deep Internal Learning for Image Enhancement",
+              "relevant": false
+            },
+            {
+              "rank": 9,
+              "paper_id": "99b3f184-5de6-49a4-83fe-b68f8f4a40ad",
+              "arxiv_id": "1912.06732",
+              "title": "On the approximation of rough functions with deep neural networks",
+              "relevant": false
+            },
+            {
+              "rank": 10,
+              "paper_id": "b86d435a-3cdc-4bed-8373-ea74105c234d",
+              "arxiv_id": "2107.09957",
+              "title": "Memorization in Deep Neural Networks: Does the Loss Function matter?",
+              "relevant": false
+            }
+          ],
+          "warnings": [
+            {
+              "code": "SOURCE_UNAVAILABLE",
+              "message": "semanticscholar did not return results: semanticscholar rate limit reached"
+            }
+          ]
+        },
+        {
+          "query_id": "sample-rag",
+          "query": "retrieval augmented generation knowledge intensive NLP",
+          "k": 10,
+          "status": "partial",
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "hits": 0,
+          "relevant_total": 1,
+          "retrieved": [
+            {
+              "rank": 1,
+              "paper_id": "e715a440-8ff1-4de3-a3e0-0c83c8afe431",
+              "arxiv_id": "2506.06962",
+              "title": "AR-RAG: Autoregressive Retrieval Augmentation for Image Generation",
+              "relevant": false
+            },
+            {
+              "rank": 2,
+              "paper_id": "9cea7ebb-5d86-446e-8d33-738798ca6ac1",
+              "arxiv_id": "2411.18583",
+              "title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+              "relevant": false
+            },
+            {
+              "rank": 3,
+              "paper_id": "77a7794c-3b5e-47a7-b933-b641717fa980",
+              "arxiv_id": "2504.13684",
+              "title": "Intelligent Interaction Strategies for Context-Aware Cognitive Augmentation",
+              "relevant": false
+            },
+            {
+              "rank": 4,
+              "paper_id": "78acaff2-2769-4da5-9a4f-73a818dfce86",
+              "arxiv_id": "2603.14541",
+              "title": "Expert Mind: A Retrieval-Augmented Architecture for Expert Knowledge Preservation in the Energy Sector",
+              "relevant": false
+            },
+            {
+              "rank": 5,
+              "paper_id": "41b026a2-9519-473d-b1f8-5ef4cb6ca539",
+              "arxiv_id": "2504.17204",
+              "title": "Factually: Exploring Wearable Fact-Checking for Augmented Truth Discernment",
+              "relevant": false
+            },
+            {
+              "rank": 6,
+              "paper_id": "01d911da-dd8a-42d3-a3db-16545e37bc09",
+              "arxiv_id": "2402.12317",
+              "title": "EVOR: Evolving Retrieval for Code Generation",
+              "relevant": false
+            },
+            {
+              "rank": 7,
+              "paper_id": "1999a775-1dad-4bb9-96c4-b111cc6079f4",
+              "arxiv_id": "2504.14689",
+              "title": "Designing AI Systems that Augment Human Performed vs. Demonstrated Critical Thinking",
+              "relevant": false
+            },
+            {
+              "rank": 8,
+              "paper_id": "80c04a87-5d8d-4600-a6a1-3913e939312d",
+              "arxiv_id": "2502.00306",
+              "title": "Riddle Me This! Stealthy Membership Inference for Retrieval-Augmented Generation",
+              "relevant": false
+            },
+            {
+              "rank": 9,
+              "paper_id": "c9d409b2-8835-4bcf-814e-241a270247da",
+              "arxiv_id": "2207.03030",
+              "title": "Multi-Task Retrieval-Augmented Text Generation with Relevance Sampling",
+              "relevant": false
+            },
+            {
+              "rank": 10,
+              "paper_id": "d63d245a-9371-4aaf-990b-d0004afb15f6",
+              "arxiv_id": "2504.19754",
+              "title": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+              "relevant": false
+            }
+          ],
+          "warnings": [
+            {
+              "code": "SOURCE_UNAVAILABLE",
+              "message": "semanticscholar did not return results: semanticscholar rate limit reached"
+            }
+          ]
+        }
+      ],
+      "aggregate": {
+        "status": "partial",
+        "precision_at_k": 0.03333333333333333,
+        "recall_at_k": 0.3333333333333333,
+        "scored_queries": 3,
+        "query_count": 3
+      },
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_versions": {
+          "summary": "summary.v3:skim",
+          "summary_understand": "summary.v3:understand",
+          "methodology": "methodology.v1",
+          "results": "results.v1",
+          "ask": "ask.v1",
+          "support": "evidence_support.v1"
+        },
+        "temperature": {
+          "extraction": 0.0,
+          "support_judge": 0.0
+        },
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "chunking": {
+          "chunk_size": 1200,
+          "chunk_overlap": 200
+        }
+      }
+    },
+    "extraction_agreement": {
+      "status": "unannotated",
+      "papers_annotated": 0,
+      "papers_total": 3,
+      "overall": null,
+      "areas": {
+        "metadata": {
+          "area": "metadata",
+          "status": "unannotated",
+          "matched": 0,
+          "gold_items": 0,
+          "extracted_items": 0,
+          "precision": null,
+          "recall": null,
+          "agreement": null
+        },
+        "methodology": {
+          "area": "methodology",
+          "status": "unannotated",
+          "matched": 0,
+          "gold_items": 0,
+          "extracted_items": 0,
+          "precision": null,
+          "recall": null,
+          "agreement": null
+        },
+        "results": {
+          "area": "results",
+          "status": "unannotated",
+          "matched": 0,
+          "gold_items": 0,
+          "extracted_items": 0,
+          "precision": null,
+          "recall": null,
+          "agreement": null
+        },
+        "future_scope": {
+          "area": "future_scope",
+          "status": "unannotated",
+          "matched": 0,
+          "gold_items": 0,
+          "extracted_items": 0,
+          "precision": null,
+          "recall": null,
+          "agreement": null
+        }
+      },
+      "per_paper": [
+        {
+          "paper_key": "demo-transformer",
+          "status": "unannotated",
+          "overall": {
+            "area": "overall",
+            "status": "unannotated",
+            "matched": 0,
+            "gold_items": 0,
+            "extracted_items": 2,
+            "precision": null,
+            "recall": null,
+            "agreement": null
+          },
+          "areas": {
+            "metadata": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            },
+            "methodology": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            },
+            "results": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            },
+            "future_scope": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            }
+          }
+        },
+        {
+          "paper_key": "demo-bert",
+          "status": "unannotated",
+          "overall": {
+            "area": "overall",
+            "status": "unannotated",
+            "matched": 0,
+            "gold_items": 0,
+            "extracted_items": 7,
+            "precision": null,
+            "recall": null,
+            "agreement": null
+          },
+          "areas": {
+            "metadata": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            },
+            "methodology": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            },
+            "results": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            },
+            "future_scope": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            }
+          }
+        },
+        {
+          "paper_key": "demo-rag",
+          "status": "unannotated",
+          "overall": {
+            "area": "overall",
+            "status": "unannotated",
+            "matched": 0,
+            "gold_items": 0,
+            "extracted_items": 10,
+            "precision": null,
+            "recall": null,
+            "agreement": null
+          },
+          "areas": {
+            "metadata": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            },
+            "methodology": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            },
+            "results": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            },
+            "future_scope": {
+              "status": "unannotated",
+              "matched": 0,
+              "gold_items": 0,
+              "agreement": null
+            }
+          }
+        }
+      ],
+      "unannotated_papers": [
+        "demo-transformer",
+        "demo-bert",
+        "demo-rag"
+      ],
+      "annotation_stats": {
+        "metadata_values": 0,
+        "methodology_values": 0,
+        "result_cells": 0,
+        "future_scope_statements": 0,
+        "total_values": 0,
+        "papers_annotated": 0,
+        "papers_with_values": 0,
+        "papers_total": 3
+      },
+      "papers": [
+        {
+          "paper_key": "demo-transformer",
+          "category": "nlp",
+          "arxiv_id": "1706.03762",
+          "paper_id": "e77f26ca-5a82-481c-bf67-18ceaacf9442",
+          "title": "Attention Is All You Need",
+          "gold_status": "unannotated",
+          "extraction_status": {
+            "summary": "computed",
+            "methodology": "computed",
+            "results": "computed"
+          },
+          "extraction_provenance": {
+            "summary": {
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "summary.v3:skim",
+              "support_prompt_version": "evidence_support.v1",
+              "temperature": 0.0,
+              "created_at": "2026-12-02T17:38:51.724288+00:00"
+            },
+            "methodology": {
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "methodology.v1",
+              "support_prompt_version": "evidence_support.v1",
+              "temperature": 0.0,
+              "created_at": "2026-12-02T17:38:54.286007+00:00"
+            },
+            "results": {
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "results.v1",
+              "support_prompt_version": "evidence_support.v1",
+              "temperature": 0.0,
+              "created_at": "2026-12-02T17:38:55.402648+00:00"
+            }
+          }
+        },
+        {
+          "paper_key": "demo-bert",
+          "category": "nlp",
+          "arxiv_id": "1810.04805",
+          "paper_id": "2e76c398-fd7c-4762-89ca-49b225429fd8",
+          "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+          "gold_status": "unannotated",
+          "extraction_status": {
+            "summary": "computed",
+            "methodology": "computed",
+            "results": "computed"
+          },
+          "extraction_provenance": {
+            "summary": {
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "summary.v3:skim",
+              "support_prompt_version": "evidence_support.v1",
+              "temperature": 0.0,
+              "created_at": "2026-12-02T17:39:01.303565+00:00"
+            },
+            "methodology": {
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "methodology.v1",
+              "support_prompt_version": "evidence_support.v1",
+              "temperature": 0.0,
+              "created_at": "2026-12-02T17:39:04.543419+00:00"
+            },
+            "results": {
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "results.v1",
+              "support_prompt_version": "evidence_support.v1",
+              "temperature": 0.0,
+              "created_at": "2026-12-02T17:39:08.060061+00:00"
+            }
+          }
+        },
+        {
+          "paper_key": "demo-rag",
+          "category": "nlp",
+          "arxiv_id": "2005.11401",
+          "paper_id": "1587c145-184f-4a59-a314-5a72b6502f33",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "gold_status": "unannotated",
+          "extraction_status": {
+            "summary": "computed",
+            "methodology": "computed",
+            "results": "computed"
+          },
+          "extraction_provenance": {
+            "summary": {
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "summary.v3:skim",
+              "support_prompt_version": "evidence_support.v1",
+              "temperature": 0.0,
+              "created_at": "2026-12-02T17:39:11.882680+00:00"
+            },
+            "methodology": {
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "methodology.v1",
+              "support_prompt_version": "evidence_support.v1",
+              "temperature": 0.0,
+              "created_at": "2026-12-02T17:39:14.239815+00:00"
+            },
+            "results": {
+              "model": "gemini-3.5-flash-lite",
+              "prompt_version": "results.v1",
+              "support_prompt_version": "evidence_support.v1",
+              "temperature": 0.0,
+              "created_at": "2026-12-02T17:39:29.483288+00:00"
+            }
+          }
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_versions": {
+          "summary": "summary.v3:skim",
+          "summary_understand": "summary.v3:understand",
+          "methodology": "methodology.v1",
+          "results": "results.v1",
+          "ask": "ask.v1",
+          "support": "evidence_support.v1"
+        },
+        "temperature": {
+          "extraction": 0.0,
+          "support_judge": 0.0
+        },
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "chunking": {
+          "chunk_size": 1200,
+          "chunk_overlap": 200
+        }
+      }
+    },
+    "citation_support": {
+      "status": "computed",
+      "claims": 35,
+      "with_evidence": 35,
+      "excerpt_exists": 35,
+      "excerpt_exists_rate": 1.0,
+      "supported_claims": 30,
+      "judged_claims": 35,
+      "citation_support_rate": 0.8571428571428571,
+      "judge_errors": 0,
+      "failures": [
+        {
+          "claim_id": "demo-rag:results:0:dataset",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "dataset",
+          "value": "FEVER",
+          "reason": "judge_rejected"
+        },
+        {
+          "claim_id": "demo-rag:results:1:dataset",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "dataset",
+          "value": "MSMARCO",
+          "reason": "judge_rejected"
+        },
+        {
+          "claim_id": "demo-rag:results:4:result",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "result",
+          "value": "Gold 89.6% 90.0%",
+          "reason": "judge_rejected"
+        },
+        {
+          "claim_id": "demo-rag:results:5:result",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "result",
+          "value": "RAG-Token 77.8% 46.8%",
+          "reason": "judge_rejected"
+        },
+        {
+          "claim_id": "demo-rag:results:6:result",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "result",
+          "value": "RAG-Seq. 83.5% 53.8%",
+          "reason": "judge_rejected"
+        }
+      ],
+      "details": [
+        {
+          "claim_id": "demo-transformer:summary:0:problem",
+          "paper_key": "demo-transformer",
+          "task": "summary",
+          "field": "problem",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-transformer:summary:2:dataset",
+          "paper_key": "demo-transformer",
+          "task": "summary",
+          "field": "dataset",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-transformer:summary:3:metrics",
+          "paper_key": "demo-transformer",
+          "task": "summary",
+          "field": "metrics",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-transformer:summary:4:results",
+          "paper_key": "demo-transformer",
+          "task": "summary",
+          "field": "results",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-transformer:summary:5:limitations",
+          "paper_key": "demo-transformer",
+          "task": "summary",
+          "field": "limitations",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-transformer:methodology:0:architecture",
+          "paper_key": "demo-transformer",
+          "task": "methodology",
+          "field": "architecture",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-transformer:methodology:3:training_setup",
+          "paper_key": "demo-transformer",
+          "task": "methodology",
+          "field": "training_setup",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:summary:1:method",
+          "paper_key": "demo-bert",
+          "task": "summary",
+          "field": "method",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:summary:2:dataset",
+          "paper_key": "demo-bert",
+          "task": "summary",
+          "field": "dataset",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:summary:3:metrics",
+          "paper_key": "demo-bert",
+          "task": "summary",
+          "field": "metrics",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:summary:4:results",
+          "paper_key": "demo-bert",
+          "task": "summary",
+          "field": "results",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:summary:5:limitations",
+          "paper_key": "demo-bert",
+          "task": "summary",
+          "field": "limitations",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:methodology:0:hyperparameter",
+          "paper_key": "demo-bert",
+          "task": "methodology",
+          "field": "hyperparameter",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:methodology:1:training_setup",
+          "paper_key": "demo-bert",
+          "task": "methodology",
+          "field": "training_setup",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:methodology:2:algorithm",
+          "paper_key": "demo-bert",
+          "task": "methodology",
+          "field": "algorithm",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:results:0:dataset",
+          "paper_key": "demo-bert",
+          "task": "results",
+          "field": "dataset",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:results:1:metric",
+          "paper_key": "demo-bert",
+          "task": "results",
+          "field": "metric",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:results:2:baseline",
+          "paper_key": "demo-bert",
+          "task": "results",
+          "field": "baseline",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:results:3:result",
+          "paper_key": "demo-bert",
+          "task": "results",
+          "field": "result",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:summary:0:problem",
+          "paper_key": "demo-rag",
+          "task": "summary",
+          "field": "problem",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:summary:1:method",
+          "paper_key": "demo-rag",
+          "task": "summary",
+          "field": "method",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:summary:2:dataset",
+          "paper_key": "demo-rag",
+          "task": "summary",
+          "field": "dataset",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:summary:3:metrics",
+          "paper_key": "demo-rag",
+          "task": "summary",
+          "field": "metrics",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:summary:4:results",
+          "paper_key": "demo-rag",
+          "task": "summary",
+          "field": "results",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:summary:5:limitations",
+          "paper_key": "demo-rag",
+          "task": "summary",
+          "field": "limitations",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:methodology:0:algorithm",
+          "paper_key": "demo-rag",
+          "task": "methodology",
+          "field": "algorithm",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:methodology:1:training_setup",
+          "paper_key": "demo-rag",
+          "task": "methodology",
+          "field": "training_setup",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:methodology:3:hyperparameter",
+          "paper_key": "demo-rag",
+          "task": "methodology",
+          "field": "hyperparameter",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:results:0:dataset",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "dataset",
+          "excerpts_exist": true,
+          "support": false,
+          "reason": "judge_rejected"
+        },
+        {
+          "claim_id": "demo-rag:results:1:dataset",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "dataset",
+          "excerpts_exist": true,
+          "support": false,
+          "reason": "judge_rejected"
+        },
+        {
+          "claim_id": "demo-rag:results:2:baseline",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "baseline",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:results:3:baseline",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "baseline",
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:results:4:result",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "result",
+          "excerpts_exist": true,
+          "support": false,
+          "reason": "judge_rejected"
+        },
+        {
+          "claim_id": "demo-rag:results:5:result",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "result",
+          "excerpts_exist": true,
+          "support": false,
+          "reason": "judge_rejected"
+        },
+        {
+          "claim_id": "demo-rag:results:6:result",
+          "paper_key": "demo-rag",
+          "task": "results",
+          "field": "result",
+          "excerpts_exist": true,
+          "support": false,
+          "reason": "judge_rejected"
+        }
+      ],
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_versions": {
+          "summary": "summary.v3:skim",
+          "summary_understand": "summary.v3:understand",
+          "methodology": "methodology.v1",
+          "results": "results.v1",
+          "ask": "ask.v1",
+          "support": "evidence_support.v1"
+        },
+        "temperature": {
+          "extraction": 0.0,
+          "support_judge": 0.0
+        },
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "chunking": {
+          "chunk_size": 1200,
+          "chunk_overlap": 200
+        }
+      }
+    },
+    "mcp_tool_pass_rate": {
+      "status": "computed",
+      "expected_tools": [
+        "search_papers",
+        "get_paper",
+        "read_paper",
+        "summarize_paper",
+        "extract_methodology",
+        "extract_results",
+        "ask_paper",
+        "compare_papers"
+      ],
+      "listed_tools": [
+        "ask_paper",
+        "compare_papers",
+        "extract_methodology",
+        "extract_results",
+        "get_paper",
+        "read_paper",
+        "search_papers",
+        "summarize_paper"
+      ],
+      "missing_tools": [],
+      "calls": [
+        {
+          "tool": "search_papers",
+          "status": "ok",
+          "schema_valid": true,
+          "passed": true,
+          "detail": "",
+          "warnings": [
+            {
+              "code": "SOURCE_UNAVAILABLE",
+              "message": "semanticscholar did not return results: semanticscholar rate limit reached"
+            }
+          ],
+          "seconds": 15.081
+        },
+        {
+          "tool": "get_paper",
+          "status": "ok",
+          "schema_valid": true,
+          "passed": true,
+          "detail": "",
+          "warnings": [],
+          "seconds": 0.042
+        },
+        {
+          "tool": "read_paper",
+          "status": "ok",
+          "schema_valid": true,
+          "passed": true,
+          "detail": "",
+          "warnings": [],
+          "seconds": 0.035
+        },
+        {
+          "tool": "summarize_paper",
+          "status": "partial",
+          "schema_valid": true,
+          "passed": true,
+          "detail": "",
+          "warnings": [
+            {
+              "code": "PARTIAL_EXTRACTION",
+              "message": "The evidence verifier dropped 1 item(s)."
+            }
+          ],
+          "seconds": 0.049
+        },
+        {
+          "tool": "extract_methodology",
+          "status": "ok",
+          "schema_valid": true,
+          "passed": true,
+          "detail": "",
+          "warnings": [],
+          "seconds": 0.043
+        },
+        {
+          "tool": "extract_results",
+          "status": "ok",
+          "schema_valid": true,
+          "passed": true,
+          "detail": "",
+          "warnings": [],
+          "seconds": 0.047
+        },
+        {
+          "tool": "ask_paper",
+          "status": "ok",
+          "schema_valid": true,
+          "passed": true,
+          "detail": "",
+          "warnings": [],
+          "seconds": 18.842
+        },
+        {
+          "tool": "compare_papers",
+          "status": "partial",
+          "schema_valid": true,
+          "passed": true,
+          "detail": "",
+          "warnings": [
+            {
+              "code": "PARTIAL_EXTRACTION",
+              "message": "The evidence verifier dropped 1 item(s)."
+            }
+          ],
+          "seconds": 0.061
+        }
+      ],
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0,
+      "provenance": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "prompt_versions": {
+          "summary": "summary.v3:skim",
+          "summary_understand": "summary.v3:understand",
+          "methodology": "methodology.v1",
+          "results": "results.v1",
+          "ask": "ask.v1",
+          "support": "evidence_support.v1"
+        },
+        "temperature": {
+          "extraction": 0.0,
+          "support_judge": 0.0
+        },
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "chunking": {
+          "chunk_size": 1200,
+          "chunk_overlap": 200
+        }
+      }
+    }
+  },
+  "warnings": []
+}

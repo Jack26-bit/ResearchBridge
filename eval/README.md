@@ -1,0 +1,132 @@
+# ResearchBridge evaluation harness
+
+This directory implements the evaluation plan in docs section 9 and Prompt 7.
+It measures the live search, extraction, citation-verification and MCP tool
+paths, writes JSON plus a Markdown table, and records the model, prompt
+versions and temperature with every result.
+
+## What is here
+
+| Path | Purpose |
+| --- | --- |
+| `gold_set.json` | 30 seed papers across computer vision, remote sensing, NLP and robotics, plus 12 search queries with known relevant papers. All annotation values are `null`. |
+| `annotation_template.csv` | Blank human annotation sheet for metadata, methodology, headline results and future-scope statements. |
+| `sample.json` | The three demo papers used by `demo/mcp_demo.py`; annotations are null. |
+| `metrics.py` | Pure Precision@K, Recall@K and extraction-agreement functions. |
+| `annotations.py` | Loads the CSV template and overlays filled values onto the gold manifest. |
+| `citation.py` | Independently checks that every excerpt exists in its cited chunk and that the support judge accepts the claim. |
+| `mcp_suite.py` | Starts `python -m mcp_server.server`, calls every tool and validates the envelope/schema. |
+| `harness.py` | CLI that runs the selected metrics and writes `eval/results/<name>.json` and `.md`. |
+| `report.py` | Renders the Markdown metrics table and detail sections. |
+
+The 30 seed titles were verified through the arXiv API on 2026-12-02. The
+`seed` block is identity data only. It is **not** an annotation and must not be
+copied into the annotation fields.
+
+## Quick start
+
+Prerequisites: PostgreSQL with pgvector, migrations applied, the demo user
+seeded, and the three demo papers ingested.
+
+```powershell
+# From the repository root
+docker compose up -d db
+cd backend
+..\.venv\Scripts\alembic.exe upgrade head
+cd ..
+.\.venv\Scripts\python.exe -m app.scripts.seed_demo
+.\.venv\Scripts\python.exe demo\ingest_demo.py
+```
+
+Then run the three-paper sample:
+
+```powershell
+.\.venv\Scripts\python.exe -m eval.harness --sample
+```
+
+This prints the metrics table and writes:
+
+- `eval/results/sample.json`
+- `eval/results/sample.md`
+
+Useful flags:
+
+```text
+--gold                 use eval/gold_set.json instead of the sample
+--annotations PATH     overlay a filled CSV (e.g. eval/annotations.csv)
+--refresh              delete cached extractions for the selected papers first
+--k N                  override K for every search query
+--skip-search          skip live search
+--skip-extraction      skip extraction calls (citation/MCP can still use cache)
+--skip-citation        skip citation re-checks
+--skip-mcp             skip the MCP stdio session
+--no-support-judge     only check excerpt existence
+--fail-on-error        exit 1 when a requested metric could not run
+```
+
+The harness needs `RESEARCHBRIDGE_API_TOKEN` for the MCP session. It uses the
+same `.env` as the backend. Never commit `.env`.
+
+## Gold annotations
+
+All annotation values are empty on purpose. No paper metadata, methodology,
+result or future-scope statement has been inferred or invented.
+
+To annotate:
+
+1. Copy `annotation_template.csv` to `annotations.csv`.
+2. Fill cells from the papers themselves. Use `;` between authors. Leave a
+   cell blank when the paper does not report it.
+3. Add up to three headline results and three future-scope statements per
+   paper, with a human relevance rating from 1 to 5 for each statement.
+4. Run:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m eval.harness --gold --annotations eval/annotations.csv
+   ```
+
+The harness overlays only non-empty cells. Blank cells stay unannotated. The
+gold metrics are computed only over annotated values; anything else is
+reported as `UNANNOTATED`.
+
+`future_scope` extraction is not implemented until Prompt 8. When future-scope
+statements are annotated, the metric is marked `NOT AVAILABLE` and the human
+relevance rating is marked `requires_human`.
+
+## Metrics
+
+- **Search Precision@K / Recall@K** — mean over queries that have known
+  relevant papers. A query is scored only when it has relevance labels and the
+  source returned at least one result.
+- **Extraction agreement** — one-to-one matching between gold values and live
+  extracted values, compared per area (metadata, methodology, results) and
+  overall. Matching normalises case, punctuation and whitespace and uses a
+  similarity threshold; numeric values are compared exactly. Future scope
+  reports recall when output exists and otherwise `NOT AVAILABLE`.
+- **Citation support rate** — every excerpt must appear verbatim in its cited
+  chunk, and the support judge must accept the claim. The judge uses
+  `evidence_support.v1` at temperature `0.0`.
+- **MCP tool pass rate** — every tool is called over a real stdio MCP session.
+  A call passes when the response is a valid envelope, the tool-specific data
+  validates, and the status is `ok` or `partial`.
+
+Every metric object in JSON includes a `provenance` block with the provider,
+model, prompt versions, extraction/support temperatures, embedding model and
+chunking settings. Per-paper extraction provenance is recorded as well.
+
+## CI
+
+`.github/workflows/eval.yml` runs the harness when prompts, model/config
+settings, extraction logic, MCP tools or this directory change. It starts a
+pgvector Postgres service, migrates, seeds a CI demo user, ingests the three
+demo papers, runs the sample with the deterministic `extractive` provider and
+uploads `eval/results/ci.json` and `ci.md`. Set `LLM_PROVIDER=gemini` and add a
+`GEMINI_API_KEY` repository secret to run the same job against the real model.
+
+## Result statuses
+
+- `computed` — the metric ran over the required data.
+- `partial` — the metric ran with warnings, dropped claims or judge errors.
+- `unannotated` — the gold fields needed for this metric are empty.
+- `not_run` — the metric was skipped or its source failed.
+- `not_available` — the extractor needed for this metric does not exist yet.

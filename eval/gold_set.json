@@ -1,0 +1,1168 @@
+{
+  "version": "1.0",
+  "created": "2026-12-02",
+  "description": "Gold set for the ResearchBridge evaluation harness. All annotation values are null by design: humans must fill them from the papers. The seed block only records the arXiv identity verified through the arXiv API; it is not an annotation.",
+  "annotation_instructions": "Fill eval/annotation_template.csv, save it as eval/annotations.csv, then run python -m eval.harness --gold --annotations eval/annotations.csv. Do not infer or copy values from other papers. Leave a cell blank when the paper does not report it.",
+  "papers": [
+    {
+      "paper_key": "cv-resnet",
+      "category": "computer_vision",
+      "arxiv_id": "1512.03385",
+      "seed": {
+        "title": "Deep Residual Learning for Image Recognition",
+        "arxiv_url": "https://arxiv.org/abs/1512.03385",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "cv-vit",
+      "category": "computer_vision",
+      "arxiv_id": "2010.11929",
+      "seed": {
+        "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+        "arxiv_url": "https://arxiv.org/abs/2010.11929",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "cv-yolov3",
+      "category": "computer_vision",
+      "arxiv_id": "1804.02767",
+      "seed": {
+        "title": "YOLOv3: An Incremental Improvement",
+        "arxiv_url": "https://arxiv.org/abs/1804.02767",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "cv-mask-rcnn",
+      "category": "computer_vision",
+      "arxiv_id": "1703.06870",
+      "seed": {
+        "title": "Mask R-CNN",
+        "arxiv_url": "https://arxiv.org/abs/1703.06870",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "cv-unet",
+      "category": "computer_vision",
+      "arxiv_id": "1505.04597",
+      "seed": {
+        "title": "U-Net: Convolutional Networks for Biomedical Image Segmentation",
+        "arxiv_url": "https://arxiv.org/abs/1505.04597",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "cv-gan",
+      "category": "computer_vision",
+      "arxiv_id": "1406.2661",
+      "seed": {
+        "title": "Generative Adversarial Networks",
+        "arxiv_url": "https://arxiv.org/abs/1406.2661",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "cv-clip",
+      "category": "computer_vision",
+      "arxiv_id": "2103.00020",
+      "seed": {
+        "title": "Learning Transferable Visual Models From Natural Language Supervision",
+        "arxiv_url": "https://arxiv.org/abs/2103.00020",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "cv-dino",
+      "category": "computer_vision",
+      "arxiv_id": "2104.14294",
+      "seed": {
+        "title": "Emerging Properties in Self-Supervised Vision Transformers",
+        "arxiv_url": "https://arxiv.org/abs/2104.14294",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rs-scene-classification",
+      "category": "remote_sensing",
+      "arxiv_id": "1703.00121",
+      "seed": {
+        "title": "Remote Sensing Image Scene Classification: Benchmark and State of the Art",
+        "arxiv_url": "https://arxiv.org/abs/1703.00121",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rs-bigearthnet",
+      "category": "remote_sensing",
+      "arxiv_id": "1902.06148",
+      "seed": {
+        "title": "BigEarthNet: A Large-Scale Benchmark Archive For Remote Sensing Image Understanding",
+        "arxiv_url": "https://arxiv.org/abs/1902.06148",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rs-sen12ms",
+      "category": "remote_sensing",
+      "arxiv_id": "1906.07789",
+      "seed": {
+        "title": "SEN12MS -- A Curated Dataset of Georeferenced Multi-Spectral Sentinel-1/2 Imagery for Deep Learning and Data Fusion",
+        "arxiv_url": "https://arxiv.org/abs/1906.07789",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rs-deepglobe",
+      "category": "remote_sensing",
+      "arxiv_id": "1805.06561",
+      "seed": {
+        "title": "DeepGlobe 2018: A Challenge to Parse the Earth through Satellite Images",
+        "arxiv_url": "https://arxiv.org/abs/1805.06561",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rs-loveda",
+      "category": "remote_sensing",
+      "arxiv_id": "2110.08733",
+      "seed": {
+        "title": "LoveDA: A Remote Sensing Land-Cover Dataset for Domain Adaptive Semantic Segmentation",
+        "arxiv_url": "https://arxiv.org/abs/2110.08733",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rs-satmae",
+      "category": "remote_sensing",
+      "arxiv_id": "2207.08051",
+      "seed": {
+        "title": "SatMAE: Pre-training Transformers for Temporal and Multi-Spectral Satellite Imagery",
+        "arxiv_url": "https://arxiv.org/abs/2207.08051",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rs-scale-mae",
+      "category": "remote_sensing",
+      "arxiv_id": "2212.14532",
+      "seed": {
+        "title": "Scale-MAE: A Scale-Aware Masked Autoencoder for Multiscale Geospatial Representation Learning",
+        "arxiv_url": "https://arxiv.org/abs/2212.14532",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "nlp-transformer",
+      "category": "nlp",
+      "arxiv_id": "1706.03762",
+      "seed": {
+        "title": "Attention Is All You Need",
+        "arxiv_url": "https://arxiv.org/abs/1706.03762",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "nlp-bert",
+      "category": "nlp",
+      "arxiv_id": "1810.04805",
+      "seed": {
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "arxiv_url": "https://arxiv.org/abs/1810.04805",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "nlp-rag",
+      "category": "nlp",
+      "arxiv_id": "2005.11401",
+      "seed": {
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "arxiv_url": "https://arxiv.org/abs/2005.11401",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "nlp-gpt3",
+      "category": "nlp",
+      "arxiv_id": "2005.14165",
+      "seed": {
+        "title": "Language Models are Few-Shot Learners",
+        "arxiv_url": "https://arxiv.org/abs/2005.14165",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "nlp-roberta",
+      "category": "nlp",
+      "arxiv_id": "1907.11692",
+      "seed": {
+        "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+        "arxiv_url": "https://arxiv.org/abs/1907.11692",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "nlp-t5",
+      "category": "nlp",
+      "arxiv_id": "1910.10683",
+      "seed": {
+        "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+        "arxiv_url": "https://arxiv.org/abs/1910.10683",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "nlp-instructgpt",
+      "category": "nlp",
+      "arxiv_id": "2203.02155",
+      "seed": {
+        "title": "Training language models to follow instructions with human feedback",
+        "arxiv_url": "https://arxiv.org/abs/2203.02155",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "nlp-cot",
+      "category": "nlp",
+      "arxiv_id": "2201.11903",
+      "seed": {
+        "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+        "arxiv_url": "https://arxiv.org/abs/2201.11903",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rob-dexterous",
+      "category": "robotics",
+      "arxiv_id": "1808.00177",
+      "seed": {
+        "title": "Learning Dexterous In-Hand Manipulation",
+        "arxiv_url": "https://arxiv.org/abs/1808.00177",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rob-domain-randomization",
+      "category": "robotics",
+      "arxiv_id": "1703.06907",
+      "seed": {
+        "title": "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World",
+        "arxiv_url": "https://arxiv.org/abs/1703.06907",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rob-qtopt",
+      "category": "robotics",
+      "arxiv_id": "1806.10293",
+      "seed": {
+        "title": "QT-Opt: Scalable Deep Reinforcement Learning for Vision-Based Robotic Manipulation",
+        "arxiv_url": "https://arxiv.org/abs/1806.10293",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rob-rt1",
+      "category": "robotics",
+      "arxiv_id": "2212.06817",
+      "seed": {
+        "title": "RT-1: Robotics Transformer for Real-World Control at Scale",
+        "arxiv_url": "https://arxiv.org/abs/2212.06817",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rob-openx",
+      "category": "robotics",
+      "arxiv_id": "2310.08864",
+      "seed": {
+        "title": "Open X-Embodiment: Robotic Learning Datasets and RT-X Models",
+        "arxiv_url": "https://arxiv.org/abs/2310.08864",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rob-diffusion-policy",
+      "category": "robotics",
+      "arxiv_id": "2303.04137",
+      "seed": {
+        "title": "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion",
+        "arxiv_url": "https://arxiv.org/abs/2303.04137",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    },
+    {
+      "paper_key": "rob-saycan",
+      "category": "robotics",
+      "arxiv_id": "2204.01691",
+      "seed": {
+        "title": "Do As I Can, Not As I Say: Grounding Language in Robotic Affordances",
+        "arxiv_url": "https://arxiv.org/abs/2204.01691",
+        "verified_at": "2026-12-02",
+        "verification": "arXiv API title lookup"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      },
+      "notes": null
+    }
+  ],
+  "search_queries": [
+    {
+      "query_id": "q-cv-resnet",
+      "category": "computer_vision",
+      "query": "deep residual learning image recognition",
+      "relevant": [
+        "cv-resnet"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-cv-vit",
+      "category": "computer_vision",
+      "query": "vision transformer image recognition at scale",
+      "relevant": [
+        "cv-vit"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-cv-yolo",
+      "category": "computer_vision",
+      "query": "YOLOv3 real-time object detection",
+      "relevant": [
+        "cv-yolov3"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-rs-scene",
+      "category": "remote_sensing",
+      "query": "remote sensing image scene classification benchmark",
+      "relevant": [
+        "rs-scene-classification"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-rs-sen12ms",
+      "category": "remote_sensing",
+      "query": "Sentinel-1 Sentinel-2 multi-spectral dataset deep learning",
+      "relevant": [
+        "rs-sen12ms"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-rs-loveda",
+      "category": "remote_sensing",
+      "query": "LoveDA land cover domain adaptive semantic segmentation",
+      "relevant": [
+        "rs-loveda"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-nlp-transformer",
+      "category": "nlp",
+      "query": "attention is all you need transformer",
+      "relevant": [
+        "nlp-transformer"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-nlp-bert",
+      "category": "nlp",
+      "query": "BERT pre-training deep bidirectional transformers",
+      "relevant": [
+        "nlp-bert"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-nlp-rag",
+      "category": "nlp",
+      "query": "retrieval augmented generation knowledge intensive NLP",
+      "relevant": [
+        "nlp-rag"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-rob-dexterous",
+      "category": "robotics",
+      "query": "learning dexterous in-hand manipulation",
+      "relevant": [
+        "rob-dexterous"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-rob-rt1",
+      "category": "robotics",
+      "query": "RT-1 robotics transformer real-world control",
+      "relevant": [
+        "rob-rt1"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "q-rob-diffusion",
+      "category": "robotics",
+      "query": "diffusion policy visuomotor action diffusion",
+      "relevant": [
+        "rob-diffusion-policy"
+      ],
+      "k": 10
+    }
+  ]
+}

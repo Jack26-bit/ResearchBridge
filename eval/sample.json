@@ -1,0 +1,129 @@
+{
+  "version": "1.0",
+  "created": "2026-12-02",
+  "description": "Three-paper demo sample for the harness. These are the same papers used by demo/mcp_demo.py. Gold annotations are intentionally null; only the pipeline, citation check and MCP contract are measured.",
+  "papers": [
+    {
+      "paper_key": "demo-transformer",
+      "category": "nlp",
+      "arxiv_id": "1706.03762",
+      "seed": {
+        "title": "Attention Is All You Need",
+        "arxiv_url": "https://arxiv.org/abs/1706.03762"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      }
+    },
+    {
+      "paper_key": "demo-bert",
+      "category": "nlp",
+      "arxiv_id": "1810.04805",
+      "seed": {
+        "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "arxiv_url": "https://arxiv.org/abs/1810.04805"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      }
+    },
+    {
+      "paper_key": "demo-rag",
+      "category": "nlp",
+      "arxiv_id": "2005.11401",
+      "seed": {
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "arxiv_url": "https://arxiv.org/abs/2005.11401"
+      },
+      "annotations": {
+        "metadata": {
+          "title": null,
+          "authors": null,
+          "year": null,
+          "venue": null
+        },
+        "methodology": {
+          "algorithm": null,
+          "architecture": null,
+          "hyperparameter": null,
+          "training_setup": null
+        },
+        "headline_results": [
+          {
+            "dataset": null,
+            "metric": null,
+            "value": null,
+            "baseline": null
+          }
+        ],
+        "future_scope": []
+      }
+    }
+  ],
+  "search_queries": [
+    {
+      "query_id": "sample-transformer",
+      "query": "attention is all you need transformer",
+      "relevant_arxiv_ids": [
+        "1706.03762"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "sample-bert",
+      "query": "BERT pre-training deep bidirectional transformers",
+      "relevant_arxiv_ids": [
+        "1810.04805"
+      ],
+      "k": 10
+    },
+    {
+      "query_id": "sample-rag",
+      "query": "retrieval augmented generation knowledge intensive NLP",
+      "relevant_arxiv_ids": [
+        "2005.11401"
+      ],
+      "k": 10
+    }
+  ]
+}
