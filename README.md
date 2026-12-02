@@ -24,6 +24,33 @@ cd ..
 
 `seed_demo` prints the user id and API token. Only the token hash is stored in `users.api_token_hash`; the plaintext token is never persisted. The MCP server reads `RESEARCHBRIDGE_API_TOKEN` from `.env`, or from the process environment.
 
+## Docker database
+
+The `db` service uses `restart: unless-stopped`, so Docker restarts PostgreSQL after a crash or a machine reboot unless you deliberately stop the container. The healthcheck runs `pg_isready` every 5 seconds; the API waits for `service_healthy` before it starts.
+
+Start or restart the database:
+
+```powershell
+# Start Docker Desktop first if it is not already running.
+docker compose up -d db
+docker compose restart db
+```
+
+Verify that the container is healthy:
+
+```powershell
+docker compose ps
+docker compose exec -T db pg_isready -U researchbridge -d researchbridge
+```
+
+Follow the logs when the healthcheck fails:
+
+```powershell
+docker compose logs -f db
+```
+
+`docker compose down` stops the container but keeps the `pgdata` volume. Do not use `docker compose down -v` unless you intend to delete the database.
+
 ## LLM configuration
 
 The P0 default is Gemini through Google's OpenAI-compatible endpoint. Set these values in `.env`:
