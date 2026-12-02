@@ -10,7 +10,7 @@ METHODOLOGY_FIELDS = ("algorithm", "architecture", "hyperparameter", "training_s
 RESULTS_FIELDS = ("dataset", "metric", "result", "baseline")
 
 PROMPT_VERSIONS = {
-    "summary": "summary.v2",
+    "summary": "summary.v3",
     "methodology": "methodology.v1",
     "results": "results.v1",
     "ask": "ask.v1",
@@ -85,8 +85,10 @@ def system_prompt(task: str, mode: str | None = None) -> str:
             f"{BASE_RULES}\nTask: structured summary of one paper. {mode_note}\n"
             "For limitations, report the paper's own stated limitations, caveats, constraints "
             "or future work. A future-work statement counts when it identifies an unresolved "
-            "limitation, open problem or direction the authors could not cover. Do not report "
-            "limitations of prior work as the paper's limitations.\n"
+            "limitation, open problem or direction the authors could not cover. Scan all "
+            "passages, including appendix notes, for cues such as 'limitation', 'only report', "
+            "'could potentially', 'we hope to address', 'future work', 'caveat', 'drawback' or "
+            "'constraint'. Do not report limitations of prior work as the paper's limitations.\n"
             f"Return exactly these fields, one each: {', '.join(SUMMARY_FIELDS)}.\n"
             f"Schema: {_field_schema(SUMMARY_FIELDS)}"
         )
