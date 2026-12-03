@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import uuid
 from types import SimpleNamespace
 from typing import Any
@@ -18,6 +19,7 @@ from app.intelligence.extraction import (
     extract_results,
     summarize_paper,
 )
+from app.intelligence.future_scope import extract_future_scope
 from app.intelligence.retrieval import RetrievedChunk
 from app.llm.base import LLMProvider
 from app.llm.extractive import ExtractiveProvider, Sentence
@@ -758,3 +760,168 @@ async def test_envelopes_validate_with_partial_status():
     assert envelope.status == "partial"
     assert envelope.error is None
     Envelope.model_validate(envelope.model_dump())
+
+
+class FakeFutureScopeProvider(ExtractiveProvider):
+    """Return configured future-scope items against the retrieved passages."""
+
+    model_name = "fake-future-scope"
+
+    def __init__(self, specs: list[dict[str, Any]]) -> None:
+        self.specs = specs
+
+    async def generate_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        task: str,
+        temperature: float | None = None,
+    ) -> dict[str, Any]:
+        if task != "future_scope":
+            return await super().generate_json(
+                system=system,
+                user=user,
+                task=task,
+                temperature=temperature,
+            )
+        payload = json.loads(user)
+        passages = payload.get("passages") or []
+        items: list[dict[str, Any]] = []
+        for spec in self.specs:
+            text = str(spec["text"])
+            passage = next(
+                (item for item in passages if text in str(item.get("text") or "")),
+                passages[0] if passages else None,
+            )
+            if passage is None:
+                continue
+            excerpt = str(spec.get("excerpt") or text)
+            items.append(
+                {
+                    "text": text,
+                    "type": spec.get("type") or "explicit_future_work",
+                    "confidence": spec.get("confidence") or "high",
+                    "evidence": [
+                        {
+                            "chunk_id": spec.get("chunk_id") or passage["chunk_id"],
+                            "excerpt": excerpt,
+                            "confidence": spec.get("confidence") or "high",
+                        }
+                    ],
+                }
+            )
+        return {"items": items}
+
+
+@pytest.mark.asyncio
+async def test_future_scope_limitation_fallback_is_medium_confidence(db_session):
+    embeddings = HashEmbeddingProvider(384)
+    paper = await add_paper(
+        db_session, embeddings, title="Attention Is All You Need", sections=ATTENTION_SECTIONS
+    )
+    limitation = (
+        "A limitation of this work is the quadratic memory cost of self-attention "
+        "for very long sequences."
+    )
+    provider = FakeFutureScopeProvider(
+        [{"text": limitation, "type": "limitation", "confidence": "high"}]
+    )
+    outcome = await extract_future_scope(make_context(db_session, provider), str(paper.id))
+
+    assert outcome.dropped == 0
+    assert len(outcome.data.items) == 1
+    item = outcome.data.items[0]
+    assert item.type == "limitation"
+    assert item.confidence == "medium"
+    assert item.provenance == "published"
+    assert item.evidence
+    assert item.evidence[0].excerpt in ATTENTION_SECTIONS["limitations"]
+
+
+@pytest.mark.asyncio
+async def test_future_scope_explicit_work_is_high_confidence(db_session):
+    embeddings = HashEmbeddingProvider(384)
+    paper = await add_paper(
+        db_session, embeddings, title="Attention Is All You Need", sections=ATTENTION_SECTIONS
+    )
+    explicit = "Future work should address efficient attention."
+    provider = FakeFutureScopeProvider(
+        [{"text": explicit, "type": "explicit_future_work", "confidence": "low"}]
+    )
+    outcome = await extract_future_scope(make_context(db_session, provider), str(paper.id))
+
+    assert len(outcome.data.items) == 1
+    assert outcome.data.items[0].type == "explicit_future_work"
+    assert outcome.data.items[0].confidence == "high"
+
+
+@pytest.mark.asyncio
+async def test_future_scope_can_exclude_limitations(db_session):
+    embeddings = HashEmbeddingProvider(384)
+    paper = await add_paper(
+        db_session, embeddings, title="Attention Is All You Need", sections=ATTENTION_SECTIONS
+    )
+    limitation = (
+        "A limitation of this work is the quadratic memory cost of self-attention "
+        "for very long sequences."
+    )
+    explicit = "Future work should address efficient attention."
+    provider = FakeFutureScopeProvider(
+        [
+            {"text": limitation, "type": "limitation"},
+            {"text": explicit, "type": "explicit_future_work"},
+        ]
+    )
+    outcome = await extract_future_scope(
+        make_context(db_session, provider),
+        str(paper.id),
+        include_limitations=False,
+    )
+
+    assert [item.type for item in outcome.data.items] == ["explicit_future_work"]
+
+
+@pytest.mark.asyncio
+async def test_future_scope_empty_list_has_warning(db_session):
+    embeddings = HashEmbeddingProvider(384)
+    paper = await add_paper(
+        db_session, embeddings, title="Attention Is All You Need", sections=ATTENTION_SECTIONS
+    )
+    outcome = await extract_future_scope(
+        make_context(db_session, FakeFutureScopeProvider([])),
+        str(paper.id),
+    )
+
+    assert outcome.data.items == []
+    assert any(warning.code == "NO_FUTURE_SCOPE" for warning in outcome.warnings)
+
+
+@pytest.mark.asyncio
+async def test_future_scope_drops_unverified_and_unsupported_items(db_session):
+    embeddings = HashEmbeddingProvider(384)
+    paper = await add_paper(
+        db_session, embeddings, title="Attention Is All You Need", sections=ATTENTION_SECTIONS
+    )
+    provider = FakeFutureScopeProvider(
+        [
+            {
+                "text": "We will deploy this model on Mars.",
+                "type": "explicit_future_work",
+                "excerpt": "Future work should address efficient attention.",
+            },
+            {
+                "text": "We will build a quantum computer.",
+                "type": "explicit_future_work",
+                "excerpt": "This sentence does not appear in the paper.",
+            },
+        ]
+    )
+    outcome = await extract_future_scope(make_context(db_session, provider), str(paper.id))
+
+    assert outcome.data.items == []
+    assert outcome.dropped == 2
+    codes = {warning.code for warning in outcome.warnings}
+    assert "EVIDENCE_UNSUPPORTED" in codes
+    assert "EVIDENCE_DROPPED" in codes
+    assert "NO_FUTURE_SCOPE" in codes

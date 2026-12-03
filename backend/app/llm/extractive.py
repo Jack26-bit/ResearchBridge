@@ -243,6 +243,13 @@ class ExtractiveProvider(LLMProvider):
             return {"fields": self._named_fields(passages, METHODOLOGY_FIELDS)}
         if task == "results":
             return {"fields": self._named_fields(passages, RESULTS_FIELDS)}
+        if task == "future_scope":
+            return {
+                "items": self._future_scope(
+                    passages,
+                    include_limitations=bool(payload.get("include_limitations", True)),
+                )
+            }
         if task == "ask":
             return self._answer(passages, payload.get("question") or "")
         raise ExtractionFailedError(f"Unsupported extractive task: {task}")
@@ -374,6 +381,50 @@ class ExtractiveProvider(LLMProvider):
                 used.add(chosen.index)
             fields.append(self._found(name, chosen))
         return fields
+
+    def _future_scope(
+        self,
+        passages: list[dict[str, Any]],
+        *,
+        include_limitations: bool,
+    ) -> list[dict[str, Any]]:
+        explicit_re = re.compile(
+            r"\b(future work|future research|future direction|next step|we plan|"
+            r"we will|we hope|could be extended|leave .{0,40}future)\b",
+            re.IGNORECASE,
+        )
+        limitation_re = re.compile(
+            r"\b(limitation|limited|caveat|constraint|drawback|however|fail|"
+            r"not able|difficulty|challenge)\b",
+            re.IGNORECASE,
+        )
+        items: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for sentence in self._sentences(passages):
+            text = sentence.text
+            key = text.casefold()
+            if key in seen:
+                continue
+            if explicit_re.search(text):
+                item_type = "explicit_future_work"
+                confidence = "high"
+            elif include_limitations and limitation_re.search(text):
+                item_type = "limitation"
+                confidence = "medium"
+            else:
+                continue
+            seen.add(key)
+            items.append(
+                {
+                    "text": text,
+                    "type": item_type,
+                    "confidence": confidence,
+                    "evidence": self._evidence(sentence),
+                }
+            )
+            if len(items) >= 5:
+                break
+        return items
 
     def _answer(self, passages: list[dict[str, Any]], question: str) -> dict[str, Any]:
         sentences = self._sentences(passages)

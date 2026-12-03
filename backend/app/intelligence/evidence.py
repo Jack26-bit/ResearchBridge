@@ -27,6 +27,19 @@ class VerificationResult:
 
 
 @dataclass
+class VerifiedItem:
+    raw: dict[str, Any]
+    evidence: list[Evidence]
+
+
+@dataclass
+class ItemVerification:
+    items: list[VerifiedItem]
+    dropped: int = 0
+    warnings: list[WarningMessage] = field(default_factory=list)
+
+
+@dataclass
 class AnswerVerification:
     answer: AnswerData
     dropped: int = 0
@@ -227,6 +240,88 @@ class EvidenceVerifier:
 
         fields = [field for field in results if field is not None]
         return VerificationResult(fields=fields, dropped=dropped, warnings=warnings)
+
+    async def verify_items(
+        self,
+        raw_items: list[dict[str, Any]],
+        *,
+        label: str = "item",
+    ) -> ItemVerification:
+        """Verify free-text items that carry one or more excerpts.
+
+        Used by future-scope extraction. The same excerpt-exists and batched
+        support checks as fields apply, but the item shape is text plus type.
+        """
+        results: list[VerifiedItem | None] = [None] * len(raw_items)
+        pending: list[tuple[int, dict[str, Any], str, str, list[Evidence]]] = []
+        dropped = 0
+        warnings: list[WarningMessage] = []
+        for index, raw in enumerate(raw_items):
+            if not isinstance(raw, dict):
+                dropped += 1
+                warnings.append(
+                    WarningMessage(
+                        code="EVIDENCE_DROPPED",
+                        message=f"Dropped {label}: item is not an object.",
+                    )
+                )
+                continue
+            text = str(raw.get("text") or raw.get("value") or "").strip()
+            item_type = str(raw.get("type") or raw.get("name") or label)
+            if not text:
+                dropped += 1
+                warnings.append(
+                    WarningMessage(
+                        code="EVIDENCE_DROPPED",
+                        message=f"Dropped {label}: missing text.",
+                    )
+                )
+                continue
+            evidence = await self._verify_evidence(raw.get("evidence") or [])
+            if not evidence:
+                dropped += 1
+                warnings.append(
+                    WarningMessage(
+                        code="EVIDENCE_DROPPED",
+                        message=(
+                            f"Dropped {label} {text[:80]!r}: excerpt was not found in its chunk."
+                        ),
+                    )
+                )
+                continue
+            pending.append((index, raw, text, item_type, evidence))
+
+        if pending:
+            support_items = [
+                self._support_item(
+                    str(position),
+                    name=item_type,
+                    value=text,
+                    evidence=evidence,
+                )
+                for position, (_, _, text, item_type, evidence) in enumerate(pending)
+            ]
+            verdicts = await self._support_verdicts(support_items)
+            for position, (index, raw, text, _, evidence) in enumerate(pending):
+                if verdicts.get(str(position)) is True:
+                    results[index] = VerifiedItem(raw=raw, evidence=evidence)
+                else:
+                    dropped += 1
+                    warnings.append(
+                        WarningMessage(
+                            code="EVIDENCE_UNSUPPORTED",
+                            message=(
+                                f"Dropped {label} {text[:80]!r}: excerpt does not "
+                                "directly support it."
+                            ),
+                        )
+                    )
+
+        return ItemVerification(
+            items=[item for item in results if item is not None],
+            dropped=dropped,
+            warnings=warnings,
+        )
 
     async def verify_answer(
         self, raw: dict[str, Any], *, paper_id: uuid.UUID, question: str

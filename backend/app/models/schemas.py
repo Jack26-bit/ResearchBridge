@@ -8,6 +8,7 @@ EnvelopeStatus = Literal["ok", "partial", "error"]
 FieldStatus = Literal["found", "not_reported"]
 Provenance = Literal["published", "ai_suggested"]
 Confidence = Literal["high", "medium", "low"]
+FutureScopeType = Literal["explicit_future_work", "limitation", "open_problem"]
 
 
 class ErrorDetail(BaseModel):
@@ -83,6 +84,20 @@ class MethodologyData(BaseModel):
 class ResultsData(BaseModel):
     paper_id: str
     fields: list[ExtractedField]
+
+
+class FutureScopeItem(BaseModel):
+    text: str = Field(min_length=1)
+    type: FutureScopeType
+    evidence: list[Evidence] = Field(min_length=1)
+    confidence: Confidence
+    provenance: Literal["published"] = "published"
+
+
+class FutureScopeData(BaseModel):
+    paper_id: str
+    include_limitations: bool = True
+    items: list[FutureScopeItem]
 
 
 class AnswerData(BaseModel):
