@@ -97,63 +97,65 @@ def values_match(
     return text_similarity(gold, actual) >= threshold
 
 
-def precision_at_k(relevant: Sequence[str], retrieved: Sequence[str], k: int) -> float | None:
-    """Standard Precision@K for a query with a known relevant set."""
-    if k <= 0:
-        raise ValueError("k must be positive")
-    if not relevant:
-        return None
-    hits = len(set(relevant) & set(list(retrieved)[:k]))
-    return hits / k
-
-
-def recall_at_k(relevant: Sequence[str], retrieved: Sequence[str], k: int) -> float | None:
-    """Standard Recall@K for a query with a known relevant set."""
-    if k <= 0:
-        raise ValueError("k must be positive")
-    if not relevant:
-        return None
-    hits = len(set(relevant) & set(list(retrieved)[:k]))
-    return hits / len(set(relevant))
+SEARCH_K = 5
 
 
 def search_query_scores(
     *,
     relevant_ids: Sequence[str],
     ranked_ids: Sequence[str],
-    k: int,
+    k: int = SEARCH_K,
 ) -> dict[str, float | int | None]:
-    """Score one search query from ranked ids (one id per result slot)."""
+    """Score one query with Hit@K and MRR.
+
+    Hit@K is 1 when at least one known relevant paper appears in the top K,
+    otherwise 0. MRR is the reciprocal rank of the first relevant paper, or 0
+    when no relevant paper appears in the top K.
+    """
     if k <= 0:
         raise ValueError("k must be positive")
     if not relevant_ids:
         return {
-            "precision_at_k": None,
-            "recall_at_k": None,
+            "hit_at_k": None,
+            "mrr": None,
+            "first_relevant_rank": None,
             "hits": 0,
             "relevant_total": 0,
             "k": k,
         }
+    relevant = set(relevant_ids)
     top = list(ranked_ids)[:k]
-    hits = len(set(relevant_ids) & set(top))
+    ranks = [index + 1 for index, item in enumerate(top) if item in relevant]
+    first_rank = min(ranks) if ranks else None
     return {
-        "precision_at_k": hits / k,
-        "recall_at_k": hits / len(set(relevant_ids)),
-        "hits": hits,
-        "relevant_total": len(set(relevant_ids)),
+        "hit_at_k": 1.0 if first_rank is not None else 0.0,
+        "mrr": (1.0 / first_rank) if first_rank is not None else 0.0,
+        "first_relevant_rank": first_rank,
+        "hits": len(ranks),
+        "relevant_total": len(relevant),
         "k": k,
     }
 
 
+def _search_block(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    if not rows:
+        return {"hit_at_5": None, "mrr": None, "scored_queries": 0}
+    return {
+        "hit_at_5": sum(float(row["hit_at_k"]) for row in rows) / len(rows),
+        "mrr": sum(float(row["mrr"]) for row in rows) / len(rows),
+        "scored_queries": len(rows),
+    }
+
+
 def aggregate_search(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """Mean Precision@K and Recall@K over scorable queries."""
+    """Aggregate Hit@5 and MRR, keeping partial queries separate."""
     scorable = [
         row
         for row in rows
-        if row.get("status") in {"computed", "partial"}
-        and row.get("precision_at_k") is not None
-        and row.get("recall_at_k") is not None
+        if row.get("status") in {"computed", "partial"} and row.get("hit_at_k") is not None
     ]
+    clean = [row for row in scorable if row.get("status") == "computed"]
+    partial = [row for row in scorable if row.get("status") == "partial"]
     if not scorable:
         if not rows:
             status = "not_run"
@@ -163,19 +165,22 @@ def aggregate_search(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
             status = "not_run"
         return {
             "status": status,
-            "precision_at_k": None,
-            "recall_at_k": None,
+            "hit_at_5": None,
+            "mrr": None,
             "scored_queries": 0,
             "query_count": len(rows),
+            "clean": _search_block([]),
+            "partial": _search_block([]),
+            "partial_query_ids": [],
         }
+    overall = _search_block(scorable)
     return {
-        "status": "partial"
-        if any(row.get("status") == "partial" for row in scorable)
-        else "computed",
-        "precision_at_k": sum(float(row["precision_at_k"]) for row in scorable) / len(scorable),
-        "recall_at_k": sum(float(row["recall_at_k"]) for row in scorable) / len(scorable),
-        "scored_queries": len(scorable),
+        "status": "partial" if partial else "computed",
+        **overall,
         "query_count": len(rows),
+        "clean": _search_block(clean),
+        "partial": _search_block(partial),
+        "partial_query_ids": [row.get("query_id") for row in partial],
     }
 
 

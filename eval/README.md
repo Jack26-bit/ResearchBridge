@@ -95,9 +95,14 @@ relevance rating is marked `requires_human`.
 
 ## Metrics
 
-- **Search Precision@K / Recall@K** — mean over queries that have known
-  relevant papers. A query is scored only when it has relevance labels and the
-  source returned at least one result.
+- **Search Hit@5 / MRR@5** — mean over the 12 gold queries (and the 3 sample
+  queries). Hit@5 is 1 when at least one known relevant paper appears in the
+  top five; MRR is the reciprocal rank of the first relevant paper. Queries
+  with a failed source or a Semantic Scholar fallback are reported as partial
+  queries separately, so they are visible rather than hidden in the mean.
+  When Semantic Scholar is rate limited and no other source returned a
+  candidate, the acquisition layer retries through OpenAlex, arXiv or Crossref
+  and records a `SOURCE_FALLBACK` warning.
 - **Extraction agreement** — one-to-one matching between gold values and live
   extracted values, compared per area (metadata, methodology, results) and
   overall. Matching normalises case, punctuation and whitespace and uses a

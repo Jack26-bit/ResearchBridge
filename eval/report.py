@@ -53,20 +53,35 @@ def _metric_rows(result: dict[str, Any]) -> list[tuple[str, str, str, str, str]]
     mcp = metrics.get("mcp_tool_pass_rate") or {}
 
     annotated = f"{agreement.get('papers_annotated', 0)}/{agreement.get('papers_total', 0)} papers"
+    partial = aggregate.get("partial") or {}
     rows = [
         (
-            f"Search Precision@{k}",
+            f"Search Hit@{k}",
             _status(aggregate.get("status", search.get("status", "not_run"))),
-            _score(aggregate.get("precision_at_k")),
+            _score(aggregate.get("hit_at_5")),
             f"{aggregate.get('scored_queries', 0)}/{aggregate.get('query_count', 0)} queries",
-            "Known relevant papers per query.",
+            "At least one known relevant paper in the top 5.",
         ),
         (
-            f"Search Recall@{k}",
+            f"Search MRR@{k}",
             _status(aggregate.get("status", search.get("status", "not_run"))),
-            _score(aggregate.get("recall_at_k")),
+            _score(aggregate.get("mrr")),
             f"{aggregate.get('scored_queries', 0)}/{aggregate.get('query_count', 0)} queries",
-            "Known relevant papers per query.",
+            "Mean reciprocal rank of the first known relevant paper.",
+        ),
+        (
+            f"Search Hit@{k} (partial queries)",
+            _status("partial" if partial.get("scored_queries") else "not_run"),
+            _score(partial.get("hit_at_5")),
+            f"{partial.get('scored_queries', 0)} partial queries",
+            "Queries where at least one source failed or a fallback was used.",
+        ),
+        (
+            f"Search MRR@{k} (partial queries)",
+            _status("partial" if partial.get("scored_queries") else "not_run"),
+            _score(partial.get("mrr")),
+            f"{partial.get('scored_queries', 0)} partial queries",
+            "Partial queries are reported separately and never hidden in the overall mean.",
         ),
         (
             "Extraction agreement (metadata)",
@@ -187,8 +202,8 @@ def build_markdown(result: dict[str, Any]) -> str:
     lines.append("## Search detail")
     lines.append("")
     if search.get("queries"):
-        lines.append("| Query | K | Hits | P@K | R@K | Status | Notes |")
-        lines.append("| --- | ---: | ---: | ---: | ---: | --- | --- |")
+        lines.append("| Query | K | Hits | Hit@K | MRR | First rank | Status | Notes |")
+        lines.append("| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |")
         for query in search["queries"]:
             notes = "; ".join(
                 f"{warning.get('code')}: {warning.get('message', '')[:100]}"
@@ -201,8 +216,9 @@ def build_markdown(result: dict[str, Any]) -> str:
                         str(query.get("query", "")),
                         str(query.get("k", "")),
                         str(query.get("hits", 0)),
-                        _score(query.get("precision_at_k")),
-                        _score(query.get("recall_at_k")),
+                        _score(query.get("hit_at_k")),
+                        _score(query.get("mrr")),
+                        str(query.get("first_relevant_rank") or "—"),
                         _status(query.get("status")),
                         notes,
                     ]

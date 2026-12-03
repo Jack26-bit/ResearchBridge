@@ -14,34 +14,54 @@ from eval.metrics import (  # noqa: E402
     aggregate_search,
     blank_annotations,
     extraction_agreement,
-    precision_at_k,
-    recall_at_k,
+    search_query_scores,
 )
 
 
-def test_precision_and_recall_at_k():
+def test_hit_at_5_and_mrr():
     relevant = ["a", "b"]
-    retrieved = ["x", "a", "y", "b"]
+    retrieved = ["x", "y", "a", "z", "b", "late"]
 
-    assert precision_at_k(relevant, retrieved, 4) == 0.5
-    assert recall_at_k(relevant, retrieved, 4) == 1.0
-    assert precision_at_k(relevant, retrieved, 2) == 0.5
-    assert recall_at_k(relevant, retrieved, 2) == 0.5
+    scores = search_query_scores(relevant_ids=relevant, ranked_ids=retrieved)
+
+    assert scores["hit_at_k"] == 1.0
+    assert scores["first_relevant_rank"] == 3
+    assert scores["mrr"] == 1 / 3
+    assert scores["hits"] == 2
+
+    miss = search_query_scores(
+        relevant_ids=["a"],
+        ranked_ids=["x", "y", "z", "u", "v", "a"],
+    )
+    assert miss["hit_at_k"] == 0.0
+    assert miss["mrr"] == 0.0
+    assert miss["first_relevant_rank"] is None
 
 
-def test_aggregate_search_marks_unannotated():
-    result = aggregate_search(
+def test_aggregate_search_marks_unannotated_and_separates_partial():
+    unannotated = aggregate_search(
         [
             {
                 "status": "unannotated",
-                "precision_at_k": None,
-                "recall_at_k": None,
+                "hit_at_k": None,
+                "mrr": None,
             }
         ]
     )
+    assert unannotated["status"] == "unannotated"
+    assert unannotated["hit_at_5"] is None
 
-    assert result["status"] == "unannotated"
-    assert result["precision_at_k"] is None
+    result = aggregate_search(
+        [
+            {"status": "computed", "hit_at_k": 1.0, "mrr": 1.0, "query_id": "clean"},
+            {"status": "partial", "hit_at_k": 0.0, "mrr": 0.0, "query_id": "partial"},
+        ]
+    )
+    assert result["hit_at_5"] == 0.5
+    assert result["mrr"] == 0.5
+    assert result["partial"]["hit_at_5"] == 0.0
+    assert result["partial"]["scored_queries"] == 1
+    assert result["partial_query_ids"] == ["partial"]
 
 
 def test_extraction_agreement_unannotated():

@@ -95,8 +95,10 @@ class AcquisitionService:
         outcomes = await asyncio.gather(*tasks, return_exceptions=True)
         warnings: list[WarningMessage] = []
         candidates: list[PaperCandidate] = []
+        failed_sources: list[str] = []
         for source, outcome in zip(selected, outcomes, strict=True):
             if isinstance(outcome, Exception):
+                failed_sources.append(source)
                 warnings.append(
                     WarningMessage(
                         code="SOURCE_UNAVAILABLE",
@@ -105,6 +107,45 @@ class AcquisitionService:
                 )
                 continue
             candidates.extend(outcome)
+
+        # Semantic Scholar is frequently rate limited. If it failed and no
+        # other selected source returned a candidate, retry through a source
+        # that was not part of this query so the query does not become empty.
+        if "semanticscholar" in failed_sources and not candidates:
+            fallback = next(
+                (
+                    name
+                    for name in ("openalex", "arxiv", "crossref")
+                    if name in self.clients and name not in failed_sources
+                ),
+                None,
+            )
+            if fallback is not None:
+                try:
+                    fallback_results = await self.clients[fallback].search(
+                        query,
+                        limit=limit,
+                        year_from=year_from,
+                    )
+                except Exception as exc:
+                    warnings.append(
+                        WarningMessage(
+                            code="SOURCE_FALLBACK_FAILED",
+                            message=f"{fallback} fallback also failed: {exc}",
+                        )
+                    )
+                else:
+                    candidates.extend(fallback_results)
+                    warnings.append(
+                        WarningMessage(
+                            code="SOURCE_FALLBACK",
+                            message=(
+                                "semanticscholar was unavailable; "
+                                f"used {fallback} as a fallback source."
+                            ),
+                        )
+                    )
+
         merged = self._dedupe(candidates)[:limit]
         result = SearchOutcome(results=merged, warnings=warnings)
         await self.cache.set(cache_key, result)

@@ -159,7 +159,7 @@ def normalise_manifest(
         if relevant is None:
             relevant = [key_to_arxiv.get(key) for key in (item.get("relevant") or [])]
         relevant = [value for value in relevant if value]
-        k = default_k or int(item.get("k") or 10)
+        k = default_k or int(item.get("k") or 5)
         queries.append(
             {
                 "query_id": item.get("query_id") or item.get("query"),
@@ -359,8 +359,9 @@ async def run_search(
                     "query": query["query"],
                     "k": k,
                     "status": "unannotated",
-                    "precision_at_k": None,
-                    "recall_at_k": None,
+                    "hit_at_k": None,
+                    "mrr": None,
+                    "first_relevant_rank": None,
                     "hits": 0,
                     "relevant_total": 0,
                     "retrieved": [],
@@ -418,8 +419,9 @@ async def run_search(
                     "query": query["query"],
                     "k": k,
                     "status": status,
-                    "precision_at_k": scores["precision_at_k"],
-                    "recall_at_k": scores["recall_at_k"],
+                    "hit_at_k": scores["hit_at_k"],
+                    "mrr": scores["mrr"],
+                    "first_relevant_rank": scores["first_relevant_rank"],
                     "hits": scores["hits"],
                     "relevant_total": scores["relevant_total"],
                     "retrieved": retrieved,
@@ -433,8 +435,9 @@ async def run_search(
                     "query": query["query"],
                     "k": k,
                     "status": "error",
-                    "precision_at_k": None,
-                    "recall_at_k": None,
+                    "hit_at_k": None,
+                    "mrr": None,
+                    "first_relevant_rank": None,
                     "hits": 0,
                     "relevant_total": len(relevant),
                     "retrieved": [],
@@ -486,10 +489,13 @@ def not_run_metric(reason: str) -> dict[str, Any]:
         "queries": [],
         "aggregate": {
             "status": "not_run",
-            "precision_at_k": None,
-            "recall_at_k": None,
+            "hit_at_5": None,
+            "mrr": None,
             "scored_queries": 0,
             "query_count": 0,
+            "clean": {"hit_at_5": None, "mrr": None, "scored_queries": 0},
+            "partial": {"hit_at_5": None, "mrr": None, "scored_queries": 0},
+            "partial_query_ids": [],
         },
         "claims": 0,
         "supported_claims": 0,

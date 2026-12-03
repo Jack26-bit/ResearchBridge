@@ -241,6 +241,36 @@ async def test_service_reports_source_failure_as_warning():
 
 
 @pytest.mark.asyncio
+async def test_semantic_scholar_rate_limit_uses_fallback_source():
+    class BrokenSource(FakeSource):
+        async def search(self, query: str, *, limit: int = 10, year_from: int | None = None):
+            raise RateLimitedError("semanticscholar rate limit reached")
+
+    fallback_paper = PaperCandidate(
+        source="openalex",
+        title="Attention Is All You Need",
+        authors=[{"name": "A"}],
+        year=2017,
+        arxiv_id="1706.03762",
+        access_status="abstract_only",
+    )
+    http = make_client(lambda request: httpx.Response(200))
+    service = AcquisitionService(
+        clients={
+            "semanticscholar": BrokenSource("semanticscholar", []),
+            "openalex": FakeSource("openalex", [fallback_paper]),
+        },
+        http_client=http,
+    )
+    outcome = await service.search("attention", sources=["semanticscholar"])
+    assert [paper.title for paper in outcome.results] == ["Attention Is All You Need"]
+    codes = [warning.code for warning in outcome.warnings]
+    assert "SOURCE_UNAVAILABLE" in codes
+    assert "SOURCE_FALLBACK" in codes
+    await http.aclose()
+
+
+@pytest.mark.asyncio
 async def test_acquisition_retries_429_and_respects_retry_after(monkeypatch):
     sleeps: list[float] = []
 

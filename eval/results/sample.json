@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "run_id": "f72608fd8dd8484fbd17f6d37d59fd3f",
+  "run_id": "f496a252f86c43fe8162767c630b37e6",
   "mode": "sample",
-  "started_at": "2026-12-02T18:24:32.814205+00:00",
-  "finished_at": "2026-12-02T18:26:00.199134+00:00",
+  "started_at": "2026-12-03T13:57:39.064797+00:00",
+  "finished_at": "2026-12-03T13:59:34.420855+00:00",
   "manifest": {
     "path": "eval\\sample.json",
     "annotation_source": null,
@@ -130,15 +130,16 @@
   "metrics": {
     "search": {
       "status": "partial",
-      "k_default": 10,
+      "k_default": 5,
       "queries": [
         {
           "query_id": "sample-transformer",
           "query": "attention is all you need transformer",
-          "k": 10,
+          "k": 5,
           "status": "partial",
-          "precision_at_k": 0.0,
-          "recall_at_k": 0.0,
+          "hit_at_k": 0.0,
+          "mrr": 0.0,
+          "first_relevant_rank": null,
           "hits": 0,
           "relevant_total": 1,
           "retrieved": [
@@ -176,41 +177,6 @@
               "arxiv_id": "2309.01692",
               "title": "Mask-Attention-Free Transformer for 3D Instance Segmentation",
               "relevant": false
-            },
-            {
-              "rank": 6,
-              "paper_id": "fa1bd109-a319-4707-afd3-eeb7b9c02b89",
-              "arxiv_id": "1806.11202",
-              "title": "Quit When You Can: Efficient Evaluation of Ensembles with Ordering Optimization",
-              "relevant": false
-            },
-            {
-              "rank": 7,
-              "paper_id": "9ec2e784-5eec-48cc-b542-71bc7b492dfd",
-              "arxiv_id": "2103.05236",
-              "title": "GAN Vocoder: Multi-Resolution Discriminator Is All You Need",
-              "relevant": false
-            },
-            {
-              "rank": 8,
-              "paper_id": "28470b12-3013-4830-9b6f-a1d3cdce4ebe",
-              "arxiv_id": "2204.00509",
-              "title": "Relative quantum cohomology under birational transformations",
-              "relevant": false
-            },
-            {
-              "rank": 9,
-              "paper_id": "43205ccc-f2f3-473d-982c-1e91fe0831e5",
-              "arxiv_id": "2402.04563",
-              "title": "Attention Guided CAM: Visual Explanations of Vision Transformer Guided by Self-Attention",
-              "relevant": false
-            },
-            {
-              "rank": 10,
-              "paper_id": "16336392-94d5-434b-8bca-953d0bbba5af",
-              "arxiv_id": "1809.04281",
-              "title": "Music Transformer",
-              "relevant": false
             }
           ],
           "warnings": [
@@ -223,10 +189,11 @@
         {
           "query_id": "sample-bert",
           "query": "BERT pre-training deep bidirectional transformers",
-          "k": 10,
+          "k": 5,
           "status": "partial",
-          "precision_at_k": 0.1,
-          "recall_at_k": 1.0,
+          "hit_at_k": 1.0,
+          "mrr": 0.5,
+          "first_relevant_rank": 2,
           "hits": 1,
           "relevant_total": 1,
           "retrieved": [
@@ -264,41 +231,6 @@
               "arxiv_id": "2103.16110",
               "title": "Kaleido-BERT: Vision-Language Pre-training on Fashion Domain",
               "relevant": false
-            },
-            {
-              "rank": 6,
-              "paper_id": "dd926cfa-a634-45fe-897d-080c6c82c52e",
-              "arxiv_id": "2205.10063",
-              "title": "Uniform Masking: Enabling MAE Pre-training for Pyramid-based Vision Transformers with Locality",
-              "relevant": false
-            },
-            {
-              "rank": 7,
-              "paper_id": "a6c06e25-6e68-46cb-80b4-468008673642",
-              "arxiv_id": "2301.00942",
-              "title": "Deep Learning and Computational Physics (Lecture Notes)",
-              "relevant": false
-            },
-            {
-              "rank": 8,
-              "paper_id": "45b7a824-4cf8-4d36-acca-4b7973f8d424",
-              "arxiv_id": "2012.06469",
-              "title": "DILIE: Deep Internal Learning for Image Enhancement",
-              "relevant": false
-            },
-            {
-              "rank": 9,
-              "paper_id": "99b3f184-5de6-49a4-83fe-b68f8f4a40ad",
-              "arxiv_id": "1912.06732",
-              "title": "On the approximation of rough functions with deep neural networks",
-              "relevant": false
-            },
-            {
-              "rank": 10,
-              "paper_id": "b86d435a-3cdc-4bed-8373-ea74105c234d",
-              "arxiv_id": "2107.09957",
-              "title": "Memorization in Deep Neural Networks: Does the Loss Function matter?",
-              "relevant": false
             }
           ],
           "warnings": [
@@ -311,10 +243,11 @@
         {
           "query_id": "sample-rag",
           "query": "retrieval augmented generation knowledge intensive NLP",
-          "k": 10,
+          "k": 5,
           "status": "partial",
-          "precision_at_k": 0.0,
-          "recall_at_k": 0.0,
+          "hit_at_k": 0.0,
+          "mrr": 0.0,
+          "first_relevant_rank": null,
           "hits": 0,
           "relevant_total": 1,
           "retrieved": [
@@ -352,41 +285,6 @@
               "arxiv_id": "2504.17204",
               "title": "Factually: Exploring Wearable Fact-Checking for Augmented Truth Discernment",
               "relevant": false
-            },
-            {
-              "rank": 6,
-              "paper_id": "01d911da-dd8a-42d3-a3db-16545e37bc09",
-              "arxiv_id": "2402.12317",
-              "title": "EVOR: Evolving Retrieval for Code Generation",
-              "relevant": false
-            },
-            {
-              "rank": 7,
-              "paper_id": "1999a775-1dad-4bb9-96c4-b111cc6079f4",
-              "arxiv_id": "2504.14689",
-              "title": "Designing AI Systems that Augment Human Performed vs. Demonstrated Critical Thinking",
-              "relevant": false
-            },
-            {
-              "rank": 8,
-              "paper_id": "80c04a87-5d8d-4600-a6a1-3913e939312d",
-              "arxiv_id": "2502.00306",
-              "title": "Riddle Me This! Stealthy Membership Inference for Retrieval-Augmented Generation",
-              "relevant": false
-            },
-            {
-              "rank": 9,
-              "paper_id": "c9d409b2-8835-4bcf-814e-241a270247da",
-              "arxiv_id": "2207.03030",
-              "title": "Multi-Task Retrieval-Augmented Text Generation with Relevance Sampling",
-              "relevant": false
-            },
-            {
-              "rank": 10,
-              "paper_id": "d63d245a-9371-4aaf-990b-d0004afb15f6",
-              "arxiv_id": "2504.19754",
-              "title": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
-              "relevant": false
             }
           ],
           "warnings": [
@@ -399,10 +297,25 @@
       ],
       "aggregate": {
         "status": "partial",
-        "precision_at_k": 0.03333333333333333,
-        "recall_at_k": 0.3333333333333333,
+        "hit_at_5": 0.3333333333333333,
+        "mrr": 0.16666666666666666,
         "scored_queries": 3,
-        "query_count": 3
+        "query_count": 3,
+        "clean": {
+          "hit_at_5": null,
+          "mrr": null,
+          "scored_queries": 0
+        },
+        "partial": {
+          "hit_at_5": 0.3333333333333333,
+          "mrr": 0.16666666666666666,
+          "scored_queries": 3
+        },
+        "partial_query_ids": [
+          "sample-transformer",
+          "sample-bert",
+          "sample-rag"
+        ]
       },
       "provenance": {
         "provider": "gemini",
@@ -748,19 +661,11 @@
       "with_evidence": 35,
       "excerpt_exists": 35,
       "excerpt_exists_rate": 1.0,
-      "supported_claims": 30,
+      "supported_claims": 31,
       "judged_claims": 35,
-      "citation_support_rate": 0.8571428571428571,
+      "citation_support_rate": 0.8857142857142857,
       "judge_errors": 0,
       "failures": [
-        {
-          "claim_id": "demo-rag:results:0:dataset",
-          "paper_key": "demo-rag",
-          "task": "results",
-          "field": "dataset",
-          "value": "FEVER",
-          "reason": "judge_rejected"
-        },
         {
           "claim_id": "demo-rag:results:1:dataset",
           "paper_key": "demo-rag",
@@ -1053,8 +958,8 @@
           "task": "results",
           "field": "dataset",
           "excerpts_exist": true,
-          "support": false,
-          "reason": "judge_rejected"
+          "support": true,
+          "reason": null
         },
         {
           "claim_id": "demo-rag:results:1:dataset",
@@ -1169,7 +1074,7 @@
               "message": "semanticscholar did not return results: semanticscholar rate limit reached"
             }
           ],
-          "seconds": 15.081
+          "seconds": 12.854
         },
         {
           "tool": "get_paper",
@@ -1178,7 +1083,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 0.042
+          "seconds": 0.009
         },
         {
           "tool": "read_paper",
@@ -1187,7 +1092,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 0.035
+          "seconds": 0.013
         },
         {
           "tool": "summarize_paper",
@@ -1201,7 +1106,7 @@
               "message": "The evidence verifier dropped 1 item(s)."
             }
           ],
-          "seconds": 0.049
+          "seconds": 0.011
         },
         {
           "tool": "extract_methodology",
@@ -1210,7 +1115,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 0.043
+          "seconds": 0.01
         },
         {
           "tool": "extract_results",
@@ -1219,7 +1124,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 0.047
+          "seconds": 0.009
         },
         {
           "tool": "ask_paper",
@@ -1228,7 +1133,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 18.842
+          "seconds": 38.819
         },
         {
           "tool": "compare_papers",
@@ -1242,7 +1147,7 @@
               "message": "The evidence verifier dropped 1 item(s)."
             }
           ],
-          "seconds": 0.061
+          "seconds": 0.026
         }
       ],
       "passed": 8,

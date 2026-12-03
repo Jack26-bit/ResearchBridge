@@ -1063,7 +1063,7 @@
       "relevant": [
         "cv-resnet"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-cv-vit",
@@ -1072,7 +1072,7 @@
       "relevant": [
         "cv-vit"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-cv-yolo",
@@ -1081,7 +1081,7 @@
       "relevant": [
         "cv-yolov3"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-rs-scene",
@@ -1090,7 +1090,7 @@
       "relevant": [
         "rs-scene-classification"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-rs-sen12ms",
@@ -1099,7 +1099,7 @@
       "relevant": [
         "rs-sen12ms"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-rs-loveda",
@@ -1108,7 +1108,7 @@
       "relevant": [
         "rs-loveda"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-nlp-transformer",
@@ -1117,7 +1117,7 @@
       "relevant": [
         "nlp-transformer"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-nlp-bert",
@@ -1126,7 +1126,7 @@
       "relevant": [
         "nlp-bert"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-nlp-rag",
@@ -1135,7 +1135,7 @@
       "relevant": [
         "nlp-rag"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-rob-dexterous",
@@ -1144,7 +1144,7 @@
       "relevant": [
         "rob-dexterous"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-rob-rt1",
@@ -1153,7 +1153,7 @@
       "relevant": [
         "rob-rt1"
       ],
-      "k": 10
+      "k": 5
     },
     {
       "query_id": "q-rob-diffusion",
@@ -1162,7 +1162,7 @@
       "relevant": [
         "rob-diffusion-policy"
       ],
-      "k": 10
+      "k": 5
     }
   ]
 }
