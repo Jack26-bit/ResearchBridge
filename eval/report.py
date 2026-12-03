@@ -49,6 +49,7 @@ def _metric_rows(result: dict[str, Any]) -> list[tuple[str, str, str, str, str]]
     k = search.get("k_default", "K")
     agreement = metrics.get("extraction_agreement") or {}
     overall = agreement.get("overall") or {}
+    future_scope = metrics.get("future_scope") or {}
     citation = metrics.get("citation_support") or {}
     filtered_citation = citation.get("filtered") or citation
     raw_citation = citation.get("raw_model") or {}
@@ -119,15 +120,11 @@ def _metric_rows(result: dict[str, Any]) -> list[tuple[str, str, str, str, str]]
             "Gold headline results are blank; humans must fill them.",
         ),
         (
-            "Extraction agreement (future scope)",
-            _status(
-                (agreement.get("areas") or {})
-                .get("future_scope", {})
-                .get("status", agreement.get("status"))
-            ),
-            _score((agreement.get("areas") or {}).get("future_scope", {}).get("agreement")),
-            annotated,
-            "Future-scope extraction is not implemented yet; relevance needs a human rating.",
+            "Future-scope recall",
+            _status(future_scope.get("status", "not_run")),
+            _score(future_scope.get("recall")),
+            f"{future_scope.get('matched', 0)}/{future_scope.get('gold_items', 0)} gold statements",
+            "Recall against gold statements; the human relevance rating has its own column.",
         ),
         (
             "Extraction agreement (overall)",
@@ -173,6 +170,7 @@ def build_markdown(result: dict[str, Any]) -> str:
     metrics = result.get("metrics") or {}
     agreement = metrics.get("extraction_agreement") or {}
     search = metrics.get("search") or {}
+    future_scope = metrics.get("future_scope") or {}
     citation = metrics.get("citation_support") or {}
     filtered_citation = citation.get("filtered") or citation
     raw_citation = citation.get("raw_model") or {}
@@ -277,6 +275,102 @@ def build_markdown(result: dict[str, Any]) -> str:
         lines.append("No extraction results.")
     lines.append("")
     lines.append(f"Extraction provenance: {_inline_provenance(agreement.get('provenance'))}")
+    lines.append("")
+
+    lines.append("## Future scope detail")
+    lines.append("")
+    future_papers = future_scope.get("papers") or []
+    if future_papers:
+        lines.append(
+            "| Paper | Extraction | Gold items | Extracted items | Matched | Recall | "
+            "Human relevance |"
+        )
+        lines.append("| --- | --- | ---: | ---: | ---: | ---: | --- |")
+        for paper in future_papers:
+            ratings = [value for value in paper.get("human_relevance") or [] if value is not None]
+            if paper.get("rating_status") == "unannotated":
+                relevance_text = "**UNANNOTATED**"
+            elif not ratings:
+                relevance_text = "needs human rating"
+            else:
+                relevance_text = ", ".join(str(value) for value in ratings)
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        str(paper.get("paper_key")),
+                        _status(paper.get("extraction_status", "not_run")),
+                        str(paper.get("gold_items", 0)),
+                        str(paper.get("extracted_items", 0)),
+                        str(paper.get("matched", 0)),
+                        _score(paper.get("recall")),
+                        relevance_text,
+                    ]
+                )
+                + " |"
+            )
+        lines.append("")
+        lines.append("| Paper | Type | Confidence | Statement | Gold match | Human relevance |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
+        item_rows = 0
+        for paper in future_papers:
+            matches_by_actual = {
+                match.get("actual"): match
+                for match in paper.get("matches") or []
+                if match.get("actual")
+            }
+            for item in paper.get("items") or []:
+                statement = str(item.get("text") or "").replace("|", "\\|")
+                if len(statement) > 180:
+                    statement = statement[:177] + "..."
+                match = matches_by_actual.get(item.get("text"))
+                if match and match.get("matched"):
+                    gold_match = f"yes ({match.get('score')})"
+                else:
+                    gold_match = "no"
+                if paper.get("rating_status") == "unannotated":
+                    relevance_text = "**UNANNOTATED**"
+                elif match and match.get("human_relevance") is not None:
+                    relevance_text = str(match.get("human_relevance"))
+                else:
+                    relevance_text = "—"
+                lines.append(
+                    "| "
+                    + " | ".join(
+                        [
+                            str(paper.get("paper_key")),
+                            str(item.get("type", "")),
+                            str(item.get("confidence", "")),
+                            statement,
+                            gold_match,
+                            relevance_text,
+                        ]
+                    )
+                    + " |"
+                )
+                item_rows += 1
+        if item_rows == 0:
+            lines.append("| — | — | — | No future-scope items were extracted. | — | — |")
+        lines.append("")
+        warning_lines: list[str] = []
+        for paper in future_papers:
+            for warning in paper.get("warnings") or []:
+                warning_lines.append(
+                    f"- **{paper.get('paper_key')}:** `{warning.get('code')}` "
+                    f"{warning.get('message', '')}"
+                )
+        if warning_lines:
+            lines.append("Warnings:")
+            lines.append("")
+            lines.extend(warning_lines)
+            lines.append("")
+        lines.append(
+            "> **Relevance rating:** fill `future_scope_N_relevance` in the annotation "
+            "template (for example 1-5). Until a human fills it, the column stays "
+            "`UNANNOTATED`; no rating is inferred."
+        )
+    else:
+        lines.append("No future-scope results.")
     lines.append("")
 
     lines.append("## Citation support detail")

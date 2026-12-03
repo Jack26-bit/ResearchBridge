@@ -1118,3 +1118,30 @@ async def test_sample_project_analysis_reports_stack_gaps_and_files(db_session):
     assert any("Missing data augmentation" in gap for gap in outcome.data.apparent_gaps)
     assert all(".env" not in item.path for item in outcome.data.files_read)
     assert outcome.warnings == []
+
+
+def test_future_scope_normalises_flat_evidence_fields():
+    from app.intelligence.future_scope import _normalise_items
+
+    normalised, dropped, warnings = _normalise_items(
+        [
+            {
+                "text": "Future work should address efficient attention.",
+                "type": "explicit_future_work",
+                "chunk_id": "chunk-1",
+                "excerpt": "Future work should address efficient attention.",
+                "confidence": "high",
+            }
+        ],
+        include_limitations=True,
+    )
+
+    assert dropped == 0
+    assert warnings == []
+    assert normalised[0]["evidence"] == [
+        {
+            "chunk_id": "chunk-1",
+            "excerpt": "Future work should address efficient attention.",
+            "confidence": "high",
+        }
+    ]
