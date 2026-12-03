@@ -1090,3 +1090,31 @@ async def test_suggestions_empty_future_scope_has_warning(db_session):
 
     assert outcome.data.suggestions == []
     assert any(w.code == "NO_FUTURE_SCOPE" for w in outcome.warnings)
+
+
+@pytest.mark.asyncio
+async def test_sample_project_analysis_reports_stack_gaps_and_files(db_session):
+    from pathlib import Path
+
+    from app.intelligence.project import analyse_project
+
+    root = Path(__file__).resolve().parents[2]
+    files = [
+        "demo/sample_project/README.md",
+        "demo/sample_project/requirements.txt",
+        "demo/sample_project/config.json",
+        "demo/sample_project/src/train.py",
+    ]
+    assert all((root / path).is_file() for path in files)
+    outcome = await analyse_project(
+        make_context(db_session),
+        summary="A small satellite image classification project.",
+        files=files,
+    )
+
+    assert [item.path for item in outcome.data.files_read] == files
+    assert {"Python", "PyTorch"} <= set(outcome.data.stack)
+    assert outcome.data.task_type == "image classification"
+    assert any("Missing data augmentation" in gap for gap in outcome.data.apparent_gaps)
+    assert all(".env" not in item.path for item in outcome.data.files_read)
+    assert outcome.warnings == []
