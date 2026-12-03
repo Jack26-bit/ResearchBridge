@@ -15,6 +15,7 @@ from app.intelligence.extraction import (
     extract_results,
     summarize_paper,
 )
+from app.intelligence.future_scope import extract_future_scope
 from app.models.db import User
 from app.models.schemas import (
     AskRequest,
@@ -191,6 +192,28 @@ async def paper_results(
     paper = await get_paper(session, paper_id, user=user)
     context = build_context(session, user=user)
     outcome = await extract_results(context, paper_id)
+    return extraction_envelope(
+        paper,
+        outcome.data,
+        dropped=outcome.dropped,
+        warnings=outcome.warnings,
+    )
+
+
+@router.get("/{paper_id}/future-scope")
+async def paper_future_scope(
+    paper_id: str,
+    include_limitations: bool = True,
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(get_current_user),
+):
+    paper = await get_paper(session, paper_id, user=user)
+    context = build_context(session, user=user)
+    outcome = await extract_future_scope(
+        context,
+        paper_id,
+        include_limitations=include_limitations,
+    )
     return extraction_envelope(
         paper,
         outcome.data,

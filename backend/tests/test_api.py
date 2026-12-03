@@ -300,3 +300,110 @@ def test_settings_defaults_are_documented_values():
     assert settings.embedding_dimension == 384
     assert settings.ingestion_wait_seconds == 60
     assert settings.embedding_model == "sentence-transformers/all-MiniLM-L6-v2"
+
+
+@pytest.mark.asyncio
+async def test_future_scope_endpoint_returns_verified_items(
+    auth_client, db_session, fake_providers
+):
+    paper = await create_indexed_paper(
+        db_session,
+        sections={
+            "abstract": (
+                "We propose the Transformer, a new architecture based on attention. "
+                "The Transformer achieves 28.4 BLEU on WMT 2014 English-to-German."
+            ),
+            "method": (
+                "The Transformer uses an encoder-decoder architecture with six layers. "
+                "We use the Adam optimizer with a learning rate of 0.0001."
+            ),
+            "results": (
+                "The model achieves 28.4 BLEU and improves over the previous best "
+                "result by more than 2 BLEU."
+            ),
+            "limitations": (
+                "A limitation of this work is the quadratic cost of self-attention "
+                "for very long sequences. Future work should address efficient "
+                "attention for long sequences."
+            ),
+        },
+    )
+    response = await auth_client.get(f"/v1/papers/{paper.id}/future-scope")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] in {"ok", "partial"}
+    items = payload["data"]["items"]
+    assert items
+    assert all(item["evidence"] for item in items)
+    assert all(item["provenance"] == "published" for item in items)
+    assert all(
+        item["type"] in {"explicit_future_work", "limitation", "open_problem"} for item in items
+    )
+
+
+@pytest.mark.asyncio
+async def test_project_analyse_endpoint_reads_only_allowed_files(
+    auth_client, fake_providers, tmp_path
+):
+    source = tmp_path / "train.py"
+    source.write_text(
+        "import torch\nprint('satellite image classification')\n",
+        encoding="utf-8",
+    )
+    secret = tmp_path / ".env"
+    secret.write_text("GEMINI_API_KEY=super-secret-value\n", encoding="utf-8")
+
+    response = await auth_client.post(
+        "/v1/projects/analyse",
+        json={
+            "summary": "A small satellite image classification project.",
+            "files": [str(source), str(secret)],
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "ok"
+    data = payload["data"]
+    assert data["task_type"] == "image classification"
+    assert [item["path"] for item in data["files_read"]] == [str(source)]
+    assert [item["path"] for item in data["files_skipped"]] == [str(secret)]
+    assert data["provenance"] == "ai_suggested"
+    codes = {warning["code"] for warning in payload["warnings"]}
+    assert "SECRET_FILE_BLOCKED" in codes
+    assert "super-secret-value" not in response.text
+
+
+@pytest.mark.asyncio
+async def test_project_suggestions_endpoint_separates_statement_from_suggestion(
+    auth_client, db_session, fake_providers
+):
+    paper = await create_indexed_paper(
+        db_session,
+        sections={
+            "abstract": ("We propose the Transformer, a new architecture based on attention."),
+            "method": "The Transformer uses an encoder-decoder architecture with six layers.",
+            "results": "The model achieves 28.4 BLEU.",
+            "limitations": ("Future work should address efficient attention for long sequences."),
+        },
+    )
+    analyse = await auth_client.post(
+        "/v1/projects/analyse",
+        json={"summary": "A small satellite image classification project."},
+    )
+    project_context = analyse.json()["data"]
+
+    response = await auth_client.post(
+        "/v1/projects/suggestions",
+        json={"project_context": project_context, "paper_ids": [str(paper.id)]},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] in {"ok", "partial"}
+    suggestions = payload["data"]["suggestions"]
+    assert suggestions
+    first = suggestions[0]
+    assert first["provenance"] == "ai_suggested"
+    assert first["authors_statement"]
+    assert first["future_scope"]["evidence"]
+    assert first["project_fact"]
+    assert first["related_papers"][0]["paper_id"] == str(paper.id)

@@ -12,6 +12,7 @@ from app.api.health import router as health_router
 from app.api.jobs import router as jobs_router
 from app.api.library import router as library_router
 from app.api.papers import router as papers_router
+from app.api.projects import router as projects_router
 from app.config import get_settings
 from app.envelope import error as error_envelope
 from app.envelope import partial as partial_envelope
@@ -73,6 +74,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(papers_router)
+    app.include_router(projects_router)
     app.include_router(compare_router)
     app.include_router(library_router)
     app.include_router(jobs_router)

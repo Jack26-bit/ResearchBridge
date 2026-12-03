@@ -38,12 +38,12 @@ async def test_tool_catalog_has_p0_tools(mcp_bundle):
         "summarize_paper",
         "extract_methodology",
         "extract_results",
+        "extract_future_scope",
+        "analyse_project",
+        "suggest_improvements",
         "ask_paper",
         "compare_papers",
     } <= names
-    assert "analyse_project" not in names
-    assert "suggest_improvements" not in names
-    assert "extract_future_scope" not in names
 
 
 @pytest.mark.asyncio
@@ -117,3 +117,88 @@ async def test_bad_token_returns_unauthorized_envelope(db_engine, test_user):
     assert payload is not None
     assert payload["status"] == "error"
     assert payload["error"]["code"] == "UNAUTHORIZED"
+
+
+@pytest.mark.asyncio
+async def test_extract_future_scope_tool_returns_verified_items(mcp_bundle, db_session):
+    server, _ = mcp_bundle
+    paper = await create_indexed_paper(
+        db_session,
+        sections={
+            "abstract": "We propose the Transformer, an attention architecture.",
+            "method": "The Transformer uses six encoder and decoder layers.",
+            "results": "The model achieves 28.4 BLEU.",
+            "limitations": ("Future work should address efficient attention for long sequences."),
+        },
+    )
+    result = await server.call_tool("extract_future_scope", {"paper_id": str(paper.id)})
+    payload = result.structured_content
+    assert payload is not None
+    assert payload["status"] in {"ok", "partial"}
+    items = payload["data"]["items"]
+    assert items
+    assert all(item["evidence"] for item in items)
+    assert all(item["provenance"] == "published" for item in items)
+
+
+@pytest.mark.asyncio
+async def test_project_tools_link_suggestion_to_paper_and_fact(mcp_bundle, db_session, tmp_path):
+    server, _ = mcp_bundle
+    paper = await create_indexed_paper(
+        db_session,
+        sections={
+            "abstract": "We propose the Transformer, an attention architecture.",
+            "method": "The Transformer uses six encoder and decoder layers.",
+            "results": "The model achieves 28.4 BLEU.",
+            "limitations": ("Future work should address efficient attention for long sequences."),
+        },
+    )
+    source = tmp_path / "train.py"
+    source.write_text(
+        "import torch\nprint('satellite image classification')\n",
+        encoding="utf-8",
+    )
+    analysed = await server.call_tool(
+        "analyse_project",
+        {
+            "summary": "A small satellite image classification project.",
+            "files": [str(source)],
+        },
+    )
+    analysed_payload = analysed.structured_content
+    assert analysed_payload is not None
+    assert analysed_payload["status"] == "ok"
+    project_context = analysed_payload["data"]
+    assert [item["path"] for item in project_context["files_read"]] == [str(source)]
+
+    result = await server.call_tool(
+        "suggest_improvements",
+        {
+            "project_context": project_context,
+            "paper_ids": [str(paper.id)],
+        },
+    )
+    payload = result.structured_content
+    assert payload is not None
+    assert payload["status"] in {"ok", "partial"}
+    suggestions = payload["data"]["suggestions"]
+    assert suggestions
+    first = suggestions[0]
+    assert first["authors_statement"]
+    assert first["future_scope"]["evidence"]
+    assert first["project_fact"]
+    assert first["provenance"] == "ai_suggested"
+
+
+@pytest.mark.asyncio
+async def test_suggest_improvements_tool_rejects_invalid_project_context(mcp_bundle, db_session):
+    server, _ = mcp_bundle
+    paper = await create_indexed_paper(db_session)
+    result = await server.call_tool(
+        "suggest_improvements",
+        {"project_context": {}, "paper_ids": [str(paper.id)]},
+    )
+    payload = result.structured_content
+    assert payload is not None
+    assert payload["status"] == "error"
+    assert payload["error"]["code"] == "INVALID_INPUT"

@@ -7,7 +7,7 @@ is the common envelope, including evidence objects and not_reported fields.
 from __future__ import annotations
 
 import sys
-from typing import Literal
+from typing import Any, Literal
 
 from mcp.server.mcpserver import MCPServer
 
@@ -18,8 +18,10 @@ from mcp_server.service import MCPService
 INSTRUCTIONS = """ResearchBridge finds papers, indexes open-access PDFs and answers
 questions with verified evidence. Use search_papers first; pass the returned
 paper_id to read_paper, summarize_paper, extract_methodology, extract_results,
-ask_paper and compare_papers. Never invent citations: when a field is
-not_reported, say so. Responses use status ok, partial or error."""
+extract_future_scope, ask_paper and compare_papers. Use analyse_project on a
+project summary plus explicitly allowed files, then suggest_improvements to link
+paper future-scope statements to project facts. Never invent citations: when a
+field is not_reported, say so. Responses use status ok, partial or error."""
 
 
 def build_server(service: MCPService) -> MCPServer:
@@ -104,6 +106,53 @@ def build_server(service: MCPService) -> MCPServer:
 
     @mcp.tool(
         description=(
+            "Extract future work, limitations and open problems with verified "
+            "evidence. Explicit future work is high confidence; limitation-derived "
+            "items are medium or low. Set include_limitations=false for explicit "
+            "future work only."
+        )
+    )
+    async def extract_future_scope(
+        paper_id: str,
+        include_limitations: bool = True,
+    ) -> Envelope:
+        return await service.extract_future_scope(paper_id, include_limitations)
+
+    @mcp.tool(
+        description=(
+            "Analyse a project from a summary and an optional list of files the user "
+            "explicitly allows. Returns stack, task type, existing methods, apparent "
+            "gaps, and exactly which files were read or skipped. Never reads .env, "
+            "key files, credentials or secret-like paths."
+        )
+    )
+    async def analyse_project(
+        summary: str,
+        files: list[str] | None = None,
+    ) -> Envelope:
+        return await service.analyse_project(summary, files)
+
+    @mcp.tool(
+        description=(
+            "Suggest project improvements from paper future-scope items. Pass the "
+            "project_context returned by analyse_project and 1-10 paper_ids. Every "
+            "suggestion links a verified paper passage and a project fact, and "
+            "separates the authors' statement from the suggestion."
+        )
+    )
+    async def suggest_improvements(
+        project_context: dict[str, Any],
+        paper_ids: list[str],
+        max_items: int = 5,
+    ) -> Envelope:
+        return await service.suggest_improvements(
+            project_context,
+            paper_ids,
+            max_items,
+        )
+
+    @mcp.tool(
+        description=(
             "Ask a question about one paper and get a cited answer. Optionally "
             "restrict retrieval to section names. Returns not_reported when the "
             "paper does not answer the question. Abstract-only papers include a "
@@ -170,12 +219,14 @@ def build_server(service: MCPService) -> MCPServer:
     @mcp.prompt(description="Improve a project using evidence from saved papers.")
     def improve_my_project(project_context: str) -> str:
         return (
-            "Read the library://papers resource, select 2-6 relevant papers, "
-            "and compare_papers across architecture, dataset, metrics, results "
-            "and limitations. Propose improvements only when each suggestion is "
-            "linked to a verified passage. Separate the authors' statements "
-            "from your suggestions.\n\nProject context:\n"
-            f"{project_context}"
+            "Use analyse_project with the project summary below and only files the "
+            "user explicitly allows. Then select 2-6 relevant papers with "
+            "search_papers or the library://papers resource, call "
+            "extract_future_scope on each, and call suggest_improvements with the "
+            "returned project_context. Every suggestion must link a verified paper "
+            "passage and a project fact. Keep the authors' statement separate from "
+            "your suggestion, and never read .env files, keys or secrets.\n\n"
+            f"Project context:\n{project_context}"
         )
 
     return mcp

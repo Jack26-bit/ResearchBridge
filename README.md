@@ -79,6 +79,8 @@ Invoke-RestMethod "http://localhost:8000/v1/papers/search?query=attention" -Head
 
 P0 routes: `/v1/papers/search`, `/v1/papers/resolve`, `/v1/papers/upload`, `/v1/papers/{id}`, `/v1/papers/{id}/sections`, `/summary`, `/methodology`, `/results`, `/ask`, `/v1/compare`, `/v1/library`, `/v1/jobs/{id}`.
 
+P1 routes: `GET /v1/papers/{id}/future-scope` (optional `include_limitations=false`), `POST /v1/projects/analyse`, `POST /v1/projects/suggestions`.
+
 ## Project analysis
 
 `analyse_project` takes a project summary and an optional list of files the user
@@ -134,7 +136,7 @@ OpenCode (`opencode.json`):
 }
 ```
 
-Tools: `search_papers`, `get_paper`, `read_paper`, `summarize_paper`, `extract_methodology`, `extract_results`, `ask_paper`, `compare_papers`. Resources: `library://papers` and `paper://{paper_id}`. Prompts: literature review, implementation plan and project improvement.
+Tools: `search_papers`, `get_paper`, `read_paper`, `summarize_paper`, `extract_methodology`, `extract_results`, `extract_future_scope`, `analyse_project`, `suggest_improvements`, `ask_paper`, `compare_papers`. Resources: `library://papers` and `paper://{paper_id}`. Prompts: literature review, implementation plan and project improvement.
 
 Tools wait up to 60 seconds for lazy ingestion. If indexing is still running they return `partial` with a `job_id` and retry hint; abstract-only papers answer with an `ABSTRACT_ONLY` warning.
 

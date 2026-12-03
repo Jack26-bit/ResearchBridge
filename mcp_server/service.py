@@ -3,13 +3,14 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import get_settings
 from app.db import get_session_factory
 from app.envelope import error, ok, partial
-from app.errors import AppError, IngestionPendingError
+from app.errors import AppError, IngestionPendingError, InvalidInputError
 from app.intelligence.ask import ask_paper as ask_paper_service
 from app.intelligence.compare import compare_papers as compare_papers_service
 from app.intelligence.extraction import (
@@ -17,10 +18,14 @@ from app.intelligence.extraction import (
 )
 from app.intelligence.extraction import extract_results as extract_results_service
 from app.intelligence.extraction import summarize_paper as summarize_paper_service
+from app.intelligence.future_scope import extract_future_scope as extract_future_scope_service
+from app.intelligence.project import analyse_project as analyse_project_service
+from app.intelligence.suggestions import suggest_improvements as suggest_improvements_service
 from app.models.db import User
 from app.models.schemas import (
     Envelope,
     IngestPendingData,
+    ProjectAnalysis,
     SearchData,
     WarningMessage,
 )
@@ -186,6 +191,72 @@ class MCPService:
                 paper,
                 outcome.data,
                 dropped=outcome.dropped,
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def extract_future_scope(
+        self,
+        paper_id: str,
+        include_limitations: bool = True,
+    ) -> Envelope:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            paper = await get_paper_service(context.session, paper_id, user=user)
+            outcome = await extract_future_scope_service(
+                context,
+                paper_id,
+                include_limitations=include_limitations,
+            )
+            return extraction_envelope(
+                paper,
+                outcome.data,
+                dropped=outcome.dropped,
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def analyse_project(
+        self,
+        summary: str,
+        files: list[str] | None = None,
+    ) -> Envelope:
+        async def operation(context: ServiceContext, _: User) -> Envelope:
+            outcome = await analyse_project_service(
+                context,
+                summary=summary,
+                files=files,
+            )
+            return ok(outcome.data, warnings=outcome.warnings)
+
+        return await self._call(operation)
+
+    async def suggest_improvements(
+        self,
+        project_context: ProjectAnalysis | dict[str, Any],
+        paper_ids: list[str],
+        max_items: int = 5,
+    ) -> Envelope:
+        async def operation(context: ServiceContext, _: User) -> Envelope:
+            try:
+                project = (
+                    project_context
+                    if isinstance(project_context, ProjectAnalysis)
+                    else ProjectAnalysis.model_validate(project_context)
+                )
+            except Exception as exc:
+                raise InvalidInputError(f"Invalid project_context: {exc}") from exc
+            outcome = await suggest_improvements_service(
+                context,
+                project,
+                paper_ids,
+                max_items=max_items,
+            )
+            builder = partial if outcome.dropped else ok
+            return builder(
+                outcome.data,
+                sources=sources_for(outcome.papers),
                 warnings=outcome.warnings,
             )
 
