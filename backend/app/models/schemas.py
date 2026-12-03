@@ -131,6 +131,28 @@ class ProjectAnalyseRequest(BaseModel):
     files: list[str] | None = Field(default=None, max_length=50)
 
 
+class ImprovementSuggestion(BaseModel):
+    suggestion: str
+    authors_statement: str
+    future_scope: FutureScopeItem
+    project_fact: str
+    benefit: str
+    effort: Literal["small", "medium", "large"]
+    related_papers: list[SourceRef] = Field(default_factory=list)
+    provenance: Literal["ai_suggested"] = "ai_suggested"
+
+
+class SuggestionsData(BaseModel):
+    project_summary: str
+    suggestions: list[ImprovementSuggestion]
+
+
+class SuggestImprovementsRequest(BaseModel):
+    project_context: ProjectAnalysis
+    paper_ids: list[str] = Field(min_length=1, max_length=10)
+    max_items: int = Field(default=5, ge=1, le=10)
+
+
 class AnswerData(BaseModel):
     paper_id: str
     question: str

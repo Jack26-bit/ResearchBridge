@@ -252,6 +252,8 @@ class ExtractiveProvider(LLMProvider):
             }
         if task == "project_analysis":
             return self._project_analysis(payload)
+        if task == "suggest_improvements":
+            return {"suggestions": self._suggestions(payload)}
         if task == "ask":
             return self._answer(passages, payload.get("question") or "")
         raise ExtractionFailedError(f"Unsupported extractive task: {task}")
@@ -484,6 +486,45 @@ class ExtractiveProvider(LLMProvider):
             "existing_methods": methods,
             "apparent_gaps": gaps,
         }
+
+    def _suggestions(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
+        project = payload.get("project") or {}
+        facts: list[str] = []
+        for key in ("apparent_gaps", "existing_methods", "stack"):
+            values = project.get(key) or []
+            if isinstance(values, str):
+                values = [values]
+            facts.extend(str(value).strip() for value in values if str(value).strip())
+        task_type = str(project.get("task_type") or "").strip()
+        if task_type and task_type.lower() != "unknown":
+            facts.append(task_type)
+        summary = str(project.get("summary") or "").strip()
+        if summary:
+            facts.append(summary)
+        fact = next((value for value in facts if value), "")
+        items = payload.get("future_scope") or []
+        max_items = int(payload.get("max_items") or 5)
+        suggestions: list[dict[str, Any]] = []
+        if not fact:
+            return suggestions
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            text = str(item.get("text") or "").strip()
+            if not text:
+                continue
+            suggestions.append(
+                {
+                    "future_scope_id": item.get("id"),
+                    "suggestion": f"Apply the paper's stated direction: {text}",
+                    "project_fact": fact,
+                    "benefit": "Turns a paper-stated direction into a concrete project change.",
+                    "effort": "medium",
+                }
+            )
+            if len(suggestions) >= max_items:
+                break
+        return suggestions
 
     def _answer(self, passages: list[dict[str, Any]], question: str) -> dict[str, Any]:
         sentences = self._sentences(passages)

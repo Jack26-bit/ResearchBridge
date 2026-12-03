@@ -985,3 +985,108 @@ async def test_analyse_project_never_reads_or_transmits_secret_files(db_session,
     assert outcome.data.stack == ["Python", "PyTorch"]
     assert outcome.data.task_type == "image classification"
     assert outcome.data.provenance == "ai_suggested"
+
+
+class FakeSuggestionProvider(FakeFutureScopeProvider):
+    model_name = "fake-suggestion"
+
+    async def generate_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        task: str,
+        temperature: float | None = None,
+    ) -> dict[str, Any]:
+        if task != "suggest_improvements":
+            return await super().generate_json(
+                system=system,
+                user=user,
+                task=task,
+                temperature=temperature,
+            )
+        payload = json.loads(user)
+        items = payload.get("future_scope") or []
+        valid_id = items[0]["id"] if items else "missing"
+        return {
+            "suggestions": [
+                {
+                    "future_scope_id": valid_id,
+                    "suggestion": "Add augmentation and a held-out validation split.",
+                    "project_fact": "No data augmentation",
+                    "benefit": "Improves robustness on satellite scenes.",
+                    "effort": "small",
+                },
+                {
+                    "future_scope_id": "unknown-id",
+                    "suggestion": "Unlinked suggestion.",
+                    "project_fact": "No data augmentation",
+                    "benefit": "None.",
+                    "effort": "small",
+                },
+                {
+                    "future_scope_id": valid_id,
+                    "suggestion": "Use Kubernetes.",
+                    "project_fact": "Uses Kubernetes",
+                    "benefit": "None.",
+                    "effort": "small",
+                },
+            ]
+        }
+
+
+@pytest.mark.asyncio
+async def test_suggestions_require_paper_passage_and_project_fact(db_session):
+    from app.intelligence.suggestions import suggest_improvements
+    from app.models.schemas import ProjectAnalysis
+
+    embeddings = HashEmbeddingProvider(384)
+    paper = await add_paper(
+        db_session, embeddings, title="Attention Is All You Need", sections=ATTENTION_SECTIONS
+    )
+    explicit = "Future work should address efficient attention."
+    provider = FakeSuggestionProvider([{"text": explicit, "type": "explicit_future_work"}])
+    project = ProjectAnalysis(
+        summary="A small satellite image classifier.",
+        stack=["Python", "PyTorch"],
+        task_type="image classification",
+        existing_methods=["ResNet-18"],
+        apparent_gaps=["No data augmentation"],
+    )
+    outcome = await suggest_improvements(
+        make_context(db_session, provider),
+        project,
+        [str(paper.id)],
+    )
+
+    assert outcome.dropped == 2
+    assert any(w.code == "UNSUPPORTED_SUGGESTION" for w in outcome.warnings)
+    assert len(outcome.data.suggestions) == 1
+    suggestion = outcome.data.suggestions[0]
+    assert suggestion.suggestion == "Add augmentation and a held-out validation split."
+    assert suggestion.authors_statement == explicit
+    assert suggestion.future_scope.text == explicit
+    assert suggestion.future_scope.evidence
+    assert suggestion.project_fact == "No data augmentation"
+    assert suggestion.effort == "small"
+    assert suggestion.provenance == "ai_suggested"
+    assert suggestion.related_papers[0].paper_id == str(paper.id)
+
+
+@pytest.mark.asyncio
+async def test_suggestions_empty_future_scope_has_warning(db_session):
+    from app.intelligence.suggestions import suggest_improvements
+    from app.models.schemas import ProjectAnalysis
+
+    embeddings = HashEmbeddingProvider(384)
+    paper = await add_paper(
+        db_session, embeddings, title="Attention Is All You Need", sections=ATTENTION_SECTIONS
+    )
+    outcome = await suggest_improvements(
+        make_context(db_session, FakeSuggestionProvider([])),
+        ProjectAnalysis(summary="A project."),
+        [str(paper.id)],
+    )
+
+    assert outcome.data.suggestions == []
+    assert any(w.code == "NO_FUTURE_SCOPE" for w in outcome.warnings)
