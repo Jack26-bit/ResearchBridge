@@ -50,6 +50,8 @@ def _metric_rows(result: dict[str, Any]) -> list[tuple[str, str, str, str, str]]
     agreement = metrics.get("extraction_agreement") or {}
     overall = agreement.get("overall") or {}
     citation = metrics.get("citation_support") or {}
+    filtered_citation = citation.get("filtered") or citation
+    raw_citation = citation.get("raw_model") or {}
     mcp = metrics.get("mcp_tool_pass_rate") or {}
 
     annotated = f"{agreement.get('papers_annotated', 0)}/{agreement.get('papers_total', 0)} papers"
@@ -135,11 +137,24 @@ def _metric_rows(result: dict[str, Any]) -> list[tuple[str, str, str, str, str]]
             "Aggregate over annotated fields only.",
         ),
         (
-            "Citation support rate",
-            _status(citation.get("status", "not_run")),
-            _pct(citation.get("citation_support_rate")),
-            f"{citation.get('supported_claims', 0)}/{citation.get('judged_claims', 0)} claims",
-            "Excerpt exists in its cited chunk and the support judge accepts the claim.",
+            "Citation support (raw model claims)",
+            _status(raw_citation.get("status", "not_run")),
+            _pct(raw_citation.get("citation_support_rate")),
+            (
+                f"{raw_citation.get('supported_claims', 0)}/"
+                f"{raw_citation.get('judged_claims', 0)} claims"
+            ),
+            "Every model claim before the evidence-support filter.",
+        ),
+        (
+            "Citation support (after filter)",
+            _status(filtered_citation.get("status", "not_run")),
+            _pct(filtered_citation.get("citation_support_rate")),
+            (
+                f"{filtered_citation.get('supported_claims', 0)}/"
+                f"{filtered_citation.get('judged_claims', 0)} claims"
+            ),
+            "Claims that survived excerpt verification and the support judge.",
         ),
         (
             "MCP tool pass rate",
@@ -159,6 +174,8 @@ def build_markdown(result: dict[str, Any]) -> str:
     agreement = metrics.get("extraction_agreement") or {}
     search = metrics.get("search") or {}
     citation = metrics.get("citation_support") or {}
+    filtered_citation = citation.get("filtered") or citation
+    raw_citation = citation.get("raw_model") or {}
     mcp = metrics.get("mcp_tool_pass_rate") or {}
     paper_count = len(result.get("papers") or [])
 
@@ -264,16 +281,22 @@ def build_markdown(result: dict[str, Any]) -> str:
 
     lines.append("## Citation support detail")
     lines.append("")
-    lines.append(
-        f"Claims: {citation.get('claims', 0)}; excerpts found: "
-        f"{citation.get('excerpt_exists', 0)}/{citation.get('claims', 0)}; "
-        f"judged: {citation.get('judged_claims', 0)}; "
-        f"supported: {citation.get('supported_claims', 0)}; "
-        f"judge errors: {citation.get('judge_errors', 0)}."
-    )
-    lines.append("")
-    failures = citation.get("failures") or []
+    for label, block in (
+        ("Raw model claims", raw_citation),
+        ("After evidence filter", filtered_citation),
+    ):
+        lines.append(
+            f"**{label}:** claims={block.get('claims', 0)}; excerpts found="
+            f"{block.get('excerpt_exists', 0)}/{block.get('claims', 0)}; "
+            f"judged={block.get('judged_claims', 0)}; "
+            f"supported={block.get('supported_claims', 0)}; "
+            f"judge errors={block.get('judge_errors', 0)}."
+        )
+        lines.append("")
+    failures = filtered_citation.get("failures") or []
     if failures:
+        lines.append("Filtered-claim failures:")
+        lines.append("")
         lines.append("| Claim | Field | Reason |")
         lines.append("| --- | --- | --- |")
         for failure in failures[:20]:
@@ -281,7 +304,7 @@ def build_markdown(result: dict[str, Any]) -> str:
                 f"| {failure.get('claim_id')} | {failure.get('field')} | {failure.get('reason')} |"
             )
     else:
-        lines.append("No citation failures.")
+        lines.append("No citation failures after filtering.")
     lines.append("")
     lines.append(f"Citation provenance: {_inline_provenance(citation.get('provenance'))}")
     lines.append("")

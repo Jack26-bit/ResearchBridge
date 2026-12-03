@@ -1,8 +1,8 @@
 # ResearchBridge evaluation — sample
 
-- **Run:** `f496a252f86c43fe8162767c630b37e6`
-- **Started:** 2026-12-03T13:57:39.064797+00:00
-- **Finished:** 2026-12-03T13:59:34.420855+00:00
+- **Run:** `2308493b1a6f48de8b7ba048969306d8`
+- **Started:** 2026-12-03T14:04:44.999147+00:00
+- **Finished:** 2026-12-03T14:07:48.861288+00:00
 - **Papers:** 3
 - **Provenance:** gemini / gemini-3.5-flash-lite · prompts: summary=summary.v3:skim, summary_understand=summary.v3:understand, methodology=methodology.v1, results=results.v1, ask=ask.v1, support=evidence_support.v1 · temperature: extraction=0.0, support=0.0
 - **Annotations:** **0/3 papers annotated**
@@ -21,7 +21,8 @@
 | Extraction agreement (results) | **UNANNOTATED** | — | 0/3 papers | Gold headline results are blank; humans must fill them. |
 | Extraction agreement (future scope) | **UNANNOTATED** | — | 0/3 papers | Future-scope extraction is not implemented yet; relevance needs a human rating. |
 | Extraction agreement (overall) | **UNANNOTATED** | — | 0/3 papers | Aggregate over annotated fields only. |
-| Citation support rate | `computed` | 88.6% | 31/35 claims | Excerpt exists in its cited chunk and the support judge accepts the claim. |
+| Citation support (raw model claims) | `computed` | 91.7% | 33/36 claims | Every model claim before the evidence-support filter. |
+| Citation support (after filter) | `computed` | 91.2% | 31/34 claims | Claims that survived excerpt verification and the support judge. |
 | MCP tool pass rate | `computed` | 100.0% | 8/8 tools | Every tool called over stdio and validated against the envelope/schema. |
 
 > **Unannotated fields:** gold metadata, methodology, headline results and future-scope statements are empty in `eval/gold_set.json` and `eval/annotation_template.csv`. Metrics that depend on them are marked `UNANNOTATED`; no values were invented. Fill the template, save it as `eval/annotations.csv`, and rerun with `--gold --annotations eval/annotations.csv`.
@@ -48,14 +49,17 @@ Extraction provenance: gemini / gemini-3.5-flash-lite · prompts: summary=summar
 
 ## Citation support detail
 
-Claims: 35; excerpts found: 35/35; judged: 35; supported: 31; judge errors: 0.
+**Raw model claims:** claims=38; excerpts found=36/38; judged=36; supported=33; judge errors=0.
+
+**After evidence filter:** claims=34; excerpts found=34/34; judged=34; supported=31; judge errors=0.
+
+Filtered-claim failures:
 
 | Claim | Field | Reason |
 | --- | --- | --- |
-| demo-rag:results:1:dataset | dataset | judge_rejected |
-| demo-rag:results:4:result | result | judge_rejected |
-| demo-rag:results:5:result | result | judge_rejected |
-| demo-rag:results:6:result | result | judge_rejected |
+| demo-bert:results:1:metric | metric | judge_rejected |
+| demo-bert:results:2:result | result | judge_rejected |
+| demo-rag:summary:5:limitations | limitations | judge_rejected |
 
 Citation provenance: gemini / gemini-3.5-flash-lite · prompts: summary=summary.v3:skim, summary_understand=summary.v3:understand, methodology=methodology.v1, results=results.v1, ask=ask.v1, support=evidence_support.v1 · temperature: extraction=0.0, support=0.0
 
@@ -65,13 +69,13 @@ Listed tools: ask_paper, compare_papers, extract_methodology, extract_results, g
 
 | Tool | Response | Schema | Passed | Seconds | Detail |
 | --- | --- | --- | --- | ---: | --- |
-| search_papers | `ok` | yes | yes | 12.854 |  |
-| get_paper | `ok` | yes | yes | 0.009 |  |
-| read_paper | `ok` | yes | yes | 0.013 |  |
-| summarize_paper | `partial` | yes | yes | 0.011 |  |
-| extract_methodology | `ok` | yes | yes | 0.01 |  |
-| extract_results | `ok` | yes | yes | 0.009 |  |
-| ask_paper | `ok` | yes | yes | 38.819 |  |
-| compare_papers | `partial` | yes | yes | 0.026 |  |
+| search_papers | `ok` | yes | yes | 13.82 |  |
+| get_paper | `ok` | yes | yes | 0.025 |  |
+| read_paper | `ok` | yes | yes | 0.043 |  |
+| summarize_paper | `partial` | yes | yes | 0.031 |  |
+| extract_methodology | `ok` | yes | yes | 0.033 |  |
+| extract_results | `ok` | yes | yes | 0.025 |  |
+| ask_paper | `ok` | yes | yes | 19.723 |  |
+| compare_papers | `partial` | yes | yes | 0.062 |  |
 
 MCP provenance: gemini / gemini-3.5-flash-lite · prompts: summary=summary.v3:skim, summary_understand=summary.v3:understand, methodology=methodology.v1, results=results.v1, ask=ask.v1, support=evidence_support.v1 · temperature: extraction=0.0, support=0.0

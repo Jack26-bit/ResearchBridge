@@ -76,6 +76,7 @@ class ExtractionOutcome:
     warnings: list[WarningMessage] = field(default_factory=list)
     dropped: int = 0
     abstract_only: bool = False
+    raw_fields: list[dict[str, Any]] = field(default_factory=list)
 
 
 async def summarize_paper(
@@ -158,6 +159,7 @@ async def _run_extraction(
             warnings=warnings,
             dropped=dropped,
             abstract_only=paper.access_status == "abstract_only",
+            raw_fields=list(cached.content.get("raw_fields") or []),
         )
 
     outcome = await ensure_ingested(context, paper)
@@ -180,6 +182,7 @@ async def _run_extraction(
         ]
         content = {
             "fields": [item.model_dump(mode="json") for item in fields],
+            "raw_fields": [],
             "verification_dropped": 0,
             "verification_prompt_version": SUPPORT_PROMPT_VERSION,
             "no_passages": True,
@@ -195,6 +198,7 @@ async def _run_extraction(
                 )
             ],
             abstract_only=paper.access_status == "abstract_only",
+            raw_fields=[],
         )
 
     raw_fields = await _generate_fields(context, task, mode, passages)
@@ -204,6 +208,7 @@ async def _run_extraction(
     fields = _ensure_expected(verification.fields, expected_fields, single_value)
     content = {
         "fields": [item.model_dump(mode="json") for item in fields],
+        "raw_fields": ordered,
         "verification_dropped": verification.dropped,
         "verification_prompt_version": SUPPORT_PROMPT_VERSION,
     }
@@ -215,6 +220,7 @@ async def _run_extraction(
         warnings=_dedupe_warnings(warnings),
         dropped=verification.dropped,
         abstract_only=paper.access_status == "abstract_only",
+        raw_fields=ordered,
     )
 
 

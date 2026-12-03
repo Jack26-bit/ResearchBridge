@@ -317,6 +317,7 @@ async def run_extractions(
                     "status": "computed",
                     "mode": data.get("mode"),
                     "fields": data.get("fields") or [],
+                    "raw_fields": outcome.raw_fields,
                     "dropped": outcome.dropped,
                     "warnings": [warning.model_dump(mode="json") for warning in outcome.warnings],
                     "provenance": provenance,
@@ -613,21 +614,50 @@ async def run_harness(args: argparse.Namespace) -> int:
             }
 
         if not args.skip_citation:
-            claims: list[dict[str, Any]] = []
+            filtered_claims: list[dict[str, Any]] = []
+            raw_claims: list[dict[str, Any]] = []
+            raw_available = False
             for paper in resolved:
-                claims.extend(
+                extraction = extraction_by_key.get(paper["paper_key"], {})
+                filtered_claims.extend(
+                    build_claims(paper["paper_key"], paper["paper_id"], extraction)
+                )
+                if any(
+                    (extraction.get(kind) or {}).get("raw_fields") is not None
+                    for kind in ("summary", "methodology", "results")
+                ):
+                    raw_available = True
+                raw_claims.extend(
                     build_claims(
                         paper["paper_key"],
                         paper["paper_id"],
-                        extraction_by_key.get(paper["paper_key"], {}),
+                        extraction,
+                        raw=True,
                     )
                 )
-            metrics["citation_support"] = await audit_citations(
+            filtered = await audit_citations(
                 session,
                 context.llm,
-                claims,
+                filtered_claims,
                 judge_support=not args.no_support_judge,
             )
+            raw_model = await audit_citations(
+                session,
+                context.llm,
+                raw_claims,
+                judge_support=not args.no_support_judge,
+            )
+            if not raw_available:
+                raw_model["status"] = "not_available"
+                raw_model["reason"] = (
+                    "Raw model fields were not stored for these cached extractions; "
+                    "rerun with --refresh."
+                )
+            metrics["citation_support"] = {
+                **filtered,
+                "filtered": filtered,
+                "raw_model": raw_model,
+            }
         else:
             metrics["citation_support"] = not_run_metric("Skipped by --skip-citation.")
             warnings.append({"code": "SKIPPED", "message": "Citation checks skipped by flag."})

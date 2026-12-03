@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "run_id": "f496a252f86c43fe8162767c630b37e6",
+  "run_id": "2308493b1a6f48de8b7ba048969306d8",
   "mode": "sample",
-  "started_at": "2026-12-03T13:57:39.064797+00:00",
-  "finished_at": "2026-12-03T13:59:34.420855+00:00",
+  "started_at": "2026-12-03T14:04:44.999147+00:00",
+  "finished_at": "2026-12-03T14:07:48.861288+00:00",
   "manifest": {
     "path": "eval\\sample.json",
     "annotation_source": null,
@@ -46,21 +46,21 @@
           "prompt_version": "summary.v3:skim",
           "support_prompt_version": "evidence_support.v1",
           "temperature": 0.0,
-          "created_at": "2026-12-02T17:38:51.724288+00:00"
+          "created_at": "2026-12-03T14:05:01.955107+00:00"
         },
         "methodology": {
           "model": "gemini-3.5-flash-lite",
           "prompt_version": "methodology.v1",
           "support_prompt_version": "evidence_support.v1",
           "temperature": 0.0,
-          "created_at": "2026-12-02T17:38:54.286007+00:00"
+          "created_at": "2026-12-03T14:05:05.555076+00:00"
         },
         "results": {
           "model": "gemini-3.5-flash-lite",
           "prompt_version": "results.v1",
           "support_prompt_version": "evidence_support.v1",
           "temperature": 0.0,
-          "created_at": "2026-12-02T17:38:55.402648+00:00"
+          "created_at": "2026-12-03T14:05:06.473536+00:00"
         }
       }
     },
@@ -77,21 +77,21 @@
           "prompt_version": "summary.v3:skim",
           "support_prompt_version": "evidence_support.v1",
           "temperature": 0.0,
-          "created_at": "2026-12-02T17:39:01.303565+00:00"
+          "created_at": "2026-12-03T14:05:13.041762+00:00"
         },
         "methodology": {
           "model": "gemini-3.5-flash-lite",
           "prompt_version": "methodology.v1",
           "support_prompt_version": "evidence_support.v1",
           "temperature": 0.0,
-          "created_at": "2026-12-02T17:39:04.543419+00:00"
+          "created_at": "2026-12-03T14:05:26.658514+00:00"
         },
         "results": {
           "model": "gemini-3.5-flash-lite",
           "prompt_version": "results.v1",
           "support_prompt_version": "evidence_support.v1",
           "temperature": 0.0,
-          "created_at": "2026-12-02T17:39:08.060061+00:00"
+          "created_at": "2026-12-03T14:05:38.978265+00:00"
         }
       }
     },
@@ -108,21 +108,21 @@
           "prompt_version": "summary.v3:skim",
           "support_prompt_version": "evidence_support.v1",
           "temperature": 0.0,
-          "created_at": "2026-12-02T17:39:11.882680+00:00"
+          "created_at": "2026-12-03T14:05:44.153851+00:00"
         },
         "methodology": {
           "model": "gemini-3.5-flash-lite",
           "prompt_version": "methodology.v1",
           "support_prompt_version": "evidence_support.v1",
           "temperature": 0.0,
-          "created_at": "2026-12-02T17:39:14.239815+00:00"
+          "created_at": "2026-12-03T14:05:47.036063+00:00"
         },
         "results": {
           "model": "gemini-3.5-flash-lite",
           "prompt_version": "results.v1",
           "support_prompt_version": "evidence_support.v1",
           "temperature": 0.0,
-          "created_at": "2026-12-02T17:39:29.483288+00:00"
+          "created_at": "2026-12-03T14:05:53.260267+00:00"
         }
       }
     }
@@ -435,7 +435,7 @@
             "status": "unannotated",
             "matched": 0,
             "gold_items": 0,
-            "extracted_items": 7,
+            "extracted_items": 5,
             "precision": null,
             "recall": null,
             "agreement": null
@@ -542,21 +542,21 @@
               "prompt_version": "summary.v3:skim",
               "support_prompt_version": "evidence_support.v1",
               "temperature": 0.0,
-              "created_at": "2026-12-02T17:38:51.724288+00:00"
+              "created_at": "2026-12-03T14:05:01.955107+00:00"
             },
             "methodology": {
               "model": "gemini-3.5-flash-lite",
               "prompt_version": "methodology.v1",
               "support_prompt_version": "evidence_support.v1",
               "temperature": 0.0,
-              "created_at": "2026-12-02T17:38:54.286007+00:00"
+              "created_at": "2026-12-03T14:05:05.555076+00:00"
             },
             "results": {
               "model": "gemini-3.5-flash-lite",
               "prompt_version": "results.v1",
               "support_prompt_version": "evidence_support.v1",
               "temperature": 0.0,
-              "created_at": "2026-12-02T17:38:55.402648+00:00"
+              "created_at": "2026-12-03T14:05:06.473536+00:00"
             }
           }
         },
@@ -578,21 +578,21 @@
               "prompt_version": "summary.v3:skim",
               "support_prompt_version": "evidence_support.v1",
               "temperature": 0.0,
-              "created_at": "2026-12-02T17:39:01.303565+00:00"
+              "created_at": "2026-12-03T14:05:13.041762+00:00"
             },
             "methodology": {
               "model": "gemini-3.5-flash-lite",
               "prompt_version": "methodology.v1",
               "support_prompt_version": "evidence_support.v1",
               "temperature": 0.0,
-              "created_at": "2026-12-02T17:39:04.543419+00:00"
+              "created_at": "2026-12-03T14:05:26.658514+00:00"
             },
             "results": {
               "model": "gemini-3.5-flash-lite",
               "prompt_version": "results.v1",
               "support_prompt_version": "evidence_support.v1",
               "temperature": 0.0,
-              "created_at": "2026-12-02T17:39:08.060061+00:00"
+              "created_at": "2026-12-03T14:05:38.978265+00:00"
             }
           }
         },
@@ -614,21 +614,21 @@
               "prompt_version": "summary.v3:skim",
               "support_prompt_version": "evidence_support.v1",
               "temperature": 0.0,
-              "created_at": "2026-12-02T17:39:11.882680+00:00"
+              "created_at": "2026-12-03T14:05:44.153851+00:00"
             },
             "methodology": {
               "model": "gemini-3.5-flash-lite",
               "prompt_version": "methodology.v1",
               "support_prompt_version": "evidence_support.v1",
               "temperature": 0.0,
-              "created_at": "2026-12-02T17:39:14.239815+00:00"
+              "created_at": "2026-12-03T14:05:47.036063+00:00"
             },
             "results": {
               "model": "gemini-3.5-flash-lite",
               "prompt_version": "results.v1",
               "support_prompt_version": "evidence_support.v1",
               "temperature": 0.0,
-              "created_at": "2026-12-02T17:39:29.483288+00:00"
+              "created_at": "2026-12-03T14:05:53.260267+00:00"
             }
           }
         }
@@ -657,45 +657,46 @@
     },
     "citation_support": {
       "status": "computed",
-      "claims": 35,
-      "with_evidence": 35,
-      "excerpt_exists": 35,
+      "claims": 34,
+      "with_evidence": 34,
+      "excerpt_exists": 34,
       "excerpt_exists_rate": 1.0,
       "supported_claims": 31,
-      "judged_claims": 35,
-      "citation_support_rate": 0.8857142857142857,
+      "judged_claims": 34,
+      "citation_support_rate": 0.9117647058823529,
       "judge_errors": 0,
       "failures": [
         {
-          "claim_id": "demo-rag:results:1:dataset",
-          "paper_key": "demo-rag",
+          "claim_id": "demo-bert:results:1:metric",
+          "paper_key": "demo-bert",
           "task": "results",
-          "field": "dataset",
-          "value": "MSMARCO",
+          "field": "metric",
+          "value": "Acc",
+          "excerpts": [
+            "(Acc)"
+          ],
           "reason": "judge_rejected"
         },
         {
-          "claim_id": "demo-rag:results:4:result",
-          "paper_key": "demo-rag",
+          "claim_id": "demo-bert:results:2:result",
+          "paper_key": "demo-bert",
           "task": "results",
           "field": "result",
-          "value": "Gold 89.6% 90.0%",
+          "value": "84.4",
+          "excerpts": [
+            "84.4"
+          ],
           "reason": "judge_rejected"
         },
         {
-          "claim_id": "demo-rag:results:5:result",
+          "claim_id": "demo-rag:summary:5:limitations",
           "paper_key": "demo-rag",
-          "task": "results",
-          "field": "result",
-          "value": "RAG-Token 77.8% 46.8%",
-          "reason": "judge_rejected"
-        },
-        {
-          "claim_id": "demo-rag:results:6:result",
-          "paper_key": "demo-rag",
-          "task": "results",
-          "field": "result",
-          "value": "RAG-Seq. 83.5% 53.8%",
+          "task": "summary",
+          "field": "limitations",
+          "value": "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective.",
+          "excerpts": [
+            "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective."
+          ],
           "reason": "judge_rejected"
         }
       ],
@@ -705,6 +706,11 @@
           "paper_key": "demo-transformer",
           "task": "summary",
           "field": "problem",
+          "value": "Machine translation and English constituency parsing using sequence transduction models.",
+          "excerpts": [
+            "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+            "To evaluate if the Transformer can generalize to other tasks we performed experiments on English constituency parsing."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -714,6 +720,12 @@
           "paper_key": "demo-transformer",
           "task": "summary",
           "field": "dataset",
+          "value": "WMT 2014 English-German dataset, WMT 2014 English-French dataset, and the Wall Street Journal (WSJ) portion of the Penn Treebank.",
+          "excerpts": [
+            "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs.",
+            "For English-French, we used the significantly larger WMT 2014 English-French dataset consisting of 36M sentences",
+            "We trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the Penn Treebank [25], about 40K training sentences."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -723,6 +735,10 @@
           "paper_key": "demo-transformer",
           "task": "summary",
           "field": "metrics",
+          "value": "BLEU score",
+          "excerpts": [
+            "establishing a new state-of-the-art BLEU score of 28.4."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -732,6 +748,11 @@
           "paper_key": "demo-transformer",
           "task": "summary",
           "field": "results",
+          "value": "On WMT 2014 English-to-German, the big transformer model achieved a new state-of-the-art BLEU score of 28.4 (outperforming previous models by more than 2.0 BLEU). On WMT 2014 English-to-French, the big model achieved a BLEU score of 41.0.",
+          "excerpts": [
+            "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+            "On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0, outperforming all of the previously published single models"
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -741,6 +762,10 @@
           "paper_key": "demo-transformer",
           "task": "summary",
           "field": "limitations",
+          "value": "Making generation less sequential is a research goal for future work.",
+          "excerpts": [
+            "Making generation less sequential is another research goals of ours."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -750,15 +775,38 @@
           "paper_key": "demo-transformer",
           "task": "methodology",
           "field": "architecture",
+          "value": "encoder-decoder structure using stacked self-attention and point-wise, fully connected layers",
+          "excerpts": [
+            "Most competitive neural sequence transduction models have an encoder-decoder structure",
+            "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder"
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
         },
         {
-          "claim_id": "demo-transformer:methodology:3:training_setup",
+          "claim_id": "demo-transformer:methodology:1:training_setup",
           "paper_key": "demo-transformer",
           "task": "methodology",
           "field": "training_setup",
+          "value": "training regime for our models",
+          "excerpts": [
+            "This section describes the training regime for our models."
+          ],
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-bert:summary:0:problem",
+          "paper_key": "demo-bert",
+          "task": "summary",
+          "field": "problem",
+          "value": "Applying pre-trained language representations to downstream natural language processing tasks using feature-based and fine-tuning approaches, generalizing from unidirectional to deep bidirectional architectures.",
+          "excerpts": [
+            "There are two existing strategies for apply- ing pre-trained language representations to down- stream tasks: feature-based and \ufb01ne-tuning.",
+            "Our major contribution is further general- izing these \ufb01ndings to deep bidirectional architec- tures, allowing the same pre-trained model to suc- cessfully tackle a broad set of NLP tasks."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -768,6 +816,11 @@
           "paper_key": "demo-bert",
           "task": "summary",
           "field": "method",
+          "value": "BERT (Bidirectional Encoder Representations from Transformers), a deep bidirectional architecture that applies pre-trained language representations through fine-tuning with minimal task-specific parameters or via a feature-based approach.",
+          "excerpts": [
+            "The \ufb01ne-tuning approach, such as the Generative Pre-trained Transformer (OpenAI GPT) (Radford et al., 2018), introduces minimal task-speci\ufb01c parameters, and is trained on the downstream tasks by simply \ufb01ne-tuning all pre- trained parameters.",
+            "Our major contribution is further general- izing these \ufb01ndings to deep bidirectional architec- tures, allowing the same pre-trained model to suc- cessfully tackle a broad set of NLP tasks."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -777,6 +830,12 @@
           "paper_key": "demo-bert",
           "task": "summary",
           "field": "dataset",
+          "value": "GLUE, MultiNLI, SQuAD v1.1, SQuAD v2.0, TriviaQA, MRPC, SST-2, and Semantic Textual Similarity Benchmark (STS-B).",
+          "excerpts": [
+            "STS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017).",
+            "The Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016).",
+            "It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -786,6 +845,10 @@
           "paper_key": "demo-bert",
           "task": "summary",
           "field": "metrics",
+          "value": "GLUE score, accuracy, and F1 score.",
+          "excerpts": [
+            "It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -795,6 +858,10 @@
           "paper_key": "demo-bert",
           "task": "summary",
           "field": "results",
+          "value": "BERT achieves new state-of-the-art results on eleven natural language processing tasks, pushing the GLUE score to 80.5%, MultiNLI accuracy to 86.7%, SQuAD v1.1 Test F1 to 93.2, and SQuAD v2.0 Test F1 to 83.1.",
+          "excerpts": [
+            "It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -804,6 +871,10 @@
           "paper_key": "demo-bert",
           "task": "summary",
           "field": "limitations",
+          "value": "A multitask fine-tuning approach could potentially push performance even further than single-task fine-tuning.",
+          "excerpts": [
+            "14Note that we only report single-task \ufb01ne-tuning results in this paper. A multitask \ufb01ne-tuning approach could poten- tially push the performance even further."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -813,6 +884,10 @@
           "paper_key": "demo-bert",
           "task": "methodology",
           "field": "hyperparameter",
+          "value": "3 epochs, learning rate of 5e-5, batch size of 32",
+          "excerpts": [
+            "We \ufb01ne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -822,15 +897,10 @@
           "paper_key": "demo-bert",
           "task": "methodology",
           "field": "training_setup",
-          "excerpts_exist": true,
-          "support": true,
-          "reason": null
-        },
-        {
-          "claim_id": "demo-bert:methodology:2:algorithm",
-          "paper_key": "demo-bert",
-          "task": "methodology",
-          "field": "algorithm",
+          "value": "fine-tuning approach with a classification layer added to the pre-trained model and all parameters jointly fine-tuned",
+          "excerpts": [
+            "All of the BERT results presented so far have used the \ufb01ne-tuning approach, where a simple classi\ufb01- cation layer is added to the pre-trained model, and all parameters are jointly \ufb01ne-tuned on a down- stream task."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -840,6 +910,10 @@
           "paper_key": "demo-bert",
           "task": "results",
           "field": "dataset",
+          "value": "MNLI",
+          "excerpts": [
+            "MNLI-m"
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -849,33 +923,36 @@
           "paper_key": "demo-bert",
           "task": "results",
           "field": "metric",
+          "value": "Acc",
+          "excerpts": [
+            "(Acc)"
+          ],
           "excerpts_exist": true,
-          "support": true,
-          "reason": null
+          "support": false,
+          "reason": "judge_rejected"
         },
         {
-          "claim_id": "demo-bert:results:2:baseline",
-          "paper_key": "demo-bert",
-          "task": "results",
-          "field": "baseline",
-          "excerpts_exist": true,
-          "support": true,
-          "reason": null
-        },
-        {
-          "claim_id": "demo-bert:results:3:result",
+          "claim_id": "demo-bert:results:2:result",
           "paper_key": "demo-bert",
           "task": "results",
           "field": "result",
+          "value": "84.4",
+          "excerpts": [
+            "84.4"
+          ],
           "excerpts_exist": true,
-          "support": true,
-          "reason": null
+          "support": false,
+          "reason": "judge_rejected"
         },
         {
           "claim_id": "demo-rag:summary:0:problem",
           "paper_key": "demo-rag",
           "task": "summary",
           "field": "problem",
+          "value": "Pre-trained neural language models cannot easily expand or revise their memory, cannot straightforwardly provide insight into their predictions, and may produce hallucinations.",
+          "excerpts": [
+            "They cannot easily expand or revise their memory, can\u2019t straightforwardly provide insight into their predictions, and may produce \u201challucinations\u201d [38]."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -885,6 +962,10 @@
           "paper_key": "demo-rag",
           "task": "summary",
           "field": "method",
+          "value": "Hybrid generation models (RAG) combining parametric memory with non-parametric (retrieval-based) memories, jointly training a retriever and generator.",
+          "excerpts": [
+            "In this work, we presented hybrid generation models with access to parametric and non-parametric memory."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -894,6 +975,10 @@
           "paper_key": "demo-rag",
           "task": "summary",
           "field": "dataset",
+          "value": "A single Wikipedia dump from December 2018 split into disjoint 100-word chunks totaling 21M documents.",
+          "excerpts": [
+            "For all experiments, we use a single Wikipedia dump for our non-parametric knowledge source. Following Lee et al. [31] and Karpukhin et al. [26], we use the December 2018 dump. Each Wikipedia article is split into disjoint 100-word chunks, to make a total of 21M documents."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -903,6 +988,10 @@
           "paper_key": "demo-rag",
           "task": "summary",
           "field": "metrics",
+          "value": "Exact Match, Bleu-1, Rouge-L, Label Accuracy, Answer Recall @ K",
+          "excerpts": [
+            "NQ Exact Match Bleu-1 / Rouge-L score NQ Answer Recall @ K"
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -912,6 +1001,10 @@
           "paper_key": "demo-rag",
           "task": "summary",
           "field": "results",
+          "value": "RAG models obtain state-of-the-art results on open-domain QA and are preferred by people over purely parametric BART as being more factual and specific.",
+          "excerpts": [
+            "We showed that our RAG models obtain state of the art results on open-domain QA. We found that people prefer RAG\u2019s generation over purely parametric BART, \ufb01nding RAG more factual and speci\ufb01c."
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -921,33 +1014,49 @@
           "paper_key": "demo-rag",
           "task": "summary",
           "field": "limitations",
+          "value": "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective.",
+          "excerpts": [
+            "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective."
+          ],
           "excerpts_exist": true,
-          "support": true,
-          "reason": null
+          "support": false,
+          "reason": "judge_rejected"
         },
         {
           "claim_id": "demo-rag:methodology:0:algorithm",
           "paper_key": "demo-rag",
           "task": "methodology",
           "field": "algorithm",
+          "value": "Fast Decoding",
+          "excerpts": [
+            "We refer to this decoding procedure as \u201cFast Decoding.\u201d"
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
         },
         {
-          "claim_id": "demo-rag:methodology:1:training_setup",
-          "paper_key": "demo-rag",
-          "task": "methodology",
-          "field": "training_setup",
-          "excerpts_exist": true,
-          "support": true,
-          "reason": null
-        },
-        {
-          "claim_id": "demo-rag:methodology:3:hyperparameter",
+          "claim_id": "demo-rag:methodology:2:hyperparameter",
           "paper_key": "demo-rag",
           "task": "methodology",
           "field": "hyperparameter",
+          "value": "k in {5, 10}",
+          "excerpts": [
+            "We consider k \u2208{5, 10} for training and set k for test time using dev data."
+          ],
+          "excerpts_exist": true,
+          "support": true,
+          "reason": null
+        },
+        {
+          "claim_id": "demo-rag:methodology:3:training_setup",
+          "paper_key": "demo-rag",
+          "task": "methodology",
+          "field": "training_setup",
+          "value": "Fairseq, mixed precision floating point arithmetic, 8, 32GB NVIDIA V100 GPUs",
+          "excerpts": [
+            "We train all RAG models and BART baselines using Fairseq [45].2 We train with mixed precision \ufb02oating point arithmetic [40], distributing training across 8, 32GB NVIDIA V100 GPUs"
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -957,6 +1066,10 @@
           "paper_key": "demo-rag",
           "task": "results",
           "field": "dataset",
+          "value": "FEVER",
+          "excerpts": [
+            "For FEVER, BM25 performs best"
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -966,15 +1079,23 @@
           "paper_key": "demo-rag",
           "task": "results",
           "field": "dataset",
+          "value": "MSMARCO",
+          "excerpts": [
+            "MSMARCO Jeopardy QGen"
+          ],
           "excerpts_exist": true,
-          "support": false,
-          "reason": "judge_rejected"
+          "support": true,
+          "reason": null
         },
         {
           "claim_id": "demo-rag:results:2:baseline",
           "paper_key": "demo-rag",
           "task": "results",
           "field": "baseline",
+          "value": "BM25",
+          "excerpts": [
+            "We compare RAG\u2019s dense retriever to a word overlap-based BM25 retriever"
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -984,6 +1105,10 @@
           "paper_key": "demo-rag",
           "task": "results",
           "field": "baseline",
+          "value": "BART",
+          "excerpts": [
+            "BART 70.7% 32.4%"
+          ],
           "excerpts_exist": true,
           "support": true,
           "reason": null
@@ -993,29 +1118,1113 @@
           "paper_key": "demo-rag",
           "task": "results",
           "field": "result",
+          "value": "70.7%",
+          "excerpts": [
+            "BART 70.7% 32.4%"
+          ],
           "excerpts_exist": true,
-          "support": false,
-          "reason": "judge_rejected"
+          "support": true,
+          "reason": null
         },
         {
           "claim_id": "demo-rag:results:5:result",
           "paper_key": "demo-rag",
           "task": "results",
           "field": "result",
+          "value": "77.8%",
+          "excerpts": [
+            "RAG-Token 77.8% 46.8%"
+          ],
           "excerpts_exist": true,
-          "support": false,
-          "reason": "judge_rejected"
+          "support": true,
+          "reason": null
         },
         {
           "claim_id": "demo-rag:results:6:result",
           "paper_key": "demo-rag",
           "task": "results",
           "field": "result",
+          "value": "83.5%",
+          "excerpts": [
+            "RAG-Seq. 83.5% 53.8%"
+          ],
           "excerpts_exist": true,
-          "support": false,
-          "reason": "judge_rejected"
+          "support": true,
+          "reason": null
         }
       ],
+      "filtered": {
+        "status": "computed",
+        "claims": 34,
+        "with_evidence": 34,
+        "excerpt_exists": 34,
+        "excerpt_exists_rate": 1.0,
+        "supported_claims": 31,
+        "judged_claims": 34,
+        "citation_support_rate": 0.9117647058823529,
+        "judge_errors": 0,
+        "failures": [
+          {
+            "claim_id": "demo-bert:results:1:metric",
+            "paper_key": "demo-bert",
+            "task": "results",
+            "field": "metric",
+            "value": "Acc",
+            "excerpts": [
+              "(Acc)"
+            ],
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-bert:results:2:result",
+            "paper_key": "demo-bert",
+            "task": "results",
+            "field": "result",
+            "value": "84.4",
+            "excerpts": [
+              "84.4"
+            ],
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-rag:summary:5:limitations",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "limitations",
+            "value": "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective.",
+            "excerpts": [
+              "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective."
+            ],
+            "reason": "judge_rejected"
+          }
+        ],
+        "details": [
+          {
+            "claim_id": "demo-transformer:summary:0:problem",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "problem",
+            "value": "Machine translation and English constituency parsing using sequence transduction models.",
+            "excerpts": [
+              "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+              "To evaluate if the Transformer can generalize to other tasks we performed experiments on English constituency parsing."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:summary:2:dataset",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "dataset",
+            "value": "WMT 2014 English-German dataset, WMT 2014 English-French dataset, and the Wall Street Journal (WSJ) portion of the Penn Treebank.",
+            "excerpts": [
+              "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs.",
+              "For English-French, we used the significantly larger WMT 2014 English-French dataset consisting of 36M sentences",
+              "We trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the Penn Treebank [25], about 40K training sentences."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:summary:3:metrics",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "metrics",
+            "value": "BLEU score",
+            "excerpts": [
+              "establishing a new state-of-the-art BLEU score of 28.4."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:summary:4:results",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "results",
+            "value": "On WMT 2014 English-to-German, the big transformer model achieved a new state-of-the-art BLEU score of 28.4 (outperforming previous models by more than 2.0 BLEU). On WMT 2014 English-to-French, the big model achieved a BLEU score of 41.0.",
+            "excerpts": [
+              "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+              "On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0, outperforming all of the previously published single models"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:summary:5:limitations",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "limitations",
+            "value": "Making generation less sequential is a research goal for future work.",
+            "excerpts": [
+              "Making generation less sequential is another research goals of ours."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:methodology:0:architecture",
+            "paper_key": "demo-transformer",
+            "task": "methodology",
+            "field": "architecture",
+            "value": "encoder-decoder structure using stacked self-attention and point-wise, fully connected layers",
+            "excerpts": [
+              "Most competitive neural sequence transduction models have an encoder-decoder structure",
+              "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:methodology:1:training_setup",
+            "paper_key": "demo-transformer",
+            "task": "methodology",
+            "field": "training_setup",
+            "value": "training regime for our models",
+            "excerpts": [
+              "This section describes the training regime for our models."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:0:problem",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "problem",
+            "value": "Applying pre-trained language representations to downstream natural language processing tasks using feature-based and fine-tuning approaches, generalizing from unidirectional to deep bidirectional architectures.",
+            "excerpts": [
+              "There are two existing strategies for apply- ing pre-trained language representations to down- stream tasks: feature-based and \ufb01ne-tuning.",
+              "Our major contribution is further general- izing these \ufb01ndings to deep bidirectional architec- tures, allowing the same pre-trained model to suc- cessfully tackle a broad set of NLP tasks."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:1:method",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "method",
+            "value": "BERT (Bidirectional Encoder Representations from Transformers), a deep bidirectional architecture that applies pre-trained language representations through fine-tuning with minimal task-specific parameters or via a feature-based approach.",
+            "excerpts": [
+              "The \ufb01ne-tuning approach, such as the Generative Pre-trained Transformer (OpenAI GPT) (Radford et al., 2018), introduces minimal task-speci\ufb01c parameters, and is trained on the downstream tasks by simply \ufb01ne-tuning all pre- trained parameters.",
+              "Our major contribution is further general- izing these \ufb01ndings to deep bidirectional architec- tures, allowing the same pre-trained model to suc- cessfully tackle a broad set of NLP tasks."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:2:dataset",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "dataset",
+            "value": "GLUE, MultiNLI, SQuAD v1.1, SQuAD v2.0, TriviaQA, MRPC, SST-2, and Semantic Textual Similarity Benchmark (STS-B).",
+            "excerpts": [
+              "STS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017).",
+              "The Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016).",
+              "It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:3:metrics",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "metrics",
+            "value": "GLUE score, accuracy, and F1 score.",
+            "excerpts": [
+              "It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:4:results",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "results",
+            "value": "BERT achieves new state-of-the-art results on eleven natural language processing tasks, pushing the GLUE score to 80.5%, MultiNLI accuracy to 86.7%, SQuAD v1.1 Test F1 to 93.2, and SQuAD v2.0 Test F1 to 83.1.",
+            "excerpts": [
+              "It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:5:limitations",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "limitations",
+            "value": "A multitask fine-tuning approach could potentially push performance even further than single-task fine-tuning.",
+            "excerpts": [
+              "14Note that we only report single-task \ufb01ne-tuning results in this paper. A multitask \ufb01ne-tuning approach could poten- tially push the performance even further."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:methodology:0:hyperparameter",
+            "paper_key": "demo-bert",
+            "task": "methodology",
+            "field": "hyperparameter",
+            "value": "3 epochs, learning rate of 5e-5, batch size of 32",
+            "excerpts": [
+              "We \ufb01ne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:methodology:1:training_setup",
+            "paper_key": "demo-bert",
+            "task": "methodology",
+            "field": "training_setup",
+            "value": "fine-tuning approach with a classification layer added to the pre-trained model and all parameters jointly fine-tuned",
+            "excerpts": [
+              "All of the BERT results presented so far have used the \ufb01ne-tuning approach, where a simple classi\ufb01- cation layer is added to the pre-trained model, and all parameters are jointly \ufb01ne-tuned on a down- stream task."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:results:0:dataset",
+            "paper_key": "demo-bert",
+            "task": "results",
+            "field": "dataset",
+            "value": "MNLI",
+            "excerpts": [
+              "MNLI-m"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:results:1:metric",
+            "paper_key": "demo-bert",
+            "task": "results",
+            "field": "metric",
+            "value": "Acc",
+            "excerpts": [
+              "(Acc)"
+            ],
+            "excerpts_exist": true,
+            "support": false,
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-bert:results:2:result",
+            "paper_key": "demo-bert",
+            "task": "results",
+            "field": "result",
+            "value": "84.4",
+            "excerpts": [
+              "84.4"
+            ],
+            "excerpts_exist": true,
+            "support": false,
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-rag:summary:0:problem",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "problem",
+            "value": "Pre-trained neural language models cannot easily expand or revise their memory, cannot straightforwardly provide insight into their predictions, and may produce hallucinations.",
+            "excerpts": [
+              "They cannot easily expand or revise their memory, can\u2019t straightforwardly provide insight into their predictions, and may produce \u201challucinations\u201d [38]."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:1:method",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "method",
+            "value": "Hybrid generation models (RAG) combining parametric memory with non-parametric (retrieval-based) memories, jointly training a retriever and generator.",
+            "excerpts": [
+              "In this work, we presented hybrid generation models with access to parametric and non-parametric memory."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:2:dataset",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "dataset",
+            "value": "A single Wikipedia dump from December 2018 split into disjoint 100-word chunks totaling 21M documents.",
+            "excerpts": [
+              "For all experiments, we use a single Wikipedia dump for our non-parametric knowledge source. Following Lee et al. [31] and Karpukhin et al. [26], we use the December 2018 dump. Each Wikipedia article is split into disjoint 100-word chunks, to make a total of 21M documents."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:3:metrics",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "metrics",
+            "value": "Exact Match, Bleu-1, Rouge-L, Label Accuracy, Answer Recall @ K",
+            "excerpts": [
+              "NQ Exact Match Bleu-1 / Rouge-L score NQ Answer Recall @ K"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:4:results",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "results",
+            "value": "RAG models obtain state-of-the-art results on open-domain QA and are preferred by people over purely parametric BART as being more factual and specific.",
+            "excerpts": [
+              "We showed that our RAG models obtain state of the art results on open-domain QA. We found that people prefer RAG\u2019s generation over purely parametric BART, \ufb01nding RAG more factual and speci\ufb01c."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:5:limitations",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "limitations",
+            "value": "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective.",
+            "excerpts": [
+              "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective."
+            ],
+            "excerpts_exist": true,
+            "support": false,
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-rag:methodology:0:algorithm",
+            "paper_key": "demo-rag",
+            "task": "methodology",
+            "field": "algorithm",
+            "value": "Fast Decoding",
+            "excerpts": [
+              "We refer to this decoding procedure as \u201cFast Decoding.\u201d"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:methodology:2:hyperparameter",
+            "paper_key": "demo-rag",
+            "task": "methodology",
+            "field": "hyperparameter",
+            "value": "k in {5, 10}",
+            "excerpts": [
+              "We consider k \u2208{5, 10} for training and set k for test time using dev data."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:methodology:3:training_setup",
+            "paper_key": "demo-rag",
+            "task": "methodology",
+            "field": "training_setup",
+            "value": "Fairseq, mixed precision floating point arithmetic, 8, 32GB NVIDIA V100 GPUs",
+            "excerpts": [
+              "We train all RAG models and BART baselines using Fairseq [45].2 We train with mixed precision \ufb02oating point arithmetic [40], distributing training across 8, 32GB NVIDIA V100 GPUs"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:0:dataset",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "dataset",
+            "value": "FEVER",
+            "excerpts": [
+              "For FEVER, BM25 performs best"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:1:dataset",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "dataset",
+            "value": "MSMARCO",
+            "excerpts": [
+              "MSMARCO Jeopardy QGen"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:2:baseline",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "baseline",
+            "value": "BM25",
+            "excerpts": [
+              "We compare RAG\u2019s dense retriever to a word overlap-based BM25 retriever"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:3:baseline",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "baseline",
+            "value": "BART",
+            "excerpts": [
+              "BART 70.7% 32.4%"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:4:result",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "result",
+            "value": "70.7%",
+            "excerpts": [
+              "BART 70.7% 32.4%"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:5:result",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "result",
+            "value": "77.8%",
+            "excerpts": [
+              "RAG-Token 77.8% 46.8%"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:6:result",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "result",
+            "value": "83.5%",
+            "excerpts": [
+              "RAG-Seq. 83.5% 53.8%"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          }
+        ]
+      },
+      "raw_model": {
+        "status": "computed",
+        "claims": 38,
+        "with_evidence": 38,
+        "excerpt_exists": 36,
+        "excerpt_exists_rate": 0.9473684210526315,
+        "supported_claims": 33,
+        "judged_claims": 36,
+        "citation_support_rate": 0.9166666666666666,
+        "judge_errors": 0,
+        "failures": [
+          {
+            "claim_id": "demo-transformer:summary:1:method",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "method",
+            "value": "The Transformer, a transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution.",
+            "excerpts": [
+              "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution."
+            ],
+            "reason": "excerpt_not_in_chunk"
+          },
+          {
+            "claim_id": "demo-bert:methodology:1:architecture",
+            "paper_key": "demo-bert",
+            "task": "methodology",
+            "field": "architecture",
+            "value": "two-layer 768-dimensional BiLSTM",
+            "excerpts": [
+              "randomly initialized two-layer 768-dimensional BiLSTM"
+            ],
+            "reason": "excerpt_not_in_chunk"
+          },
+          {
+            "claim_id": "demo-rag:results:0:dataset",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "dataset",
+            "value": "FEVER",
+            "excerpts": [
+              "For FEVER, BM25 performs best"
+            ],
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-rag:results:1:dataset",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "dataset",
+            "value": "MSMARCO",
+            "excerpts": [
+              "MSMARCO Jeopardy QGen"
+            ],
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-rag:results:2:baseline",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "baseline",
+            "value": "BM25",
+            "excerpts": [
+              "We compare RAG\u2019s dense retriever to a word overlap-based BM25 retriever"
+            ],
+            "reason": "judge_rejected"
+          }
+        ],
+        "details": [
+          {
+            "claim_id": "demo-transformer:summary:0:problem",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "problem",
+            "value": "Machine translation and English constituency parsing using sequence transduction models.",
+            "excerpts": [
+              "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+              "To evaluate if the Transformer can generalize to other tasks we performed experiments on English constituency parsing."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:summary:1:method",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "method",
+            "value": "The Transformer, a transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution.",
+            "excerpts": [
+              "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution."
+            ],
+            "excerpts_exist": false,
+            "support": false,
+            "reason": "excerpt_not_in_chunk"
+          },
+          {
+            "claim_id": "demo-transformer:summary:2:dataset",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "dataset",
+            "value": "WMT 2014 English-German dataset, WMT 2014 English-French dataset, and the Wall Street Journal (WSJ) portion of the Penn Treebank.",
+            "excerpts": [
+              "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs.",
+              "For English-French, we used the significantly larger WMT 2014 English-French dataset consisting of 36M sentences",
+              "We trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the Penn Treebank [25], about 40K training sentences."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:summary:3:metrics",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "metrics",
+            "value": "BLEU score",
+            "excerpts": [
+              "establishing a new state-of-the-art BLEU score of 28.4."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:summary:4:results",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "results",
+            "value": "On WMT 2014 English-to-German, the big transformer model achieved a new state-of-the-art BLEU score of 28.4 (outperforming previous models by more than 2.0 BLEU). On WMT 2014 English-to-French, the big model achieved a BLEU score of 41.0.",
+            "excerpts": [
+              "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+              "On the WMT 2014 English-to-French translation task, our big model achieves a BLEU score of 41.0, outperforming all of the previously published single models"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:summary:5:limitations",
+            "paper_key": "demo-transformer",
+            "task": "summary",
+            "field": "limitations",
+            "value": "Making generation less sequential is a research goal for future work.",
+            "excerpts": [
+              "Making generation less sequential is another research goals of ours."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:methodology:0:architecture",
+            "paper_key": "demo-transformer",
+            "task": "methodology",
+            "field": "architecture",
+            "value": "encoder-decoder structure using stacked self-attention and point-wise, fully connected layers",
+            "excerpts": [
+              "Most competitive neural sequence transduction models have an encoder-decoder structure",
+              "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-transformer:methodology:1:training_setup",
+            "paper_key": "demo-transformer",
+            "task": "methodology",
+            "field": "training_setup",
+            "value": "training regime for our models",
+            "excerpts": [
+              "This section describes the training regime for our models."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:0:problem",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "problem",
+            "value": "Applying pre-trained language representations to downstream natural language processing tasks using feature-based and fine-tuning approaches, generalizing from unidirectional to deep bidirectional architectures.",
+            "excerpts": [
+              "There are two existing strategies for apply- ing pre-trained language representations to down- stream tasks: feature-based and \ufb01ne-tuning.",
+              "Our major contribution is further general- izing these \ufb01ndings to deep bidirectional architec- tures, allowing the same pre-trained model to suc- cessfully tackle a broad set of NLP tasks."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:1:method",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "method",
+            "value": "BERT (Bidirectional Encoder Representations from Transformers), a deep bidirectional architecture that applies pre-trained language representations through fine-tuning with minimal task-specific parameters or via a feature-based approach.",
+            "excerpts": [
+              "The \ufb01ne-tuning approach, such as the Generative Pre-trained Transformer (OpenAI GPT) (Radford et al., 2018), introduces minimal task-speci\ufb01c parameters, and is trained on the downstream tasks by simply \ufb01ne-tuning all pre- trained parameters.",
+              "Our major contribution is further general- izing these \ufb01ndings to deep bidirectional architec- tures, allowing the same pre-trained model to suc- cessfully tackle a broad set of NLP tasks."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:2:dataset",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "dataset",
+            "value": "GLUE, MultiNLI, SQuAD v1.1, SQuAD v2.0, TriviaQA, MRPC, SST-2, and Semantic Textual Similarity Benchmark (STS-B).",
+            "excerpts": [
+              "STS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017).",
+              "The Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016).",
+              "It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:3:metrics",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "metrics",
+            "value": "GLUE score, accuracy, and F1 score.",
+            "excerpts": [
+              "It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:4:results",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "results",
+            "value": "BERT achieves new state-of-the-art results on eleven natural language processing tasks, pushing the GLUE score to 80.5%, MultiNLI accuracy to 86.7%, SQuAD v1.1 Test F1 to 93.2, and SQuAD v2.0 Test F1 to 83.1.",
+            "excerpts": [
+              "It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:summary:5:limitations",
+            "paper_key": "demo-bert",
+            "task": "summary",
+            "field": "limitations",
+            "value": "A multitask fine-tuning approach could potentially push performance even further than single-task fine-tuning.",
+            "excerpts": [
+              "14Note that we only report single-task \ufb01ne-tuning results in this paper. A multitask \ufb01ne-tuning approach could poten- tially push the performance even further."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:methodology:0:algorithm",
+            "paper_key": "demo-bert",
+            "task": "methodology",
+            "field": "algorithm",
+            "value": "BERT",
+            "excerpts": [
+              "Feature-based Approach with BERT"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:methodology:1:architecture",
+            "paper_key": "demo-bert",
+            "task": "methodology",
+            "field": "architecture",
+            "value": "two-layer 768-dimensional BiLSTM",
+            "excerpts": [
+              "randomly initialized two-layer 768-dimensional BiLSTM"
+            ],
+            "excerpts_exist": false,
+            "support": false,
+            "reason": "excerpt_not_in_chunk"
+          },
+          {
+            "claim_id": "demo-bert:methodology:2:hyperparameter",
+            "paper_key": "demo-bert",
+            "task": "methodology",
+            "field": "hyperparameter",
+            "value": "3 epochs, learning rate of 5e-5, batch size of 32",
+            "excerpts": [
+              "We \ufb01ne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:methodology:3:training_setup",
+            "paper_key": "demo-bert",
+            "task": "methodology",
+            "field": "training_setup",
+            "value": "fine-tuning approach with a classification layer added to the pre-trained model and all parameters jointly fine-tuned",
+            "excerpts": [
+              "All of the BERT results presented so far have used the \ufb01ne-tuning approach, where a simple classi\ufb01- cation layer is added to the pre-trained model, and all parameters are jointly \ufb01ne-tuned on a down- stream task."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:results:0:dataset",
+            "paper_key": "demo-bert",
+            "task": "results",
+            "field": "dataset",
+            "value": "MNLI",
+            "excerpts": [
+              "MNLI-m"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:results:1:metric",
+            "paper_key": "demo-bert",
+            "task": "results",
+            "field": "metric",
+            "value": "Acc",
+            "excerpts": [
+              "(Acc)"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:results:2:baseline",
+            "paper_key": "demo-bert",
+            "task": "results",
+            "field": "baseline",
+            "value": "BERTBASE",
+            "excerpts": [
+              "BERTBASE"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-bert:results:3:result",
+            "paper_key": "demo-bert",
+            "task": "results",
+            "field": "result",
+            "value": "84.4",
+            "excerpts": [
+              "84.4"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:0:problem",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "problem",
+            "value": "Pre-trained neural language models cannot easily expand or revise their memory, cannot straightforwardly provide insight into their predictions, and may produce hallucinations.",
+            "excerpts": [
+              "They cannot easily expand or revise their memory, can\u2019t straightforwardly provide insight into their predictions, and may produce \u201challucinations\u201d [38]."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:1:method",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "method",
+            "value": "Hybrid generation models (RAG) combining parametric memory with non-parametric (retrieval-based) memories, jointly training a retriever and generator.",
+            "excerpts": [
+              "In this work, we presented hybrid generation models with access to parametric and non-parametric memory."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:2:dataset",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "dataset",
+            "value": "A single Wikipedia dump from December 2018 split into disjoint 100-word chunks totaling 21M documents.",
+            "excerpts": [
+              "For all experiments, we use a single Wikipedia dump for our non-parametric knowledge source. Following Lee et al. [31] and Karpukhin et al. [26], we use the December 2018 dump. Each Wikipedia article is split into disjoint 100-word chunks, to make a total of 21M documents."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:3:metrics",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "metrics",
+            "value": "Exact Match, Bleu-1, Rouge-L, Label Accuracy, Answer Recall @ K",
+            "excerpts": [
+              "NQ Exact Match\n\nBleu-1 / Rouge-L score\n\nNQ Answer Recall @ K"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:4:results",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "results",
+            "value": "RAG models obtain state-of-the-art results on open-domain QA and are preferred by people over purely parametric BART as being more factual and specific.",
+            "excerpts": [
+              "We showed that our RAG models obtain state of the art results on open-domain QA. We found that people prefer RAG\u2019s generation over purely parametric BART, \ufb01nding RAG more factual and speci\ufb01c."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:summary:5:limitations",
+            "paper_key": "demo-rag",
+            "task": "summary",
+            "field": "limitations",
+            "value": "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective.",
+            "excerpts": [
+              "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:methodology:0:algorithm",
+            "paper_key": "demo-rag",
+            "task": "methodology",
+            "field": "algorithm",
+            "value": "Fast Decoding",
+            "excerpts": [
+              "We refer to this decoding procedure as \u201cFast Decoding.\u201d"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:methodology:2:hyperparameter",
+            "paper_key": "demo-rag",
+            "task": "methodology",
+            "field": "hyperparameter",
+            "value": "k in {5, 10}",
+            "excerpts": [
+              "We consider k \u2208{5, 10} for training and set k for test time using dev data."
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:methodology:3:training_setup",
+            "paper_key": "demo-rag",
+            "task": "methodology",
+            "field": "training_setup",
+            "value": "Fairseq, mixed precision floating point arithmetic, 8, 32GB NVIDIA V100 GPUs",
+            "excerpts": [
+              "We train all RAG models and BART baselines using Fairseq [45].2 We train with mixed precision \ufb02oating point arithmetic [40], distributing training across 8, 32GB NVIDIA V100 GPUs"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:0:dataset",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "dataset",
+            "value": "FEVER",
+            "excerpts": [
+              "For FEVER, BM25 performs best"
+            ],
+            "excerpts_exist": true,
+            "support": false,
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-rag:results:1:dataset",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "dataset",
+            "value": "MSMARCO",
+            "excerpts": [
+              "MSMARCO Jeopardy QGen"
+            ],
+            "excerpts_exist": true,
+            "support": false,
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-rag:results:2:baseline",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "baseline",
+            "value": "BM25",
+            "excerpts": [
+              "We compare RAG\u2019s dense retriever to a word overlap-based BM25 retriever"
+            ],
+            "excerpts_exist": true,
+            "support": false,
+            "reason": "judge_rejected"
+          },
+          {
+            "claim_id": "demo-rag:results:3:baseline",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "baseline",
+            "value": "BART",
+            "excerpts": [
+              "BART 70.7% 32.4%"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:4:result",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "result",
+            "value": "70.7%",
+            "excerpts": [
+              "BART 70.7% 32.4%"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:5:result",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "result",
+            "value": "77.8%",
+            "excerpts": [
+              "RAG-Token 77.8% 46.8%"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          },
+          {
+            "claim_id": "demo-rag:results:6:result",
+            "paper_key": "demo-rag",
+            "task": "results",
+            "field": "result",
+            "value": "83.5%",
+            "excerpts": [
+              "RAG-Seq. 83.5% 53.8%"
+            ],
+            "excerpts_exist": true,
+            "support": true,
+            "reason": null
+          }
+        ]
+      },
       "provenance": {
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
@@ -1074,7 +2283,7 @@
               "message": "semanticscholar did not return results: semanticscholar rate limit reached"
             }
           ],
-          "seconds": 12.854
+          "seconds": 13.82
         },
         {
           "tool": "get_paper",
@@ -1083,7 +2292,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 0.009
+          "seconds": 0.025
         },
         {
           "tool": "read_paper",
@@ -1092,7 +2301,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 0.013
+          "seconds": 0.043
         },
         {
           "tool": "summarize_paper",
@@ -1106,7 +2315,7 @@
               "message": "The evidence verifier dropped 1 item(s)."
             }
           ],
-          "seconds": 0.011
+          "seconds": 0.031
         },
         {
           "tool": "extract_methodology",
@@ -1115,7 +2324,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 0.01
+          "seconds": 0.033
         },
         {
           "tool": "extract_results",
@@ -1124,7 +2333,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 0.009
+          "seconds": 0.025
         },
         {
           "tool": "ask_paper",
@@ -1133,7 +2342,7 @@
           "passed": true,
           "detail": "",
           "warnings": [],
-          "seconds": 38.819
+          "seconds": 19.723
         },
         {
           "tool": "compare_papers",
@@ -1145,9 +2354,13 @@
             {
               "code": "PARTIAL_EXTRACTION",
               "message": "The evidence verifier dropped 1 item(s)."
+            },
+            {
+              "code": "PARTIAL_EXTRACTION",
+              "message": "The evidence verifier dropped 2 item(s)."
             }
           ],
-          "seconds": 0.026
+          "seconds": 0.062
         }
       ],
       "passed": 8,

@@ -108,9 +108,17 @@ relevance rating is marked `requires_human`.
   overall. Matching normalises case, punctuation and whitespace and uses a
   similarity threshold; numeric values are compared exactly. Future scope
   reports recall when output exists and otherwise `NOT AVAILABLE`.
-- **Citation support rate** — every excerpt must appear verbatim in its cited
-  chunk, and the support judge must accept the claim. The judge uses
+- **Citation support (raw model claims and after filter)** — the harness
+  reports the support rate twice: once for every found claim returned by the
+  model before the evidence-support filter, and once for the claims that
+  survived excerpt verification and the support judge. The judge uses
   `evidence_support.v1` at temperature `0.0`.
+- **Human review agreement** — `python -m eval.human_review` samples up to 30
+  claims from the latest result into `eval/human_review.csv` with the claim,
+  excerpt, judge verdict and a blank `human_verdict`. After a human fills that
+  column, `python -m eval.human_review --score` writes
+  `eval/results/human_review.json` with agreement, Cohen's kappa and judge
+  precision/recall.
 - **MCP tool pass rate** — every tool is called over a real stdio MCP session.
   A call passes when the response is a valid envelope, the tool-specific data
   validates, and the status is `ok` or `partial`.

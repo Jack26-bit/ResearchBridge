@@ -9,6 +9,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from eval.annotations import apply_annotations, load_annotation_csv  # noqa: E402
+from eval.human_review import (  # noqa: E402
+    build_review_rows,
+    score_reviews,
+    write_review_csv,
+)
 from eval.metrics import (  # noqa: E402
     aggregate_extraction_agreements,
     aggregate_search,
@@ -197,3 +202,42 @@ def test_annotation_csv_overlays_non_empty_cells(tmp_path: Path):
     assert annotations["methodology"]["algorithm"] == "ResNet"
     assert annotations["headline_results"][0]["value"] == "3.57%"
     assert annotations["future_scope"][0]["human_relevance"] == 4
+
+
+def test_human_review_sampling_and_agreement(tmp_path: Path):
+    result = {
+        "metrics": {
+            "citation_support": {
+                "raw_model": {
+                    "details": [
+                        {
+                            "claim_id": f"claim-{index}",
+                            "paper_key": "paper",
+                            "task": "results",
+                            "field": "result",
+                            "value": f"value-{index}",
+                            "excerpts": [f"excerpt-{index}"],
+                            "support": index % 2 == 0,
+                        }
+                        for index in range(5)
+                    ]
+                }
+            }
+        }
+    }
+    rows = build_review_rows(result, limit=3, seed=1)
+    assert len(rows) == 3
+    assert all(row["human_verdict"] == "" for row in rows)
+    assert {row["judge_verdict"] for row in rows} <= {"supported", "unsupported"}
+
+    path = tmp_path / "review.csv"
+    write_review_csv(rows, path)
+    for row in rows:
+        row["human_verdict"] = row["judge_verdict"]
+    write_review_csv(rows, path)
+    report = score_reviews(path)
+
+    assert report["status"] == "computed"
+    assert report["labeled_rows"] == 3
+    assert report["agreement"] == 1.0
+    assert report["cohen_kappa"] == 1.0

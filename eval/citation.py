@@ -62,12 +62,20 @@ def build_claims(
     paper_key: str,
     paper_id: str,
     extractions: dict[str, Any],
+    *,
+    raw: bool = False,
 ) -> list[dict[str, Any]]:
-    """Build citation claims from live extraction outcomes."""
+    """Build citation claims from live extraction outcomes.
+
+    raw=True uses the model's fields before the support filter. The evidence
+    still has to exist in its cited chunk; only the support judgement is
+    skipped by the caller's metric split.
+    """
     claims: list[dict[str, Any]] = []
     for kind in ("summary", "methodology", "results"):
         outcome = extractions.get(kind) or {}
-        for index, field in enumerate(outcome.get("fields") or []):
+        key = "raw_fields" if raw else "fields"
+        for index, field in enumerate(outcome.get(key) or []):
             if field.get("status") != "found":
                 continue
             claims.append(
@@ -231,6 +239,9 @@ async def audit_citations(
             "task": state.claim.get("task"),
             "field": state.claim.get("field"),
             "value": str(state.claim.get("value"))[:400],
+            "excerpts": [
+                str(item.get("excerpt") or "")[:500] for item in state.claim.get("evidence") or []
+            ],
             "reason": state.reason or state.judge_error,
         }
         for state in states
@@ -259,6 +270,10 @@ async def audit_citations(
                 "paper_key": state.claim.get("paper_key"),
                 "task": state.claim.get("task"),
                 "field": state.claim.get("field"),
+                "value": str(state.claim.get("value")),
+                "excerpts": [
+                    str(item.get("excerpt") or "") for item in state.claim.get("evidence") or []
+                ],
                 "excerpts_exist": state.excerpts_exist,
                 "support": state.support,
                 "reason": state.reason or state.judge_error,
