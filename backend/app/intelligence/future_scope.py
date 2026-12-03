@@ -124,7 +124,23 @@ def _normalise_items(
             # The caller asked for explicit future work only; this is a filter,
             # not a failed item.
             continue
-        normalised.append({**raw, "type": item_type})
+        evidence = raw.get("evidence")
+        if isinstance(evidence, dict):
+            evidence = [evidence]
+        if not isinstance(evidence, list) or not evidence:
+            # The future_scope prompt uses flat chunk_id/excerpt fields; accept
+            # them as a single evidence item so both shapes verify the same way.
+            if raw.get("chunk_id") or raw.get("excerpt"):
+                evidence = [
+                    {
+                        "chunk_id": raw.get("chunk_id"),
+                        "excerpt": raw.get("excerpt"),
+                        "confidence": raw.get("confidence"),
+                    }
+                ]
+            else:
+                evidence = []
+        normalised.append({**raw, "type": item_type, "evidence": evidence})
     return normalised, dropped, warnings
 
 

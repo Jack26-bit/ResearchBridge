@@ -295,11 +295,11 @@ class EvidenceVerifier:
             support_items = [
                 self._support_item(
                     str(position),
-                    name=item_type,
+                    name="future_scope",
                     value=text,
                     evidence=evidence,
                 )
-                for position, (_, _, text, item_type, evidence) in enumerate(pending)
+                for position, (_, _, text, _, evidence) in enumerate(pending)
             ]
             verdicts = await self._support_verdicts(support_items)
             for position, (index, raw, text, _, evidence) in enumerate(pending):

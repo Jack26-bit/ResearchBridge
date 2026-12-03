@@ -12,7 +12,7 @@ versions and temperature with every result.
 | `gold_set.json` | 30 seed papers across computer vision, remote sensing, NLP and robotics, plus 12 search queries with known relevant papers. All annotation values are `null`. |
 | `annotation_template.csv` | Blank human annotation sheet for metadata, methodology, headline results and future-scope statements. |
 | `sample.json` | The three demo papers used by `demo/mcp_demo.py`; annotations are null. |
-| `metrics.py` | Pure Hit@5, MRR and extraction-agreement functions. |
+| `metrics.py` | Pure Hit@5, MRR, extraction-agreement and future-scope agreement functions. |
 | `annotations.py` | Loads the CSV template and overlays filled values onto the gold manifest. |
 | `citation.py` | Independently checks that every excerpt exists in its cited chunk and that the support judge accepts the claim. |
 | `mcp_suite.py` | Starts `python -m mcp_server.server`, calls every tool and validates the envelope/schema. |
@@ -89,9 +89,11 @@ The harness overlays only non-empty cells. Blank cells stay unannotated. The
 gold metrics are computed only over annotated values; anything else is
 reported as `UNANNOTATED`.
 
-`future_scope` extraction is not implemented until Prompt 8. When future-scope
-statements are annotated, the metric is marked `NOT AVAILABLE` and the human
-relevance rating is marked `requires_human`.
+Future-scope extraction runs for every paper with the `future_scope.v1`
+prompt (limitations included). When future-scope statements are annotated,
+the harness reports recall and a per-statement match. The human relevance
+rating from `future_scope_N_relevance` is shown in its own column; until a
+human fills it, it stays `UNANNOTATED`.
 
 ## Metrics
 
@@ -106,13 +108,18 @@ relevance rating is marked `requires_human`.
 - **Extraction agreement** — one-to-one matching between gold values and live
   extracted values, compared per area (metadata, methodology, results) and
   overall. Matching normalises case, punctuation and whitespace and uses a
-  similarity threshold; numeric values are compared exactly. Future scope
-  reports recall when output exists and otherwise `NOT AVAILABLE`.
+  similarity threshold; numeric values are compared exactly.
+- **Future-scope recall and relevance** — gold future-scope statements are
+  matched one-to-one against verified extracted items. The report shows recall,
+  a per-paper relevance column and an item table with type, confidence, gold
+  match and the human relevance rating. With no gold statements the metric is
+  `UNANNOTATED`; when extraction did not run for an annotated paper it is
+  `NOT AVAILABLE`.
 - **Citation support (raw model claims and after filter)** — the harness
   reports the support rate twice: once for every found claim returned by the
   model before the evidence-support filter, and once for the claims that
   survived excerpt verification and the support judge. The judge uses
-  `evidence_support.v1` at temperature `0.0`.
+  `evidence_support.v2` at temperature `0.0`.
 - **Human review agreement** — `python -m eval.human_review` samples up to 30
   claims from the latest result into `eval/human_review.csv` with the claim,
   excerpt, judge verdict and a blank `human_verdict`. After a human fills that
@@ -146,4 +153,4 @@ no secret is printed or written to the results.
 - `partial` — the metric ran with warnings, dropped claims or judge errors.
 - `unannotated` — the gold fields needed for this metric are empty.
 - `not_run` — the metric was skipped or its source failed.
-- `not_available` — the extractor needed for this metric does not exist yet.
+- `not_available` — extraction did not produce a result for an annotated paper.

@@ -417,15 +417,21 @@ def future_scope_agreement(
     gold_statements = gold_statements or []
     gold_text: list[str] = []
     relevance: list[Any] = []
+    relevance_by_text: dict[str, Any] = {}
     for item in gold_statements:
         if isinstance(item, dict):
             text = next((item.get(key) for key in FUTURE_SCOPE_KEYS if item.get(key)), "")
-            relevance.append(item.get("human_relevance"))
+            rating = item.get("human_relevance")
+            relevance.append(rating)
         else:
             text = item
+            rating = None
             relevance.append(None)
         if text:
             gold_text.append(str(text))
+            relevance_by_text[str(text)] = rating
+    rated = sum(1 for rating in relevance if rating is not None)
+    rating_status = "rated" if gold_text and rated == len(gold_text) else "requires_human"
 
     if not gold_text:
         return {
@@ -452,8 +458,8 @@ def future_scope_agreement(
             "recall": None,
             "agreement": None,
             "human_relevance": relevance,
-            "rating_status": "requires_human",
-            "reason": "Future-scope extraction is not implemented yet (Prompt 8).",
+            "rating_status": rating_status,
+            "reason": "Future-scope extraction did not run for this paper.",
             "items": [],
         }
 
@@ -472,9 +478,11 @@ def future_scope_agreement(
         gold_total=match["gold_total"],
         extracted_total=match["extracted_total"],
     )
+    for item in match["items"]:
+        item["human_relevance"] = relevance_by_text.get(item.get("gold"))
     result["items"] = match["items"]
     result["human_relevance"] = relevance
-    result["rating_status"] = "requires_human"
+    result["rating_status"] = rating_status
     return result
 
 
@@ -617,7 +625,12 @@ def _per_paper_summary(per_paper: Sequence[dict[str, Any]]) -> list[dict[str, An
                     "status": area.get("status"),
                     "matched": area.get("matched"),
                     "gold_items": area.get("gold_items"),
+                    "extracted_items": area.get("extracted_items"),
+                    "precision": area.get("precision"),
+                    "recall": area.get("recall"),
                     "agreement": area.get("agreement"),
+                    "human_relevance": area.get("human_relevance"),
+                    "rating_status": area.get("rating_status"),
                 }
                 for name, area in (item.get("areas") or {}).items()
             },

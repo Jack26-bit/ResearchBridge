@@ -36,6 +36,7 @@ from app.intelligence.extraction import (  # noqa: E402
     extract_results,
     summarize_paper,
 )
+from app.intelligence.future_scope import extract_future_scope  # noqa: E402
 from app.llm.prompts import (  # noqa: E402
     SUPPORT_PROMPT_VERSION,
     prompt_version,
@@ -291,6 +292,7 @@ async def run_extractions(
         "summary": prompt_version("summary", "skim"),
         "methodology": prompt_version("methodology"),
         "results": prompt_version("results"),
+        "future_scope": prompt_version("future_scope", "include_limitations"),
     }
     for paper in resolved:
         per_paper: dict[str, Any] = {}
@@ -298,6 +300,7 @@ async def run_extractions(
             ("summary", summarize_paper, "skim"),
             ("methodology", extract_methodology, None),
             ("results", extract_results, None),
+            ("future_scope", extract_future_scope, None),
         )
         for kind, extractor, mode in calls:
             try:
@@ -313,15 +316,19 @@ async def run_extractions(
                     version=version_by_kind[kind],
                     model=context.llm.model_name,
                 )
-                per_paper[kind] = {
+                entry: dict[str, Any] = {
                     "status": "computed",
-                    "mode": data.get("mode"),
-                    "fields": data.get("fields") or [],
                     "raw_fields": outcome.raw_fields,
                     "dropped": outcome.dropped,
                     "warnings": [warning.model_dump(mode="json") for warning in outcome.warnings],
                     "provenance": provenance,
                 }
+                if kind == "future_scope":
+                    entry["items"] = data.get("items") or []
+                else:
+                    entry["mode"] = data.get("mode")
+                    entry["fields"] = data.get("fields") or []
+                per_paper[kind] = entry
                 log(f"extracted {paper['arxiv_id']} {kind}")
             except Exception as exc:
                 per_paper[kind] = {
@@ -568,11 +575,16 @@ async def run_harness(args: argparse.Namespace) -> int:
 
         for paper in resolved:
             extraction = extraction_by_key.get(paper["paper_key"], {})
+            scope_entry = extraction.get("future_scope") or {}
             actual = {
                 "metadata": paper.get("metadata"),
                 "methodology": (extraction.get("methodology") or {}).get("fields") or [],
                 "results": (extraction.get("results") or {}).get("fields") or [],
-                "future_scope": None,
+                "future_scope": (
+                    scope_entry.get("items") or []
+                    if scope_entry.get("status") == "computed"
+                    else None
+                ),
             }
             agreement = extraction_agreement(paper["annotations"], actual)
             agreement["paper_key"] = paper["paper_key"]
@@ -594,13 +606,13 @@ async def run_harness(args: argparse.Namespace) -> int:
                         kind: (extraction_by_key.get(paper["paper_key"], {}).get(kind) or {}).get(
                             "status", "not_run"
                         )
-                        for kind in ("summary", "methodology", "results")
+                        for kind in ("summary", "methodology", "results", "future_scope")
                     },
                     "extraction_provenance": {
                         kind: (extraction_by_key.get(paper["paper_key"], {}).get(kind) or {}).get(
                             "provenance"
                         )
-                        for kind in ("summary", "methodology", "results")
+                        for kind in ("summary", "methodology", "results", "future_scope")
                     },
                 }
                 for paper in resolved
@@ -611,6 +623,50 @@ async def run_harness(args: argparse.Namespace) -> int:
                 **not_run_metric("No papers resolved."),
                 "overall": None,
                 "annotation_stats": aggregate_annotation_stats([]),
+            }
+
+        future_papers: list[dict[str, Any]] = []
+        for paper in resolved:
+            scope_entry = (extraction_by_key.get(paper["paper_key"], {}) or {}).get(
+                "future_scope"
+            ) or {}
+            area = ((agreement_by_key.get(paper["paper_key"], {}) or {}).get("areas") or {}).get(
+                "future_scope"
+            ) or {}
+            future_papers.append(
+                {
+                    "paper_key": paper["paper_key"],
+                    "title": paper["title"],
+                    "extraction_status": scope_entry.get("status", "not_run"),
+                    "gold_items": int(area.get("gold_items") or 0),
+                    "extracted_items": int(area.get("extracted_items") or 0),
+                    "matched": int(area.get("matched") or 0),
+                    "recall": area.get("recall"),
+                    "precision": area.get("precision"),
+                    "agreement": area.get("agreement"),
+                    "human_relevance": area.get("human_relevance") or [],
+                    "rating_status": area.get("rating_status", "unannotated"),
+                    "items": scope_entry.get("items") or [],
+                    "matches": area.get("items") or [],
+                    "warnings": scope_entry.get("warnings") or [],
+                }
+            )
+        future_area = ((metrics.get("extraction_agreement") or {}).get("areas") or {}).get(
+            "future_scope"
+        ) or {}
+        if future_papers:
+            metrics["future_scope"] = {**future_area, "papers": future_papers}
+        else:
+            metrics["future_scope"] = {
+                "status": "not_run",
+                "reason": "No papers resolved.",
+                "matched": 0,
+                "gold_items": 0,
+                "extracted_items": 0,
+                "precision": None,
+                "recall": None,
+                "agreement": None,
+                "papers": [],
             }
 
         if not args.skip_citation:
