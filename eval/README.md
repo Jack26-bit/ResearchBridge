@@ -12,7 +12,7 @@ versions and temperature with every result.
 | `gold_set.json` | 30 seed papers across computer vision, remote sensing, NLP and robotics, plus 12 search queries with known relevant papers. All annotation values are `null`. |
 | `annotation_template.csv` | Blank human annotation sheet for metadata, methodology, headline results and future-scope statements. |
 | `sample.json` | The three demo papers used by `demo/mcp_demo.py`; annotations are null. |
-| `metrics.py` | Pure Precision@K, Recall@K and extraction-agreement functions. |
+| `metrics.py` | Pure Hit@5, MRR and extraction-agreement functions. |
 | `annotations.py` | Loads the CSV template and overlays filled values onto the gold manifest. |
 | `citation.py` | Independently checks that every excerpt exists in its cited chunk and that the support judge accepts the claim. |
 | `mcp_suite.py` | Starts `python -m mcp_server.server`, calls every tool and validates the envelope/schema. |
@@ -129,12 +129,16 @@ chunking settings. Per-paper extraction provenance is recorded as well.
 
 ## CI
 
-`.github/workflows/eval.yml` runs the harness when prompts, model/config
-settings, extraction logic, MCP tools or this directory change. It starts a
-pgvector Postgres service, migrates, seeds a CI demo user, ingests the three
-demo papers, runs the sample with the deterministic `extractive` provider and
-uploads `eval/results/ci.json` and `ci.md`. Set `LLM_PROVIDER=gemini` and add a
-`GEMINI_API_KEY` repository secret to run the same job against the real model.
+`.github/workflows/eval.yml` runs on every push and pull request. It lints and
+tests the backend, then starts a pgvector Postgres service, migrates, seeds a CI
+demo user, ingests the three demo papers, runs the sample with the deterministic
+`extractive` provider and uploads `eval/results/ci.json` and `ci.md`. No model
+key is used in this workflow.
+
+`.github/workflows/eval-live.yml` is manual only (`workflow_dispatch`). It runs
+the sample or gold set against Gemini and reads `GEMINI_API_KEY` (and optional
+`SEMANTIC_SCHOLAR_API_KEY`) from repository secrets. It never runs on push, and
+no secret is printed or written to the results.
 
 ## Result statuses
 

@@ -1,0 +1,117 @@
+name: Live LLM evaluation
+
+# Manual only: this workflow calls a paid LLM provider. It never runs on push.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Evaluation set
+        type: choice
+        options:
+          - sample
+          - gold
+        default: sample
+      name:
+        description: Result file stem
+        type: string
+        default: live
+      refresh:
+        description: Delete cached extractions before running
+        type: boolean
+        default: true
+      fail_on_error:
+        description: Fail the job when a requested metric cannot run
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evaluation-live-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: researchbridge
+          POSTGRES_USER: researchbridge
+          POSTGRES_PASSWORD: researchbridge
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U researchbridge -d researchbridge"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://researchbridge:researchbridge@localhost:5432/researchbridge
+      STORAGE_DIR: ${{ github.workspace }}/backend/.data
+      TOKEN_HASH_PEPPER: ci-live-pepper
+      DEMO_API_TOKEN: ci-live-token
+      RESEARCHBRIDGE_API_TOKEN: ci-live-token
+      LLM_PROVIDER: gemini
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
+      EMBEDDING_PROVIDER: sentence_transformers
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Require repository secrets
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Set the GEMINI_API_KEY repository secret before running the live evaluation."
+            exit 1
+          fi
+
+      - name: Migrate
+        working-directory: backend
+        run: alembic upgrade head
+
+      - name: Seed demo user
+        run: python -m app.scripts.seed_demo
+
+      - name: Ingest demo papers
+        if: ${{ inputs.mode == 'sample' }}
+        run: python demo/ingest_demo.py
+
+      - name: Run live evaluation
+        env:
+          MODE: ${{ inputs.mode }}
+          NAME: ${{ inputs.name }}
+          REFRESH: ${{ inputs.refresh }}
+          FAIL_ON_ERROR: ${{ inputs.fail_on_error }}
+        run: |
+          args="--${MODE} --name ${NAME}"
+          if [ "$REFRESH" = "true" ]; then
+            args="$args --refresh"
+          fi
+          if [ "$FAIL_ON_ERROR" = "true" ]; then
+            args="$args --fail-on-error"
+          fi
+          python -m eval.harness $args
+
+      - name: Upload evaluation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-live
+          path: |
+            eval/results/${{ inputs.name }}.json
+            eval/results/${{ inputs.name }}.md
+          if-no-files-found: warn
