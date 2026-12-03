@@ -100,6 +100,37 @@ class FutureScopeData(BaseModel):
     items: list[FutureScopeItem]
 
 
+class ProjectFileRead(BaseModel):
+    path: str
+    bytes: int
+    reason: str = "explicitly listed by the user"
+
+
+class ProjectFileSkipped(BaseModel):
+    path: str
+    reason: str
+
+
+class ProjectAnalysis(BaseModel):
+    summary: str
+    stack: list[str] = Field(default_factory=list)
+    task_type: str = "unknown"
+    existing_methods: list[str] = Field(default_factory=list)
+    apparent_gaps: list[str] = Field(default_factory=list)
+    files_read: list[ProjectFileRead] = Field(default_factory=list)
+    files_skipped: list[ProjectFileSkipped] = Field(default_factory=list)
+    read_policy: str = (
+        "Reads only the project summary and the text files explicitly listed by the user. "
+        "Never reads .env files, key files, credentials or secret-like paths."
+    )
+    provenance: Literal["ai_suggested"] = "ai_suggested"
+
+
+class ProjectAnalyseRequest(BaseModel):
+    summary: str = Field(min_length=1, max_length=20000)
+    files: list[str] | None = Field(default=None, max_length=50)
+
+
 class AnswerData(BaseModel):
     paper_id: str
     question: str

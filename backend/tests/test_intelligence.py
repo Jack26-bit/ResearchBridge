@@ -925,3 +925,63 @@ async def test_future_scope_drops_unverified_and_unsupported_items(db_session):
     assert "EVIDENCE_UNSUPPORTED" in codes
     assert "EVIDENCE_DROPPED" in codes
     assert "NO_FUTURE_SCOPE" in codes
+
+
+class CapturingProjectProvider(ExtractiveProvider):
+    model_name = "capturing-project"
+
+    def __init__(self) -> None:
+        self.users: list[str] = []
+
+    async def generate_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        task: str,
+        temperature: float | None = None,
+    ) -> dict[str, Any]:
+        if task != "project_analysis":
+            return await super().generate_json(
+                system=system,
+                user=user,
+                task=task,
+                temperature=temperature,
+            )
+        self.users.append(user)
+        return {
+            "stack": ["Python", "PyTorch"],
+            "task_type": "image classification",
+            "existing_methods": ["ResNet-18"],
+            "apparent_gaps": ["No data augmentation"],
+        }
+
+
+@pytest.mark.asyncio
+async def test_analyse_project_never_reads_or_transmits_secret_files(db_session, tmp_path):
+    from app.intelligence.project import analyse_project
+
+    secret = tmp_path / ".env"
+    secret.write_text("GEMINI_API_KEY=super-secret-value\n", encoding="utf-8")
+    source = tmp_path / "train.py"
+    source_text = "import torch\nprint('train a satellite classifier')\n"
+    source.write_text(source_text, encoding="utf-8")
+
+    provider = CapturingProjectProvider()
+    outcome = await analyse_project(
+        make_context(db_session, provider),
+        summary="A small satellite image classifier.",
+        files=[str(secret), str(source)],
+    )
+
+    assert [item.path for item in outcome.data.files_read] == [str(source)]
+    assert outcome.data.files_read[0].bytes == len(source.read_bytes())
+    assert [item.path for item in outcome.data.files_skipped] == [str(secret)]
+    assert "secret-like" in outcome.data.files_skipped[0].reason
+    assert any(warning.code == "SECRET_FILE_BLOCKED" for warning in outcome.warnings)
+    assert provider.users
+    assert all("super-secret-value" not in user for user in provider.users)
+    assert all("GEMINI_API_KEY" not in user for user in provider.users)
+    assert outcome.data.stack == ["Python", "PyTorch"]
+    assert outcome.data.task_type == "image classification"
+    assert outcome.data.provenance == "ai_suggested"

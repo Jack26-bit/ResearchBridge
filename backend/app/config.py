@@ -23,6 +23,7 @@ class Settings(BaseSettings):
         "postgresql+asyncpg://researchbridge:researchbridge@localhost:5432/researchbridge"
     )
     storage_dir: Path = BACKEND_DIR / ".data"
+    project_root: Path = REPO_DIR
     max_upload_bytes: int = 25 * 1024 * 1024
 
     # Auth

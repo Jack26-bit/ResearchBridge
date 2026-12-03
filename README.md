@@ -79,6 +79,21 @@ Invoke-RestMethod "http://localhost:8000/v1/papers/search?query=attention" -Head
 
 P0 routes: `/v1/papers/search`, `/v1/papers/resolve`, `/v1/papers/upload`, `/v1/papers/{id}`, `/v1/papers/{id}/sections`, `/summary`, `/methodology`, `/results`, `/ask`, `/v1/compare`, `/v1/library`, `/v1/jobs/{id}`.
 
+## Project analysis
+
+`analyse_project` takes a project summary and an optional list of files the user
+explicitly allows. Relative paths resolve against `PROJECT_ROOT` (default: the
+repository root). It reads only the summary and those listed UTF-8 text files.
+It never opens `.env`, `.env.*`, `*.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`,
+`*.jks`, `*.keystore`, `*.secret`, `.netrc`, `.npmrc`, `.pypirc`, `.htpasswd`,
+paths containing `secret`, `credential`, `private_key`, `api_key`, `apikey`,
+`access_key`, `id_rsa`, `id_dsa` or `id_ed25519`, directories, missing files,
+non-UTF-8 files, files larger than 120 KB, or more than 20 files. The total
+text sent to the model is capped at 200,000 characters. Every response lists
+`files_read`, `files_skipped` with the reason, and a `read_policy` string.
+Secret-like paths are refused before any open call and produce a
+`SECRET_FILE_BLOCKED` warning.
+
 ## MCP server
 
 The server speaks MCP over stdio and uses the same services and bearer-token lookup as REST. Run the seed script before starting it.

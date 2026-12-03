@@ -250,6 +250,8 @@ class ExtractiveProvider(LLMProvider):
                     include_limitations=bool(payload.get("include_limitations", True)),
                 )
             }
+        if task == "project_analysis":
+            return self._project_analysis(payload)
         if task == "ask":
             return self._answer(passages, payload.get("question") or "")
         raise ExtractionFailedError(f"Unsupported extractive task: {task}")
@@ -425,6 +427,63 @@ class ExtractiveProvider(LLMProvider):
             if len(items) >= 5:
                 break
         return items
+
+    def _project_analysis(self, payload: dict[str, Any]) -> dict[str, Any]:
+        parts = [str(payload.get("summary") or "")]
+        for item in payload.get("files") or []:
+            if isinstance(item, dict):
+                parts.append(str(item.get("content") or ""))
+        text = "\n".join(parts)
+        lower = text.lower()
+        stack_keywords = (
+            ("PyTorch", "pytorch"),
+            ("TensorFlow", "tensorflow"),
+            ("scikit-learn", "scikit-learn"),
+            ("NumPy", "numpy"),
+            ("pandas", "pandas"),
+            ("Python", "python"),
+            ("FastAPI", "fastapi"),
+            ("React", "react"),
+        )
+        method_keywords = (
+            ("ResNet", "resnet"),
+            ("CNN", "cnn"),
+            ("Transformer", "transformer"),
+            ("BERT", "bert"),
+            ("SVM", "svm"),
+            ("random forest", "random forest"),
+        )
+        stack = [name for name, keyword in stack_keywords if keyword in lower]
+        methods = [name for name, keyword in method_keywords if keyword in lower]
+        if "image classification" in lower:
+            task_type = "image classification"
+        elif "segmentation" in lower:
+            task_type = "segmentation"
+        elif "object detection" in lower:
+            task_type = "object detection"
+        elif "text classification" in lower:
+            task_type = "text classification"
+        else:
+            task_type = "unknown"
+        gaps: list[str] = []
+        for line in text.splitlines():
+            cleaned = line.strip(" -\t")
+            if not cleaned:
+                continue
+            if any(
+                marker in cleaned.lower()
+                for marker in ("gap", "missing", "lack", "not implemented", "limitation")
+            ):
+                if cleaned not in gaps:
+                    gaps.append(cleaned)
+            if len(gaps) >= 5:
+                break
+        return {
+            "stack": stack,
+            "task_type": task_type,
+            "existing_methods": methods,
+            "apparent_gaps": gaps,
+        }
 
     def _answer(self, passages: list[dict[str, Any]], question: str) -> dict[str, Any]:
         sentences = self._sentences(passages)
