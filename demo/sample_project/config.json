@@ -1,0 +1,10 @@
+{
+  "data_dir": "data",
+  "checkpoint_dir": "checkpoints",
+  "image_size": 64,
+  "batch_size": 32,
+  "epochs": 5,
+  "learning_rate": 0.0003,
+  "num_workers": 0,
+  "seed": 7
+}
