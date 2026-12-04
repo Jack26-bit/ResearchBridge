@@ -45,29 +45,7 @@ Search provenance: gemini / gemini-3.5-flash-lite · prompts: summary=summary.v3
 | demo-bert | **UNANNOTATED** | — | — | — | — | — |
 | demo-rag | **UNANNOTATED** | — | — | — | — | — |
 
-Extraction provenance: gemini / gemini-3.5-flash-lite · prompts: summary=summary.v3:skim, summary_understand=summary.v3:understand, methodology=methodology.v1, results=results.v1, ask=ask.v1, support=evidence_support.v2 · temperature: extraction=0.0, support=0.0
-
-## Future scope detail
-
-| Paper | Extraction | Gold items | Extracted items | Matched | Recall | Human relevance |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| demo-transformer | `computed` | 0 | 4 | 0 | — | **UNANNOTATED** |
-| demo-bert | `computed` | 0 | 0 | 0 | — | **UNANNOTATED** |
-| demo-rag | `computed` | 0 | 1 | 0 | — | **UNANNOTATED** |
-
-| Paper | Type | Confidence | Statement | Gold match | Human relevance |
-| --- | --- | --- | --- | --- | --- |
-| demo-transformer | explicit_future_work | high | Plan to apply attention-based models to other tasks. | no | **UNANNOTATED** |
-| demo-transformer | explicit_future_work | high | Plan to extend the Transformer to problems involving input and output modalities other than text. | no | **UNANNOTATED** |
-| demo-transformer | explicit_future_work | high | Plan to investigate local, restricted attention mechanisms to efficiently handle large inputs and outputs such as images, audio and video. | no | **UNANNOTATED** |
-| demo-transformer | explicit_future_work | high | Making generation less sequential is another research goal. | no | **UNANNOTATED** |
-| demo-rag | explicit_future_work | high | Investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective. | no | **UNANNOTATED** |
-
-Warnings:
-
-- **demo-bert:** `NO_FUTURE_SCOPE` No future work, limitations or open problems were found in the indexed text.
-
-> **Relevance rating:** fill `future_scope_N_relevance` in the annotation template (for example 1-5). Until a human fills it, the column stays `UNANNOTATED`; no rating is inferred.
+Extraction provenance: gemini / gemini-3.5-flash-lite · prompts: summary=summary.v3:skim, summary_understand=summary.v3:understand, methodology=methodology.v1, results=results.v1, ask=ask.v1, support=evidence_support.v1 · temperature: extraction=0.0, support=0.0
 
 ## Citation support detail
 
