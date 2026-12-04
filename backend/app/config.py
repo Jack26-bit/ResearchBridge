@@ -71,6 +71,16 @@ class Settings(BaseSettings):
         default_factory=lambda: ["arxiv", "openalex", "semanticscholar", "crossref"]
     )
 
+    # Browser clients. Keep this narrow in production.
+    cors_origins: list[str] = Field(
+        default_factory=lambda: [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:4173",
+            "http://127.0.0.1:4173",
+        ]
+    )
+
     @property
     def pdf_dir(self) -> Path:
         return self.storage_dir / "pdfs"

@@ -6,6 +6,7 @@ MCP-based research intelligence for AI coding agents. This repository is the P0 
 
 - Python 3.11+
 - Docker Desktop with Compose
+- Node.js 20.19+ (for the web app)
 
 ## Quick start
 
@@ -63,6 +64,22 @@ LLM_REASONING_EFFORT=low
 ```
 
 `LLM_API_KEY` takes precedence over `GEMINI_API_KEY` when both are set. `LLM_REASONING_EFFORT` accepts `minimal`, `low`, `medium` or `high`. Provider errors redact the key, and request headers and bodies are not logged. For offline tests and demos, set `LLM_PROVIDER=extractive`. See section 2.8 of `docs/ResearchBridge Documentation Pack.md` for all provider settings.
+
+## Web app
+
+The React + TypeScript app in `web/` talks to the REST API and shows every claim with its evidence. It has Search, Paper view (Summary, Methodology, Results, Future scope, Ask, Citations and Code), Compare, Library and Settings pages.
+
+Start the API first, then:
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`, go to **Settings**, and paste the token printed by `seed_demo`. The token stays in this browser's local storage. The default API base URL is `http://localhost:8000`; change it in Settings for another environment.
+
+The dev origins are allowed by `CORS_ORIGINS` in `.env` (default: `localhost`/`127.0.0.1` on ports 5173 and 4173). Keep that list narrow in production. `npm test` runs the component tests for the evidence and provenance badge components, and `npm run build` creates `web/dist`. When serving the production build, configure the host to fall back to `index.html` for client-side routes.
 
 ## REST API
 
@@ -161,4 +178,4 @@ Search depends on public academic APIs, so a Semantic Scholar rate limit can add
 
 ## Scope and limitations
 
-This slice covers P0 plus the Phase 4 future-scope and project-intelligence tools. Web app and Chrome extension are not part of this slice. Future-scope extraction and improvement suggestions only use indexed paper passages and the project files explicitly passed to `analyse_project`; empty future scope returns a `NO_FUTURE_SCOPE` warning. The deterministic `extractive` provider is for offline demos/tests; Gemini or another configured provider is required for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. Figure and table captions are excluded from indexed body sections; section detection is still heuristic. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.
+This slice covers P0, the Phase 4 future-scope and project-intelligence tools, and the React web app. The Chrome extension is not part of this slice. Future-scope extraction and improvement suggestions only use indexed paper passages and the project files explicitly passed to `analyse_project`; empty future scope returns a `NO_FUTURE_SCOPE` warning. The deterministic `extractive` provider is for offline demos/tests; Gemini or another configured provider is required for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. Figure and table captions are excluded from indexed body sections; section detection is still heuristic. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.
