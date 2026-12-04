@@ -145,9 +145,10 @@ Tools wait up to 60 seconds for lazy ingestion. If indexing is still running the
 ```powershell
 .\.venv\Scripts\python.exe demo\ingest_demo.py
 .\.venv\Scripts\python.exe demo\mcp_demo.py
+.\.venv\Scripts\python.exe demo\project_demo.py
 ```
 
-`ingest_demo.py` resolves and indexes arXiv `1706.03762` (Transformer), `1810.04805` (BERT) and `2005.11401` (RAG). `mcp_demo.py` starts the real MCP server with stdio, calls `search_papers`, resolves the three papers, calls `summarize_paper` and `compare_papers`, and prints every envelope with its evidence excerpts.
+`ingest_demo.py` resolves and indexes arXiv `1706.03762` (Transformer), `1810.04805` (BERT) and `2005.11401` (RAG). `mcp_demo.py` starts the real MCP server with stdio, calls `search_papers`, resolves the three papers, calls `summarize_paper` and `compare_papers`, and prints every envelope with its evidence excerpts. `project_demo.py` extracts future scope from the three papers, analyses `demo/sample_project` from an explicit file allowlist, and prints improvement suggestions linked to paper evidence and project facts.
 
 Search depends on public academic APIs, so a Semantic Scholar rate limit can add a `SOURCE_UNAVAILABLE` warning without failing the response.
 
@@ -155,9 +156,9 @@ Search depends on public academic APIs, so a Semantic Scholar rate limit can add
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
-.\.venv\Scripts\ruff.exe check backend/app backend/tests mcp_server demo
+.\.venv\Scripts\ruff.exe check backend/app backend/tests backend/alembic mcp_server demo eval
 ```
 
 ## Scope and limitations
 
-P0 only. Web app, Chrome extension, future-scope tools, `analyse_project` and `suggest_improvements` are not part of this slice. The deterministic `extractive` provider is for offline demos/tests; Gemini or another configured provider is required for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. Figure and table captions are excluded from indexed body sections; section detection is still heuristic. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.
+P0 only. Web app and Chrome extension are not part of this slice. Future-scope extraction and improvement suggestions only use indexed paper passages and the project files explicitly passed to `analyse_project`; empty future scope returns a `NO_FUTURE_SCOPE` warning. The deterministic `extractive` provider is for offline demos/tests; Gemini or another configured provider is required for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. Figure and table captions are excluded from indexed body sections; section detection is still heuristic. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.
