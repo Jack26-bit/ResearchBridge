@@ -433,13 +433,23 @@ def future_scope_agreement(
     rated = sum(1 for rating in relevance if rating is not None)
     rating_status = "rated" if gold_text and rated == len(gold_text) else "requires_human"
 
+    extracted_text: list[str] = []
+    if extracted_statements is not None:
+        for item in extracted_statements:
+            if isinstance(item, dict):
+                text = next((item.get(key) for key in FUTURE_SCOPE_KEYS if item.get(key)), "")
+            else:
+                text = item
+            if text:
+                extracted_text.append(str(text))
+
     if not gold_text:
         return {
             "area": "future_scope",
             "status": "unannotated",
             "matched": 0,
             "gold_items": 0,
-            "extracted_items": 0,
+            "extracted_items": len(extracted_text),
             "precision": None,
             "recall": None,
             "agreement": None,
@@ -463,14 +473,6 @@ def future_scope_agreement(
             "items": [],
         }
 
-    extracted_text: list[str] = []
-    for item in extracted_statements:
-        if isinstance(item, dict):
-            text = next((item.get(key) for key in FUTURE_SCOPE_KEYS if item.get(key)), "")
-        else:
-            text = item
-        if text:
-            extracted_text.append(str(text))
     match = match_values(gold_text, extracted_text, threshold=threshold)
     result = _score_block(
         "future_scope",

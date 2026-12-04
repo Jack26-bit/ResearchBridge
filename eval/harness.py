@@ -655,7 +655,14 @@ async def run_harness(args: argparse.Namespace) -> int:
             "future_scope"
         ) or {}
         if future_papers:
-            metrics["future_scope"] = {**future_area, "papers": future_papers}
+            metrics["future_scope"] = {
+                **future_area,
+                "gold_items": sum(int(paper.get("gold_items") or 0) for paper in future_papers),
+                "extracted_items": sum(
+                    int(paper.get("extracted_items") or 0) for paper in future_papers
+                ),
+                "papers": future_papers,
+            }
         else:
             metrics["future_scope"] = {
                 "status": "not_run",

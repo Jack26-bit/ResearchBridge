@@ -276,6 +276,7 @@ def test_future_scope_empty_gold_is_unannotated():
 
     assert area["status"] == "unannotated"
     assert area["rating_status"] == "unannotated"
+    assert area["extracted_items"] == 1
     assert area["human_relevance"] == []
     assert area["recall"] is None
 

@@ -51,9 +51,9 @@ Extraction provenance: gemini / gemini-3.5-flash-lite · prompts: summary=summar
 
 | Paper | Extraction | Gold items | Extracted items | Matched | Recall | Human relevance |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| demo-transformer | `computed` | 0 | 0 | 0 | — | **UNANNOTATED** |
+| demo-transformer | `computed` | 0 | 4 | 0 | — | **UNANNOTATED** |
 | demo-bert | `computed` | 0 | 0 | 0 | — | **UNANNOTATED** |
-| demo-rag | `computed` | 0 | 0 | 0 | — | **UNANNOTATED** |
+| demo-rag | `computed` | 0 | 1 | 0 | — | **UNANNOTATED** |
 
 | Paper | Type | Confidence | Statement | Gold match | Human relevance |
 | --- | --- | --- | --- | --- | --- |
