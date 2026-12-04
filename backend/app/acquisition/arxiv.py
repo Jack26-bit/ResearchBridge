@@ -4,6 +4,7 @@ import re
 from xml.etree import ElementTree
 
 from app.acquisition.base import (
+    ARXIV_LICENSE_LABEL,
     BaseSourceClient,
     PaperCandidate,
     normalize_arxiv_id,
@@ -96,6 +97,7 @@ class ArxivClient(BaseSourceClient):
                     arxiv_id=arxiv_id,
                     url=landing_url or f"https://arxiv.org/abs/{arxiv_id}",
                     pdf_url=pdf_url or f"https://arxiv.org/pdf/{arxiv_id}.pdf",
+                    license=ARXIV_LICENSE_LABEL,
                     access_status="full_text",
                 )
             )

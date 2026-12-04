@@ -278,7 +278,6 @@ class PaperOut(BaseModel):
     access_status: str
     url: str | None = None
     pdf_url: str | None = None
-    owner_id: str | None = None
 
 
 class SearchResult(BaseModel):

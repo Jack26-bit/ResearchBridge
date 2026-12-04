@@ -49,6 +49,7 @@ class AnswerVerification:
 CONTEXT_BEFORE = 800
 CONTEXT_AFTER = 300
 SUPPORT_TEMPERATURE = 0.0
+MAX_EXCERPT_CHARS = 1000
 
 
 def normalise_text(value: str) -> str:
@@ -104,7 +105,7 @@ class EvidenceVerifier:
             if chunk.paper_id != self.paper_id:
                 continue
             excerpt = normalise_text(str(item.get("excerpt") or ""))
-            if len(excerpt) < 3:
+            if len(excerpt) < 3 or len(excerpt) > MAX_EXCERPT_CHARS:
                 continue
             if excerpt not in normalise_text(chunk.text):
                 continue
@@ -223,7 +224,10 @@ class EvidenceVerifier:
                 warnings.append(
                     WarningMessage(
                         code="EVIDENCE_DROPPED",
-                        message=f"Dropped field {name!r}: excerpt was not found in its chunk.",
+                        message=(
+                            f"Dropped field {name!r}: excerpt was missing, too long, "
+                            "or not found in its chunk."
+                        ),
                     )
                 )
                 continue
@@ -298,7 +302,8 @@ class EvidenceVerifier:
                     WarningMessage(
                         code="EVIDENCE_DROPPED",
                         message=(
-                            f"Dropped {label} {text[:80]!r}: excerpt was not found in its chunk."
+                            f"Dropped {label} {text[:80]!r}: excerpt was missing, too long, "
+                            "or not found in its chunk."
                         ),
                     )
                 )

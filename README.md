@@ -96,7 +96,7 @@ npm run build
 
 Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `extension/dist` (not `extension/`). Open the side panel, go to **Settings**, and paste the token printed by `seed_demo`. The default API base URL is `http://localhost:8000`.
 
-Permissions are limited to `activeTab`, `storage` and `sidePanel`, plus host access to localhost and the supported paper sites. Detection is local; a page URL is sent to the API only after the user clicks Load, Save, Ask or another action. For PDFs the extension sends the PDF URL to the backend and never scrapes Chrome's PDF viewer. The token is stored in `chrome.storage.local`, never in page context. A custom non-localhost API origin requests optional host permission for that origin only when settings are saved.
+Permissions are limited to `activeTab`, `storage` and `sidePanel`, plus host access to localhost and the supported paper sites. Detection is local; a page URL is sent to the API only after the user clicks Load, Save, Ask or another action. For PDFs the extension sends the PDF URL to the backend and never scrapes Chrome's PDF viewer. The token is stored in `chrome.storage.local`, never in page context. A custom API origin must use HTTPS, or plain HTTP on localhost/127.0.0.1; remote plain HTTP is rejected so the token is never sent in clear text. A custom HTTPS origin requests optional host permission for that origin only when settings are saved.
 
 The backend accepts Chrome extension origins through `CORS_ORIGIN_REGEX` (default: `chrome-extension://[a-p]{32}`). The full manual acceptance checklist, including the MCP retrieval check, is in [`docs/extension-testing.md`](docs/extension-testing.md).
 
@@ -121,14 +121,17 @@ P1 routes: `GET /v1/papers/{id}/future-scope` (optional `include_limitations=fal
 
 `analyse_project` takes a project summary and an optional list of files the user
 explicitly allows. Relative paths resolve against `PROJECT_ROOT` (default: the
-repository root). It reads only the summary and those listed UTF-8 text files.
-It never opens `.env`, `.env.*`, `*.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`,
-`*.jks`, `*.keystore`, `*.secret`, `.netrc`, `.npmrc`, `.pypirc`, `.htpasswd`,
-paths containing `secret`, `credential`, `private_key`, `api_key`, `apikey`,
-`access_key`, `id_rsa`, `id_dsa` or `id_ed25519`, directories, missing files,
-non-UTF-8 files, files larger than 120 KB, or more than 20 files. The total
-text sent to the model is capped at 200,000 characters. Every response lists
-`files_read`, `files_skipped` with the reason, and a `read_policy` string.
+repository root). Absolute paths are accepted only when they are inside
+`PROJECT_ROOT`; anything outside is skipped with an `outside the project root`
+reason. It reads only the summary and those listed UTF-8 text files. It never
+opens `.env`, `.env.*`, `*.env`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`,
+`*.keystore`, `*.secret`, `.netrc`, `.npmrc`, `.pypirc`, `.htpasswd`, paths
+containing `secret`, `credential`, `private_key`, `api_key`, `apikey`,
+`access_key`, `id_rsa`, `id_dsa` or `id_ed25519`, the `.git`, `.ssh`, `.aws`,
+`.azure`, `.gnupg`, `.kube` or `.docker` directories, directories, missing
+files, non-UTF-8 files, files larger than 120 KB, or more than 20 files. The
+total text sent to the model is capped at 200,000 characters. Every response
+lists `files_read`, `files_skipped` with the reason, and a `read_policy` string.
 Secret-like paths are refused before any open call and produce a
 `SECRET_FILE_BLOCKED` warning.
 
@@ -192,7 +195,7 @@ Antigravity (`mcp_config.json`):
 
 Tools: `search_papers`, `get_paper`, `read_paper`, `summarize_paper`, `extract_methodology`, `extract_results`, `extract_future_scope`, `analyse_project`, `suggest_improvements`, `find_citations`, `find_implementation`, `explain_equation`, `find_research_gaps`, `ask_paper`, `compare_papers`. Resources: `library://papers` and `paper://{paper_id}`. Prompts: literature review, implementation plan and project improvement.
 
-Tools wait up to 60 seconds for lazy ingestion. If indexing is still running they return `partial` with a `job_id` and retry hint; abstract-only papers answer with an `ABSTRACT_ONLY` warning.
+Tools wait up to 60 seconds for lazy ingestion. If indexing is still running they return `partial` with a `job_id` and retry hint; abstract-only papers answer with an `ABSTRACT_ONLY` warning. If a private upload already owns a DOI or arXiv id that a public search result needs, the result is skipped with a `PAPER_UNAVAILABLE` warning rather than exposing another user's upload.
 
 ## Demo over three papers
 
@@ -206,11 +209,35 @@ Tools wait up to 60 seconds for lazy ingestion. If indexing is still running the
 
 Search depends on public academic APIs, so a Semantic Scholar rate limit can add a `SOURCE_UNAVAILABLE` warning without failing the response.
 
+## Security and compliance
+
+Full-text downloads are limited to open-access records or user uploads, the
+licence is shown on each paper, and evidence excerpts are capped at 1,000
+characters with a link to the source. `analyse_project` is confined to
+`PROJECT_ROOT` and refuses secret-like paths. Private uploads are isolated per
+user across REST, MCP tools and MCP resources. The extension asks for a custom
+API origin only when settings are saved and rejects remote plain HTTP.
+
+The complete review, including severity-ranked findings, fixes, API terms and
+remaining risks, is in [`docs/security-review.md`](docs/security-review.md).
+
 ## Tests and lint
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
 .\.venv\Scripts\ruff.exe check backend/app backend/tests backend/alembic mcp_server demo eval
+.\.venv\Scripts\python.exe -m pip_audit
+
+cd web
+npm test
+npm run typecheck
+npm run build
+npm audit
+
+cd ..\extension
+npm run typecheck
+npm run build
+npm audit
 ```
 
 ## Scope and limitations

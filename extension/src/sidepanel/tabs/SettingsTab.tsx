@@ -8,16 +8,7 @@ import {
   testConnection,
 } from "../api";
 import { InlineNotice } from "../components/States";
-import { ensureOriginPermission } from "../lib/permissions";
-
-function validBaseUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+import { ensureOriginPermission, isAllowedApiBaseUrl } from "../lib/permissions";
 
 export function SettingsTab({
   settings,
@@ -42,8 +33,10 @@ export function SettingsTab({
 
   async function persist(includeToken: boolean): Promise<SettingsInfo | null> {
     const clean = (baseUrl.trim() || DEFAULT_BASE_URL).replace(/\/+$/, "");
-    if (!validBaseUrl(clean)) {
-      setError("Enter a valid http:// or https:// API base URL.");
+    if (!isAllowedApiBaseUrl(clean)) {
+      setError(
+        "Enter an https:// API base URL, or http:// only for localhost.",
+      );
       return null;
     }
 
@@ -154,7 +147,8 @@ export function SettingsTab({
             />
             <p className="hint">
               Defaults to <code>{DEFAULT_BASE_URL}</code>. A custom HTTPS origin asks for
-              permission for that origin only when you save.
+              permission for that origin only when you save. Remote plain HTTP is rejected
+              because it would send the token unencrypted.
             </p>
           </div>
 

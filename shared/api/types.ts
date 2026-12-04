@@ -196,7 +196,6 @@ export interface PaperOut {
   access_status: string;
   url?: string | null;
   pdf_url?: string | null;
-  owner_id?: string | null;
 }
 
 export interface SearchResult {

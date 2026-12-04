@@ -114,9 +114,9 @@ class MCPService:
             )
         except AppError as exc:
             return error(exc.code, exc.message)
-        except Exception as exc:
+        except Exception:
             logger.exception("MCP operation failed")
-            return error("INTERNAL_ERROR", f"An unexpected server error occurred: {exc}")
+            return error("INTERNAL_ERROR", "An unexpected server error occurred")
 
     async def search_papers(
         self,

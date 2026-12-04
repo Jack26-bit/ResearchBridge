@@ -44,7 +44,7 @@ visible.
 4. Confirm no `tabs`, `history`, `scripting`, `webRequest` or `<all_urls>`
    permission is granted at install time.
 5. Confirm the optional host permission is requested only after entering a
-   non-localhost API base URL in Settings.
+   non-localhost HTTPS API base URL in Settings.
 
 Expected: no browsing-history permission, no all-sites access at install, and
 the token is stored in `chrome.storage.local`, never in page context.
@@ -218,6 +218,8 @@ the open-access PDF.
    `CORS_ORIGINS` entry).
 5. Deny the permission prompt and confirm Settings shows a clear error and
    does not save the origin.
+6. Enter a remote `http://` origin and confirm Settings rejects it without
+   saving or sending the token.
 
 ## 15. Cleanup
 

@@ -6,6 +6,7 @@ from typing import Any
 from app.acquisition.base import (
     BaseSourceClient,
     PaperCandidate,
+    is_open_license,
     normalize_arxiv_id,
     normalize_doi,
 )
@@ -47,8 +48,9 @@ class OpenAlexClient(BaseSourceClient):
         }
         if year_from is not None:
             params["filter"] = f"from_publication_date:{year_from}-01-01"
-        if self.settings.openalex_mailto:
-            params["mailto"] = self.settings.openalex_mailto
+        mailto = self.settings.openalex_mailto or self.settings.contact_email
+        if mailto:
+            params["mailto"] = mailto
         payload = await self._get_json(self.base_url, params=params)
         results = [self._parse_work(work) for work in payload.get("results", [])]
         return [item for item in results if item is not None][:limit]
@@ -137,9 +139,19 @@ class OpenAlexClient(BaseSourceClient):
         primary = work.get("primary_location") or {}
         best_oa = work.get("best_oa_location") or {}
         source_info = primary.get("source") or {}
-        landing_url = primary.get("landing_page_url") or work.get("id")
-        pdf_url = best_oa.get("pdf_url") or primary.get("pdf_url")
-        license_value = best_oa.get("license") or primary.get("license")
+        best_oa_is_open = bool(best_oa) and best_oa.get("is_oa", True) is not False
+        primary_is_open = primary.get("is_oa") is True or is_open_license(primary.get("license"))
+        landing_url = (
+            (best_oa.get("landing_page_url") if best_oa_is_open else None)
+            or primary.get("landing_page_url")
+            or work.get("id")
+        )
+        pdf_url = (best_oa.get("pdf_url") if best_oa_is_open else None) or (
+            primary.get("pdf_url") if primary_is_open else None
+        )
+        license_value = (best_oa.get("license") if best_oa_is_open else None) or (
+            primary.get("license") if primary_is_open else None
+        )
         arxiv_id = None
         for location in (best_oa, primary):
             for key in ("landing_page_url", "pdf_url"):

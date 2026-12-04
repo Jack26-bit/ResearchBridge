@@ -4,7 +4,12 @@ import re
 from html import unescape
 from typing import Any
 
-from app.acquisition.base import BaseSourceClient, PaperCandidate, normalize_doi
+from app.acquisition.base import (
+    BaseSourceClient,
+    PaperCandidate,
+    is_open_license,
+    normalize_doi,
+)
 
 TAG_RE = re.compile(r"<[^>]+>")
 
@@ -28,8 +33,9 @@ class CrossrefClient(BaseSourceClient):
         params: dict[str, Any] = {"query": query, "rows": min(max(limit * 2, 10), 50)}
         if year_from is not None:
             params["filter"] = f"from-pub-date:{year_from}-01-01"
-        if self.settings.crossref_mailto:
-            params["mailto"] = self.settings.crossref_mailto
+        mailto = self.settings.crossref_mailto or self.settings.contact_email
+        if mailto:
+            params["mailto"] = mailto
         payload = await self._get_json(self.base_url, params=params)
         items = (payload.get("message") or {}).get("items") or []
         results = [self._parse_item(item) for item in items]
@@ -62,13 +68,18 @@ class CrossrefClient(BaseSourceClient):
                 year = int(date_parts[0])
                 break
         container = item.get("container-title") or []
-        pdf_url = None
-        for link in item.get("link") or []:
-            if (link.get("content-type") or "").lower() == "application/pdf":
-                pdf_url = link.get("URL")
-                break
         licenses = item.get("license") or []
         license_url = licenses[0].get("URL") if licenses else None
+        open_license = next(
+            (entry.get("URL") for entry in licenses if is_open_license(entry.get("URL"))),
+            None,
+        )
+        pdf_url = None
+        if open_license:
+            for link in item.get("link") or []:
+                if (link.get("content-type") or "").lower() == "application/pdf":
+                    pdf_url = link.get("URL")
+                    break
         doi = normalize_doi(item.get("DOI"))
         return PaperCandidate(
             source=self.name,
@@ -81,6 +92,6 @@ class CrossrefClient(BaseSourceClient):
             arxiv_id=None,
             url=item.get("URL") or (f"https://doi.org/{doi}" if doi else None),
             pdf_url=pdf_url,
-            license=license_url,
+            license=open_license or license_url,
             access_status="full_text" if pdf_url else "abstract_only",
         )

@@ -142,7 +142,7 @@ async def test_extract_future_scope_tool_returns_verified_items(mcp_bundle, db_s
 
 
 @pytest.mark.asyncio
-async def test_project_tools_link_suggestion_to_paper_and_fact(mcp_bundle, db_session, tmp_path):
+async def test_project_tools_link_suggestion_to_paper_and_fact(mcp_bundle, db_session):
     server, _ = mcp_bundle
     paper = await create_indexed_paper(
         db_session,
@@ -153,23 +153,19 @@ async def test_project_tools_link_suggestion_to_paper_and_fact(mcp_bundle, db_se
             "limitations": ("Future work should address efficient attention for long sequences."),
         },
     )
-    source = tmp_path / "train.py"
-    source.write_text(
-        "import torch\nprint('satellite image classification')\n",
-        encoding="utf-8",
-    )
+    source = "demo/sample_project/README.md"
     analysed = await server.call_tool(
         "analyse_project",
         {
             "summary": "A small satellite image classification project.",
-            "files": [str(source)],
+            "files": [source],
         },
     )
     analysed_payload = analysed.structured_content
     assert analysed_payload is not None
     assert analysed_payload["status"] == "ok"
     project_context = analysed_payload["data"]
-    assert [item["path"] for item in project_context["files_read"]] == [str(source)]
+    assert [item["path"] for item in project_context["files_read"]] == [source]
 
     result = await server.call_tool(
         "suggest_improvements",

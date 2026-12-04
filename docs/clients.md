@@ -259,6 +259,9 @@ These are service-level warnings, not client failures:
 
 - `SOURCE_UNAVAILABLE`: one academic source was unreachable or rate-limited.
   Other sources still returned results; the envelope remains `ok`.
+- `PAPER_UNAVAILABLE`: a search result's DOI or arXiv id is already held by a
+  private upload the caller cannot access. The result is skipped rather than
+  exposing another user's paper.
 - `NO_IMPLEMENTATION`: the paper has no repository link in the sources checked.
   ResearchBridge does not guess repositories.
 - `NO_SYMBOLS`: the requested equation was not found in the indexed text, or the

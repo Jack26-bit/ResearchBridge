@@ -218,6 +218,7 @@ async def _run_ingestion(context: ServiceContext, paper: Paper, job: IngestionJo
                     pdf_url=pdf_url,
                     arxiv_id=paper.arxiv_id,
                     doi=paper.doi,
+                    access_status="full_text",
                 )
                 try:
                     content = await context.acquisition.download_pdf(candidate)
@@ -300,7 +301,15 @@ async def _run_ingestion(context: ServiceContext, paper: Paper, job: IngestionJo
 
 
 async def _resolve_pdf_url(context: ServiceContext, paper: Paper) -> str | None:
-    if paper.pdf_url:
+    """Return a PDF URL only when the paper is open access or an arXiv record.
+
+    A metadata source can attach a publisher PDF link to an abstract-only
+    record. Downloading that link would bypass a paywall, so the stored
+    ``pdf_url`` is trusted only when ``access_status`` says the full text is
+    open. Abstract-only DOI records are re-resolved and the candidate must
+    explicitly report open full text.
+    """
+    if paper.access_status == "full_text" and paper.pdf_url:
         return paper.pdf_url
     if paper.arxiv_id:
         paper.pdf_url = f"https://arxiv.org/pdf/{paper.arxiv_id}.pdf"
@@ -311,7 +320,11 @@ async def _resolve_pdf_url(context: ServiceContext, paper: Paper) -> str | None:
             candidate = await context.acquisition.get_by_doi(paper.doi)
         except Exception:
             candidate = None
-        if candidate and candidate.pdf_url:
+        if (
+            candidate
+            and candidate.access_status == "full_text"
+            and candidate.pdf_url
+        ):
             paper.pdf_url = candidate.pdf_url
             await context.session.commit()
             return candidate.pdf_url

@@ -4,10 +4,15 @@ import re
 import uuid
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.acquisition.base import PaperCandidate, normalize_arxiv_id, normalize_doi
+from app.acquisition.base import (
+    PaperCandidate,
+    merge_license,
+    normalize_arxiv_id,
+    normalize_doi,
+)
 from app.acquisition.service import parse_identifier
 from app.errors import InvalidInputError, NotFoundError
 from app.models.db import IngestionJob, Paper, Section, User
@@ -37,7 +42,6 @@ def paper_out(paper: Paper) -> PaperOut:
         access_status=paper.access_status,
         url=paper.url,
         pdf_url=paper.pdf_url,
-        owner_id=str(paper.owner_id) if paper.owner_id else None,
     )
 
 
@@ -45,7 +49,13 @@ def source_ref(paper: Paper) -> SourceRef:
     return SourceRef(paper_id=str(paper.id), title=paper.title, url=paper.url)
 
 
-def _merge_candidate(paper: Paper, candidate: PaperCandidate) -> None:
+def _merge_candidate(
+    paper: Paper,
+    candidate: PaperCandidate,
+    *,
+    allow_doi: bool = True,
+    allow_arxiv: bool = True,
+) -> None:
     if len(candidate.title) > len(paper.title) and paper.source == candidate.source:
         paper.title = candidate.title
     if len(candidate.authors) > len(paper.authors):
@@ -54,29 +64,69 @@ def _merge_candidate(paper: Paper, candidate: PaperCandidate) -> None:
     paper.venue = paper.venue or candidate.venue
     if len(candidate.abstract or "") > len(paper.abstract or ""):
         paper.abstract = candidate.abstract
-    paper.doi = paper.doi or candidate.doi
-    paper.arxiv_id = paper.arxiv_id or candidate.arxiv_id
+    if allow_doi:
+        paper.doi = paper.doi or candidate.doi
+    if allow_arxiv:
+        paper.arxiv_id = paper.arxiv_id or candidate.arxiv_id
     paper.url = paper.url or candidate.url
     paper.pdf_url = paper.pdf_url or candidate.pdf_url
-    paper.license = paper.license or candidate.license
+    paper.license = merge_license(paper.license, candidate.license)
     if paper.access_status == "abstract_only" and candidate.access_status == "full_text":
         paper.access_status = "full_text"
 
 
-async def upsert_candidate(session: AsyncSession, candidate: PaperCandidate) -> Paper:
+def _owner_filter(user: User | None):
+    """Restrict a paper query to public rows plus the caller's own uploads."""
+    if user is None:
+        return Paper.owner_id.is_(None)
+    return or_(Paper.owner_id.is_(None), Paper.owner_id == user.id)
+
+
+async def upsert_candidate(
+    session: AsyncSession,
+    candidate: PaperCandidate,
+    *,
+    user: User | None = None,
+) -> Paper | None:
+    """Return the accessible paper for a candidate, or None when it is shadowed.
+
+    DOI and arXiv identifiers are globally unique in the schema. If another
+    user's private upload already owns the identifier, creating a public
+    duplicate would violate that constraint and returning the private row would
+    leak it. The caller gets None and can decide how to report the gap.
+    """
+    owner_filter = _owner_filter(user)
     paper = None
     if candidate.doi:
-        paper = await session.scalar(select(Paper).where(Paper.doi == candidate.doi))
+        paper = await session.scalar(select(Paper).where(Paper.doi == candidate.doi, owner_filter))
     if paper is None and candidate.arxiv_id:
-        paper = await session.scalar(select(Paper).where(Paper.arxiv_id == candidate.arxiv_id))
+        paper = await session.scalar(
+            select(Paper).where(Paper.arxiv_id == candidate.arxiv_id, owner_filter)
+        )
     if paper is None:
         paper = await session.scalar(
             select(Paper).where(
                 func.lower(Paper.title) == candidate.title.lower(),
                 Paper.year == candidate.year,
+                owner_filter,
             )
         )
+
     if paper is None:
+        blocked = False
+        if candidate.doi:
+            blocked = (
+                await session.scalar(select(Paper.id).where(Paper.doi == candidate.doi))
+                is not None
+            )
+        if not blocked and candidate.arxiv_id:
+            blocked = (
+                await session.scalar(select(Paper.id).where(Paper.arxiv_id == candidate.arxiv_id))
+                is not None
+            )
+        if blocked:
+            return None
+
         paper = Paper(
             title=candidate.title,
             authors=candidate.authors or [{"name": "Unknown"}],
@@ -93,8 +143,22 @@ async def upsert_candidate(session: AsyncSession, candidate: PaperCandidate) -> 
             owner_id=None,
         )
         session.add(paper)
-    else:
-        _merge_candidate(paper, candidate)
+        await session.commit()
+        await session.refresh(paper)
+        return paper
+
+    allow_doi = True
+    allow_arxiv = True
+    if candidate.doi and candidate.doi != paper.doi:
+        allow_doi = (
+            await session.scalar(select(Paper.id).where(Paper.doi == candidate.doi)) is None
+        )
+    if candidate.arxiv_id and candidate.arxiv_id != paper.arxiv_id:
+        allow_arxiv = (
+            await session.scalar(select(Paper.id).where(Paper.arxiv_id == candidate.arxiv_id))
+            is None
+        )
+    _merge_candidate(paper, candidate, allow_doi=allow_doi, allow_arxiv=allow_arxiv)
     await session.commit()
     await session.refresh(paper)
     return paper
@@ -124,21 +188,24 @@ async def find_paper_by_identifier(
     arxiv_id: str | None = None,
     user: User | None = None,
 ) -> Paper | None:
+    owner_filter = _owner_filter(user)
     if doi:
         normalized = normalize_doi(doi)
         if not normalized:
             raise InvalidInputError("Invalid DOI")
-        paper = await session.scalar(select(Paper).where(Paper.doi == normalized))
+        paper = await session.scalar(
+            select(Paper).where(Paper.doi == normalized, owner_filter)
+        )
         if paper:
-            ensure_paper_access(paper, user)
             return paper
     if arxiv_id:
         normalized_arxiv = normalize_arxiv_id(arxiv_id)
         if not normalized_arxiv:
             raise InvalidInputError("Invalid arXiv id")
-        paper = await session.scalar(select(Paper).where(Paper.arxiv_id == normalized_arxiv))
+        paper = await session.scalar(
+            select(Paper).where(Paper.arxiv_id == normalized_arxiv, owner_filter)
+        )
         if paper:
-            ensure_paper_access(paper, user)
             return paper
     return None
 
@@ -156,8 +223,20 @@ async def search_papers(
     )
     papers: list[Paper] = []
     results: list[SearchResult] = []
+    warnings = list(outcome.warnings)
     for candidate in outcome.results:
-        paper = await upsert_candidate(context.session, candidate)
+        paper = await upsert_candidate(context.session, candidate, user=context.user)
+        if paper is None:
+            warnings.append(
+                WarningMessage(
+                    code="PAPER_UNAVAILABLE",
+                    message=(
+                        "A search result could not be added because its identifier "
+                        "is already in use."
+                    ),
+                )
+            )
+            continue
         papers.append(paper)
         results.append(
             SearchResult(
@@ -173,7 +252,7 @@ async def search_papers(
                 arxiv_id=paper.arxiv_id,
             )
         )
-    return results, outcome.warnings, papers
+    return results, warnings, papers
 
 
 async def get_paper_any_identifier(
@@ -216,7 +295,10 @@ async def resolve_paper(context: ServiceContext, request: ResolveRequest) -> Pap
             candidate = await context.acquisition.resolve_url(request.url)
     else:
         raise InvalidInputError("Provide url, doi or arxiv_id")
-    return await upsert_candidate(context.session, candidate)
+    paper = await upsert_candidate(context.session, candidate, user=context.user)
+    if paper is None:
+        raise NotFoundError("Paper is not available")
+    return paper
 
 
 def _authors_from_text(value: str | None) -> list[dict[str, str]]:

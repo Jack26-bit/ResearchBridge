@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import re
+import socket
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.parse import urljoin, urlparse
 
 import httpx
 
@@ -11,6 +14,7 @@ from app.acquisition.arxiv import ArxivClient
 from app.acquisition.base import (
     BaseSourceClient,
     PaperCandidate,
+    merge_license,
     normalize_arxiv_id,
     normalize_doi,
     normalize_title,
@@ -27,6 +31,53 @@ DOI_IN_URL_RE = re.compile(r"(10\.\d{4,9}/[^\s?#]+)", re.IGNORECASE)
 ARXIV_IN_URL_RE = re.compile(
     r"arxiv\.org/(?:abs|pdf)/([^/?#]+?)(?:\.pdf)?(?:[?#]|$)", re.IGNORECASE
 )
+BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal", ".home.arpa", ".lan")
+MAX_PDF_REDIRECTS = 5
+
+
+async def _validate_public_pdf_url(url: str) -> None:
+    """Reject PDF URLs that could reach loopback, private or metadata services."""
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"}:
+        raise InvalidInputError("PDF URL must use http or https")
+    host = (parsed.hostname or "").strip().lower().rstrip(".")
+    if not host:
+        raise InvalidInputError("PDF URL must include a host")
+    if host == "localhost" or host.endswith(BLOCKED_HOST_SUFFIXES):
+        raise InvalidInputError("PDF URL host is not allowed")
+
+    try:
+        literal = ipaddress.ip_address(host)
+    except ValueError:
+        try:
+            port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        except ValueError as exc:
+            raise InvalidInputError("PDF URL port is invalid") from exc
+        try:
+            infos = await asyncio.wait_for(
+                asyncio.get_running_loop().run_in_executor(
+                    None,
+                    socket.getaddrinfo,
+                    host,
+                    port,
+                    0,
+                    socket.SOCK_STREAM,
+                ),
+                timeout=5.0,
+            )
+        except (OSError, TimeoutError) as exc:
+            raise InvalidInputError("PDF URL host could not be resolved") from exc
+        addresses = {info[4][0] for info in infos}
+    else:
+        addresses = {str(literal)}
+
+    for value in addresses:
+        try:
+            address = ipaddress.ip_address(value.split("%", 1)[0])
+        except ValueError as exc:
+            raise InvalidInputError("PDF URL host could not be resolved") from exc
+        if not address.is_global:
+            raise InvalidInputError("PDF URL resolves to a non-public address")
 
 
 @dataclass
@@ -51,7 +102,7 @@ class AcquisitionService:
             headers={"User-Agent": self.settings.user_agent},
             follow_redirects=True,
         )
-        self.clients = clients or {
+        self.clients = clients if clients is not None else {
             "arxiv": ArxivClient(settings=self.settings, http_client=self.http),
             "openalex": OpenAlexClient(settings=self.settings, http_client=self.http),
             "semanticscholar": SemanticScholarClient(settings=self.settings, http_client=self.http),
@@ -201,16 +252,41 @@ class AcquisitionService:
         raise NotFoundError(f"DOI {doi} was not found")
 
     async def download_pdf(self, candidate: PaperCandidate) -> bytes:
+        if candidate.access_status != "full_text":
+            raise NotFoundError("No open-access PDF is available for this paper")
         if not candidate.pdf_url:
             raise NotFoundError("No PDF URL is available for this paper")
-        response = await self.http.get(candidate.pdf_url)
-        response.raise_for_status()
-        content = response.content
-        if len(content) > self.settings.max_upload_bytes:
-            raise InvalidInputError("PDF exceeds the maximum allowed size")
-        if not content.startswith(b"%PDF"):
-            raise InvalidInputError("Downloaded content is not a PDF")
-        return content
+
+        url = candidate.pdf_url
+        for _ in range(MAX_PDF_REDIRECTS + 1):
+            await _validate_public_pdf_url(url)
+            async with self.http.stream("GET", url, follow_redirects=False) as response:
+                if response.status_code in {301, 302, 303, 307, 308}:
+                    location = response.headers.get("location")
+                    if not location:
+                        raise InvalidInputError("PDF redirect did not include a location")
+                    url = urljoin(url, location)
+                    continue
+
+                response.raise_for_status()
+                declared = response.headers.get("content-length")
+                if (
+                    declared
+                    and declared.isdigit()
+                    and int(declared) > self.settings.max_upload_bytes
+                ):
+                    raise InvalidInputError("PDF exceeds the maximum allowed size")
+
+                content = bytearray()
+                async for chunk in response.aiter_bytes():
+                    content.extend(chunk)
+                    if len(content) > self.settings.max_upload_bytes:
+                        raise InvalidInputError("PDF exceeds the maximum allowed size")
+                if not content.startswith(b"%PDF"):
+                    raise InvalidInputError("Downloaded content is not a PDF")
+                return bytes(content)
+
+        raise InvalidInputError("PDF URL redirected too many times")
 
     def _dedupe(self, candidates: list[PaperCandidate]) -> list[PaperCandidate]:
         merged: list[PaperCandidate] = []
@@ -249,7 +325,7 @@ class AcquisitionService:
         base.arxiv_id = base.arxiv_id or other.arxiv_id
         base.url = base.url or other.url
         base.pdf_url = base.pdf_url or other.pdf_url
-        base.license = base.license or other.license
+        base.license = merge_license(base.license, other.license)
         if base.access_status != "full_text" and other.access_status == "full_text":
             base.access_status = "full_text"
         return base

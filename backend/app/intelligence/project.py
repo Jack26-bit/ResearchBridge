@@ -50,6 +50,15 @@ SECRET_PARTS = (
     "id_dsa",
     "id_ed25519",
 )
+SECRET_DIRS = {
+    ".git",
+    ".ssh",
+    ".aws",
+    ".azure",
+    ".gnupg",
+    ".kube",
+    ".docker",
+}
 
 
 @dataclass
@@ -70,7 +79,11 @@ def _is_secret_name(name: str) -> bool:
 
 
 def _is_secret_path(path: Path) -> bool:
-    return any(_is_secret_name(part) for part in path.parts if part not in {"", "."})
+    return any(
+        part in SECRET_DIRS or _is_secret_name(part)
+        for part in path.parts
+        if part not in {"", "."}
+    )
 
 
 def _resolve(path_text: str, root: Path) -> Path:
@@ -90,6 +103,12 @@ def _read_allowed_file(
         resolved = _resolve(path_text, root)
     except (OSError, RuntimeError) as exc:
         return None, ProjectFileSkipped(path=path_text, reason=f"path error: {exc}"), ""
+    if not resolved.is_relative_to(root):
+        return (
+            None,
+            ProjectFileSkipped(path=path_text, reason="outside the project root; not read"),
+            "",
+        )
     if _is_secret_path(resolved):
         return (
             None,
@@ -188,7 +207,7 @@ async def analyse_project(
     summary: str,
     files: list[str] | None = None,
 ) -> ProjectAnalysisOutcome:
-    root = context.settings.project_root
+    root = context.settings.project_root.expanduser().resolve()
     reads: list[ProjectFileRead] = []
     skips: list[ProjectFileSkipped] = []
     payload_files: list[dict[str, str]] = []

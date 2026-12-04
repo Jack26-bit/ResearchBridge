@@ -11,6 +11,8 @@ from app.llm.extractive import ExtractiveProvider
 from app.models.db import Chunk, IngestionJob, Paper, Section
 from app.processing.chunking import chunk_text
 from app.processing.embeddings import HashEmbeddingProvider
+from app.services.auth import create_user_with_token
+from app.services.context import build_context
 
 
 class FakeAcquisition:
@@ -295,6 +297,89 @@ async def test_paper_detail_hides_another_users_upload(auth_client, db_session, 
     assert response.json()["error"]["code"] == "NOT_FOUND"
 
 
+@pytest.mark.asyncio
+async def test_private_upload_is_not_resolved_or_searched_by_another_user(
+    auth_client, db_session, fake_providers
+):
+    other = await create_user_with_token(
+        db_session,
+        email="other@researchbridge.local",
+        token="other-user-token",
+    )
+    private = Paper(
+        title="Private Attention",
+        authors=[{"name": "Other User"}],
+        doi=fake_providers.candidate.doi,
+        arxiv_id=fake_providers.candidate.arxiv_id,
+        source="upload",
+        access_status="upload",
+        owner_id=other.id,
+    )
+    db_session.add(private)
+    await db_session.commit()
+    await db_session.refresh(private)
+
+    original = auth_client.headers["Authorization"]
+    auth_client.headers["Authorization"] = "Bearer other-user-token"
+    owner_view = await auth_client.get(f"/v1/papers/{private.id}")
+    assert owner_view.status_code == 200
+    assert owner_view.json()["data"]["title"] == "Private Attention"
+
+    auth_client.headers["Authorization"] = original
+    hidden = await auth_client.get(f"/v1/papers/{private.id}")
+    assert hidden.status_code == 404
+    assert "Private Attention" not in hidden.text
+
+    resolved = await auth_client.post(
+        "/v1/papers/resolve",
+        json={"doi": fake_providers.candidate.doi},
+    )
+    assert resolved.status_code == 404
+    assert resolved.json()["error"]["code"] == "NOT_FOUND"
+    assert "Private Attention" not in resolved.text
+
+    searched = await auth_client.get(
+        "/v1/papers/search", params={"query": "attention", "limit": 5}
+    )
+    assert searched.status_code == 200
+    payload = searched.json()
+    assert payload["data"]["results"] == []
+    assert payload["sources"] == []
+    assert any(warning["code"] == "PAPER_UNAVAILABLE" for warning in payload["warnings"])
+    assert "Private Attention" not in searched.text
+
+
+@pytest.mark.asyncio
+async def test_ingestion_ignores_closed_pdf_metadata(db_session, fake_providers):
+    from app.services.ingestion import _resolve_pdf_url
+
+    closed = Paper(
+        title="Closed Metadata",
+        authors=[{"name": "Someone"}],
+        source="crossref",
+        access_status="abstract_only",
+        pdf_url="https://publisher.example/closed.pdf",
+    )
+    db_session.add(closed)
+    await db_session.commit()
+    await db_session.refresh(closed)
+
+    context = build_context(db_session, user=None)
+    assert await _resolve_pdf_url(context, closed) is None
+
+    open_paper = Paper(
+        title="Open Metadata",
+        authors=[{"name": "Someone"}],
+        source="arxiv",
+        access_status="full_text",
+        pdf_url="https://arxiv.org/pdf/1706.03762.pdf",
+    )
+    db_session.add(open_paper)
+    await db_session.commit()
+    await db_session.refresh(open_paper)
+    assert await _resolve_pdf_url(context, open_paper) == open_paper.pdf_url
+
+
 def test_settings_defaults_are_documented_values():
     settings = Settings()
     assert settings.embedding_dimension == 384
@@ -343,8 +428,15 @@ async def test_future_scope_endpoint_returns_verified_items(
 
 @pytest.mark.asyncio
 async def test_project_analyse_endpoint_reads_only_allowed_files(
-    auth_client, fake_providers, tmp_path
+    auth_client, fake_providers, tmp_path, monkeypatch
 ):
+    from app.services import context as context_module
+
+    monkeypatch.setattr(
+        context_module,
+        "get_settings",
+        lambda: Settings(project_root=tmp_path),
+    )
     source = tmp_path / "train.py"
     source.write_text(
         "import torch\nprint('satellite image classification')\n",

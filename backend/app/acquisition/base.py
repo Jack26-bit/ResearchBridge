@@ -64,6 +64,47 @@ def normalize_title(value: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", value.lower())).strip()
 
 
+ARXIV_LICENSE_LABEL = "arXiv terms (see article page)"
+
+_OPEN_LICENSE_URL_PREFIXES = (
+    "https://creativecommons.org/",
+    "http://creativecommons.org/",
+)
+_OPEN_LICENSE_VALUES = {
+    "cc0",
+    "public-domain",
+    "publisher-specific-oa",
+    "other-oa",
+    "implied-oa",
+}
+
+
+def is_open_license(value: str | None) -> bool:
+    """Return True only for licences that explicitly permit open reuse.
+
+    Crossref sometimes attaches a publisher TDM licence to a PDF link. Treating
+    every PDF link as open access would download paywalled content, so callers
+    must gate PDF downloads on this check.
+    """
+    if not value:
+        return False
+    text = value.strip().lower()
+    if text.startswith(("cc-", "cc_")):
+        return True
+    if text in _OPEN_LICENSE_VALUES:
+        return True
+    return any(text.startswith(prefix) for prefix in _OPEN_LICENSE_URL_PREFIXES)
+
+
+def merge_license(current: str | None, incoming: str | None) -> str | None:
+    """Keep a specific licence when one source only knows the arXiv terms label."""
+    if not incoming:
+        return current
+    if not current or current == ARXIV_LICENSE_LABEL:
+        return incoming
+    return current
+
+
 class BaseSourceClient(ABC):
     name: str
     min_interval_seconds: float = 0.0

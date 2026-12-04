@@ -5,7 +5,9 @@ import pytest
 
 from app.acquisition.arxiv import ArxivClient
 from app.acquisition.base import (
+    ARXIV_LICENSE_LABEL,
     PaperCandidate,
+    is_open_license,
     normalize_arxiv_id,
     normalize_doi,
 )
@@ -14,7 +16,7 @@ from app.acquisition.openalex import OpenAlexClient, reconstruct_abstract
 from app.acquisition.semantic_scholar import SemanticScholarClient
 from app.acquisition.service import AcquisitionService
 from app.config import Settings
-from app.errors import RateLimitedError
+from app.errors import InvalidInputError, NotFoundError, RateLimitedError
 
 ARXIV_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
@@ -124,6 +126,7 @@ async def test_arxiv_client_parses_metadata():
     assert paper.year == 2017
     assert paper.pdf_url.endswith("1706.03762v5")
     assert paper.access_status == "full_text"
+    assert paper.license == ARXIV_LICENSE_LABEL
     assert paper.authors[0]["name"] == "Ashish Vaswani"
     await http.aclose()
 
@@ -173,6 +176,156 @@ async def test_crossref_client_parses_metadata_and_strips_jats():
     assert paper.abstract == "We propose the Transformer."
     assert paper.authors == [{"name": "Ashish Vaswani"}]
     assert paper.access_status == "abstract_only"
+    await http.aclose()
+
+
+def test_open_license_detection():
+    assert is_open_license("https://creativecommons.org/licenses/by/4.0/")
+    assert is_open_license("cc-by-nc")
+    assert is_open_license("public-domain")
+    assert not is_open_license("https://www.elsevier.com/tdm")
+    assert not is_open_license(None)
+
+
+@pytest.mark.asyncio
+async def test_crossref_does_not_treat_unlicensed_pdf_link_as_open_access():
+    payload = {
+        "message": {
+            "items": [
+                {
+                    "title": ["Closed PDF"],
+                    "DOI": "10.1000/closed",
+                    "URL": "https://doi.org/10.1000/closed",
+                    "license": [],
+                    "link": [
+                        {
+                            "content-type": "application/pdf",
+                            "URL": "https://publisher.example/closed.pdf",
+                        }
+                    ],
+                }
+            ]
+        }
+    }
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=payload)
+
+    http = make_client(handler)
+    client = CrossrefClient(settings=Settings(), http_client=http)
+    client.min_interval_seconds = 0
+    results = await client.search("closed", limit=5)
+    paper = results[0]
+    assert paper.pdf_url is None
+    assert paper.access_status == "abstract_only"
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_crossref_uses_open_license_and_pdf_link():
+    payload = {
+        "message": {
+            "items": [
+                {
+                    "title": ["Open PDF"],
+                    "DOI": "10.1000/open",
+                    "URL": "https://doi.org/10.1000/open",
+                    "license": [{"URL": "https://creativecommons.org/licenses/by/4.0/"}],
+                    "link": [
+                        {
+                            "content-type": "application/pdf",
+                            "URL": "https://publisher.example/open.pdf",
+                        }
+                    ],
+                }
+            ]
+        }
+    }
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=payload)
+
+    http = make_client(handler)
+    client = CrossrefClient(settings=Settings(), http_client=http)
+    client.min_interval_seconds = 0
+    results = await client.search("open", limit=5)
+    paper = results[0]
+    assert paper.pdf_url == "https://publisher.example/open.pdf"
+    assert paper.license == "https://creativecommons.org/licenses/by/4.0/"
+    assert paper.access_status == "full_text"
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_openalex_does_not_treat_closed_primary_pdf_as_open_access():
+    payload = {
+        "results": [
+            {
+                "id": "https://openalex.org/W1",
+                "doi": "https://doi.org/10.1000/closed",
+                "display_name": "Closed PDF",
+                "publication_year": 2020,
+                "authorships": [],
+                "primary_location": {
+                    "landing_page_url": "https://publisher.example/closed",
+                    "pdf_url": "https://publisher.example/closed.pdf",
+                    "is_oa": False,
+                    "license": None,
+                    "source": {"display_name": "Publisher"},
+                },
+                "best_oa_location": None,
+                "abstract_inverted_index": None,
+            }
+        ]
+    }
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=payload)
+
+    http = make_client(handler)
+    client = OpenAlexClient(settings=Settings(), http_client=http)
+    client.min_interval_seconds = 0
+    results = await client.search("closed", limit=5)
+    paper = results[0]
+    assert paper.pdf_url is None
+    assert paper.access_status == "abstract_only"
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_openalex_uses_open_primary_location():
+    payload = {
+        "results": [
+            {
+                "id": "https://openalex.org/W2",
+                "doi": "https://doi.org/10.1000/open",
+                "display_name": "Open PDF",
+                "publication_year": 2020,
+                "authorships": [],
+                "primary_location": {
+                    "landing_page_url": "https://repository.example/open",
+                    "pdf_url": "https://repository.example/open.pdf",
+                    "is_oa": True,
+                    "license": "cc-by",
+                    "source": {"display_name": "Repository"},
+                },
+                "best_oa_location": None,
+                "abstract_inverted_index": None,
+            }
+        ]
+    }
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=payload)
+
+    http = make_client(handler)
+    client = OpenAlexClient(settings=Settings(), http_client=http)
+    client.min_interval_seconds = 0
+    results = await client.search("open", limit=5)
+    paper = results[0]
+    assert paper.pdf_url == "https://repository.example/open.pdf"
+    assert paper.license == "cc-by"
+    assert paper.access_status == "full_text"
     await http.aclose()
 
 
@@ -237,6 +390,142 @@ async def test_service_reports_source_failure_as_warning():
     outcome = await service.search("x", sources=["arxiv"])
     assert outcome.results == []
     assert outcome.warnings[0].code == "SOURCE_UNAVAILABLE"
+    await http.aclose()
+
+
+def pdf_candidate(url: str, *, access_status: str = "full_text") -> PaperCandidate:
+    return PaperCandidate(
+        source="arxiv",
+        title="PDF",
+        pdf_url=url,
+        access_status=access_status,
+    )
+
+
+@pytest.mark.asyncio
+async def test_download_pdf_rejects_private_and_non_http_urls():
+    async def handler(request: httpx.Request) -> httpx.Response:
+        raise AssertionError("the request must not reach the transport")
+
+    http = make_client(handler)
+    service = AcquisitionService(
+        settings=Settings(max_upload_bytes=1024),
+        clients={"arxiv": FakeSource("arxiv", [])},
+        http_client=http,
+    )
+    urls = [
+        "file:///etc/passwd",
+        "http://localhost/paper.pdf",
+        "http://127.0.0.1/paper.pdf",
+        "http://10.0.0.1/paper.pdf",
+        "http://169.254.169.254/latest/meta-data",
+        "http://[::1]/paper.pdf",
+    ]
+    for url in urls:
+        with pytest.raises(InvalidInputError):
+            await service.download_pdf(pdf_candidate(url))
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_download_pdf_requires_open_access_status():
+    http = make_client(lambda request: httpx.Response(200, content=b"%PDF-1.4"))
+    service = AcquisitionService(
+        settings=Settings(max_upload_bytes=1024),
+        clients={"arxiv": FakeSource("arxiv", [])},
+        http_client=http,
+    )
+    with pytest.raises(NotFoundError):
+        await service.download_pdf(
+            pdf_candidate("http://93.184.216.34/paper.pdf", access_status="abstract_only")
+        )
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_download_pdf_returns_pdf_from_public_host():
+    async def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "http://93.184.216.34/paper.pdf"
+        return httpx.Response(200, content=b"%PDF-1.4\nbody")
+
+    http = make_client(handler)
+    service = AcquisitionService(
+        settings=Settings(max_upload_bytes=1024),
+        clients={"arxiv": FakeSource("arxiv", [])},
+        http_client=http,
+    )
+    content = await service.download_pdf(pdf_candidate("http://93.184.216.34/paper.pdf"))
+    assert content.startswith(b"%PDF")
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_download_pdf_rejects_redirect_to_private_host():
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(302, headers={"Location": "http://127.0.0.1/secret.pdf"})
+
+    http = make_client(handler)
+    service = AcquisitionService(
+        settings=Settings(max_upload_bytes=1024),
+        clients={"arxiv": FakeSource("arxiv", [])},
+        http_client=http,
+    )
+    with pytest.raises(InvalidInputError):
+        await service.download_pdf(pdf_candidate("http://93.184.216.34/paper.pdf"))
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_download_pdf_follows_public_redirect():
+    calls: list[str] = []
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        if len(calls) == 1:
+            return httpx.Response(302, headers={"Location": "http://8.8.8.8/paper.pdf"})
+        return httpx.Response(200, content=b"%PDF-1.4\nbody")
+
+    http = make_client(handler)
+    service = AcquisitionService(
+        settings=Settings(max_upload_bytes=1024),
+        clients={"arxiv": FakeSource("arxiv", [])},
+        http_client=http,
+    )
+    content = await service.download_pdf(pdf_candidate("http://93.184.216.34/paper.pdf"))
+    assert content.startswith(b"%PDF")
+    assert calls == [
+        "http://93.184.216.34/paper.pdf",
+        "http://8.8.8.8/paper.pdf",
+    ]
+    await http.aclose()
+
+
+@pytest.mark.asyncio
+async def test_download_pdf_rejects_oversized_or_non_pdf_content():
+    async def oversized(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b"%PDF-1.4" + b"x" * 2000)
+
+    http = make_client(oversized)
+    service = AcquisitionService(
+        settings=Settings(max_upload_bytes=1024),
+        clients={"arxiv": FakeSource("arxiv", [])},
+        http_client=http,
+    )
+    with pytest.raises(InvalidInputError):
+        await service.download_pdf(pdf_candidate("http://93.184.216.34/paper.pdf"))
+    await http.aclose()
+
+    async def not_pdf(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b"<html>not a pdf</html>")
+
+    http = make_client(not_pdf)
+    service = AcquisitionService(
+        settings=Settings(max_upload_bytes=1024),
+        clients={"arxiv": FakeSource("arxiv", [])},
+        http_client=http,
+    )
+    with pytest.raises(InvalidInputError):
+        await service.download_pdf(pdf_candidate("http://93.184.216.34/paper.html"))
     await http.aclose()
 
 

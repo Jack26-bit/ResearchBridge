@@ -5,7 +5,7 @@ import {
   SourceBadge,
 } from "../../../../shared/components/Badge";
 import { WarningList } from "../../../../shared/components/WarningList";
-import { formatAuthors } from "../../../../shared/lib/format";
+import { formatAuthors, humanize } from "../../../../shared/lib/format";
 import type { ActiveContextResult } from "../../shared/protocol";
 import type { ApiError } from "../api";
 import { EmptyState, ErrorState, InlineNotice, LoadingState } from "./States";
@@ -138,6 +138,7 @@ export function PaperCard({
       <div className="paper-card__badges">
         <SourceBadge source={paper?.source ?? detected.source} />
         {paper ? <AccessBadge status={paper.access_status} /> : null}
+        {paper?.license ? <Badge tone="neutral">{humanize(paper.license)}</Badge> : null}
         {identifier ? <Badge tone="info">{identifier}</Badge> : null}
         {paper ? <Badge tone="neutral">Paper id {paper.id.slice(0, 8)}</Badge> : null}
         {saveState === "saved" ? <Badge tone="success">Saved</Badge> : null}
