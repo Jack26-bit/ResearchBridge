@@ -2,6 +2,46 @@
 
 MCP-based research intelligence for AI coding agents. This repository is the P0 backend and MCP vertical slice: academic search, PDF ingestion, pgvector retrieval, cited summaries and Q&A, comparison, REST API and MCP tools.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        Web[React web app]
+        Ext[Chrome extension]
+    end
+    subgraph Agents
+        CC[Claude Code]
+        OC[OpenCode]
+        AG[Antigravity CLI]
+    end
+    API[FastAPI REST API]
+    MCP[MCP server]
+    Services[Service layer<br/>papers · ingestion · intelligence]
+    DB[(PostgreSQL<br/>+ pgvector)]
+    PDFs[(PDF storage)]
+    LLM[LLM provider]
+    Sources[Academic APIs<br/>arXiv · OpenAlex · Semantic Scholar · Crossref<br/>Papers with Code · GitHub]
+
+    Web -->|Bearer token| API
+    Ext -->|Bearer token| API
+    CC -->|stdio| MCP
+    OC -->|stdio| MCP
+    AG -->|stdio| MCP
+    API --> Services
+    MCP --> Services
+    Services --> DB
+    Services --> PDFs
+    Services --> LLM
+    Services --> Sources
+```
+
+The REST API and MCP server are thin adapters over the same service layer. Both
+resolve the same bearer token and enforce the same paper ownership rules. Full
+text is stored only for open-access papers or user uploads; other records keep
+metadata and abstracts. Every response uses the common envelope (`status`,
+`data`, `sources`, `warnings`, `error`).
+
 ## Prerequisites
 
 - Python 3.11+
@@ -24,6 +64,18 @@ cd ..
 ```
 
 `seed_demo` prints the user id and API token. Only the token hash is stored in `users.api_token_hash`; the plaintext token is never persisted. The MCP server reads `RESEARCHBRIDGE_API_TOKEN` from `.env`, or from the process environment.
+
+To run the API in Compose instead of a local uvicorn process:
+
+```powershell
+docker compose up -d --build
+docker compose exec api python -m app.scripts.seed_demo
+```
+
+The API is then at `http://localhost:8000` and the same `.env` token and pepper
+are passed into the container, so a local MCP server can use the same token. The
+first build is large because it installs the CPU PyTorch and
+sentence-transformers dependencies.
 
 ## Docker database
 
@@ -140,6 +192,12 @@ Secret-like paths are refused before any open call and produce a
 The server speaks MCP over stdio and uses the same services and bearer-token lookup as REST. Run the seed script before starting it.
 
 Verified setup, per-tool results and transcripts for Claude Code, OpenCode and Google Antigravity are in [`docs/clients.md`](docs/clients.md).
+
+| Client | Version tested | Registration | Status |
+| --- | --- | --- | --- |
+| Claude Code | 2.1.175 | `claude mcp add researchbridge "C:\path\to\ResearchBridge\scripts\run_mcp_server.cmd"` | Connection verified 2 December 2026; per-tool matrix not rerun on 4 December |
+| OpenCode | 2.3.0 | `opencode mcp add researchbridge -- "C:\path\to\ResearchBridge\scripts\run_mcp_server.cmd"` | All 15 tools exercised |
+| Google Antigravity CLI | 1.5.24 | `agy mcp add researchbridge "C:\path\to\ResearchBridge\scripts\run_mcp_server.cmd"` | All 15 tools exercised; CLI only, not the IDE or desktop app |
 
 Claude Code (Windows):
 

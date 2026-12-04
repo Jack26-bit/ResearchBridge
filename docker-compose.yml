@@ -24,13 +24,23 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://researchbridge:researchbridge@db:5432/researchbridge
       STORAGE_DIR: /app/backend/.data
+      TOKEN_HASH_PEPPER: ${TOKEN_HASH_PEPPER:-}
+      DEMO_API_TOKEN: ${DEMO_API_TOKEN:-}
+      RESEARCHBRIDGE_API_TOKEN: ${RESEARCHBRIDGE_API_TOKEN:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-openai}
       LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_BASE_URL: ${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai/}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-sentence_transformers}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-researchbridge@example.com}
+      SEMANTIC_SCHOLAR_API_KEY: ${SEMANTIC_SCHOLAR_API_KEY:-}
+      OPENALEX_MAILTO: ${OPENALEX_MAILTO:-}
+      CROSSREF_MAILTO: ${CROSSREF_MAILTO:-}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-26214400}
     ports:
       - "8000:8000"
     volumes:

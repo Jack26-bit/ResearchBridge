@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 COPY pyproject.toml ./
 COPY backend ./backend
 COPY mcp_server ./mcp_server
+COPY demo ./demo
 
 RUN pip install --no-cache-dir -e .
 
