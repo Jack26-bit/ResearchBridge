@@ -136,6 +136,8 @@ Secret-like paths are refused before any open call and produce a
 
 The server speaks MCP over stdio and uses the same services and bearer-token lookup as REST. Run the seed script before starting it.
 
+Verified setup, per-tool results and transcripts for Claude Code, OpenCode and Google Antigravity are in [`docs/clients.md`](docs/clients.md).
+
 Claude Code (Windows):
 
 ```powershell
@@ -163,10 +165,26 @@ OpenCode (`opencode.json`):
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
+    "servers": {
+      "researchbridge": {
+        "type": "local",
+        "command": ["C:\\path\\to\\ResearchBridge\\scripts\\run_mcp_server.cmd"]
+      }
+    }
+  }
+}
+```
+
+Antigravity (`mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
     "researchbridge": {
-      "type": "local",
-      "command": ["C:\\path\\to\\ResearchBridge\\scripts\\run_mcp_server.cmd"],
-      "enabled": true
+      "command": "C:\\path\\to\\ResearchBridge\\scripts\\run_mcp_server.cmd",
+      "args": [],
+      "env": {},
+      "timeoutSeconds": 600
     }
   }
 }

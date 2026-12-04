@@ -2,6 +2,8 @@
 
 This page configures the ResearchBridge MCP server for Claude Code on Windows.
 It was verified with Claude Code 2.1.175 and Python 3.13 in this checkout.
+For OpenCode and Google Antigravity, including the per-tool compatibility
+matrix, see [`clients.md`](clients.md).
 
 ## Before you start
 
