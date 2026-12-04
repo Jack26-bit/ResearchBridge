@@ -254,6 +254,8 @@ class ExtractiveProvider(LLMProvider):
             return self._project_analysis(payload)
         if task == "suggest_improvements":
             return {"suggestions": self._suggestions(payload)}
+        if task == "explain_equation":
+            return self._equation(passages, payload.get("equation") or "")
         if task == "ask":
             return self._answer(passages, payload.get("question") or "")
         raise ExtractionFailedError(f"Unsupported extractive task: {task}")
@@ -525,6 +527,33 @@ class ExtractiveProvider(LLMProvider):
             if len(suggestions) >= max_items:
                 break
         return suggestions
+
+    def _equation(self, passages: list[dict[str, Any]], equation: str) -> dict[str, Any]:
+        sentences = self._sentences(passages)
+        if not sentences:
+            return {"status": "not_reported", "explanation": None, "symbols": [], "evidence": []}
+        wanted = re.sub(r"\s+", " ", equation).strip().casefold()
+        chosen = next(
+            (sentence for sentence in sentences if wanted and wanted in sentence.text.casefold()),
+            None,
+        )
+        if chosen is None:
+            chosen = next(
+                (
+                    sentence
+                    for sentence in sentences
+                    if "=" in sentence.text or "equation" in sentence.text.casefold()
+                ),
+                None,
+            )
+        if chosen is None:
+            return {"status": "not_reported", "explanation": None, "symbols": [], "evidence": []}
+        return {
+            "status": "found",
+            "explanation": chosen.text,
+            "symbols": [],
+            "evidence": self._evidence(chosen),
+        }
 
     def _answer(self, passages: list[dict[str, Any]], question: str) -> dict[str, Any]:
         sentences = self._sentences(passages)

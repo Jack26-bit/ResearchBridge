@@ -12,17 +12,22 @@ from app.db import get_session_factory
 from app.envelope import error, ok, partial
 from app.errors import AppError, IngestionPendingError, InvalidInputError
 from app.intelligence.ask import ask_paper as ask_paper_service
+from app.intelligence.citations import find_citations as find_citations_service
 from app.intelligence.compare import compare_papers as compare_papers_service
+from app.intelligence.equations import explain_equation as explain_equation_service
 from app.intelligence.extraction import (
     extract_methodology as extract_methodology_service,
 )
 from app.intelligence.extraction import extract_results as extract_results_service
 from app.intelligence.extraction import summarize_paper as summarize_paper_service
 from app.intelligence.future_scope import extract_future_scope as extract_future_scope_service
+from app.intelligence.gaps import find_research_gaps as find_research_gaps_service
+from app.intelligence.implementations import find_implementation as find_implementation_service
 from app.intelligence.project import analyse_project as analyse_project_service
 from app.intelligence.suggestions import suggest_improvements as suggest_improvements_service
 from app.models.db import User
 from app.models.schemas import (
+    CitationDirection,
     Envelope,
     IngestPendingData,
     ProjectAnalysis,
@@ -255,6 +260,88 @@ class MCPService:
             )
             builder = partial if outcome.dropped else ok
             return builder(
+                outcome.data,
+                sources=sources_for(outcome.papers),
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def find_citations(
+        self,
+        paper_id: str,
+        direction: CitationDirection = "both",
+        limit: int = 20,
+    ) -> Envelope:
+        async def operation(context: ServiceContext, _: User) -> Envelope:
+            outcome = await find_citations_service(
+                context,
+                paper_id,
+                direction=direction,
+                limit=limit,
+            )
+            return ok(
+                outcome.data,
+                sources=[source_ref(outcome.paper)],
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def find_implementation(
+        self,
+        paper_id: str,
+        limit: int = 5,
+    ) -> Envelope:
+        async def operation(context: ServiceContext, _: User) -> Envelope:
+            outcome = await find_implementation_service(
+                context,
+                paper_id,
+                limit=limit,
+            )
+            return ok(
+                outcome.data,
+                sources=[source_ref(outcome.paper)],
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def explain_equation(
+        self,
+        paper_id: str,
+        equation: str,
+    ) -> Envelope:
+        async def operation(context: ServiceContext, user: User) -> Envelope:
+            paper = await get_paper_service(context.session, paper_id, user=user)
+            outcome = await explain_equation_service(
+                context,
+                paper_id,
+                equation=equation,
+            )
+            builder = partial if outcome.dropped else ok
+            return builder(
+                outcome.data,
+                sources=[source_ref(paper)],
+                warnings=outcome.warnings,
+            )
+
+        return await self._call(operation)
+
+    async def find_research_gaps(
+        self,
+        paper_ids: list[str] | None = None,
+        topic: str | None = None,
+        max_items: int = 10,
+    ) -> Envelope:
+        async def operation(context: ServiceContext, _: User) -> Envelope:
+            outcome = await find_research_gaps_service(
+                context,
+                paper_ids=paper_ids,
+                topic=topic,
+                max_items=max_items,
+            )
+            return ok(
                 outcome.data,
                 sources=sources_for(outcome.papers),
                 warnings=outcome.warnings,

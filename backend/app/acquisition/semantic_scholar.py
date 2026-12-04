@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 from urllib.parse import quote
 
@@ -16,6 +17,7 @@ FIELDS = (
     "paperId,externalIds,title,abstract,year,venue,authors,openAccessPdf,"
     "publicationDate,url,publicationTypes"
 )
+S2_ID_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 class SemanticScholarClient(BaseSourceClient):
@@ -66,6 +68,49 @@ class SemanticScholarClient(BaseSourceClient):
                 return None
             raise
         return self._parse_paper(response.json())
+
+    def _paper_id(self, identifier: str) -> str | None:
+        text = identifier.strip()
+        if S2_ID_RE.match(text):
+            return text
+        arxiv_id = normalize_arxiv_id(text)
+        if arxiv_id:
+            return f"arXiv:{arxiv_id}"
+        doi = normalize_doi(text)
+        if doi:
+            return f"DOI:{doi}"
+        return None
+
+    async def _citation_papers(
+        self,
+        identifier: str,
+        *,
+        relation: str,
+        limit: int,
+    ) -> list[PaperCandidate]:
+        paper_id = self._paper_id(identifier)
+        if paper_id is None:
+            return []
+        endpoint = (
+            f"https://api.semanticscholar.org/graph/v1/paper/{quote(paper_id, safe=':')}/{relation}"
+        )
+        payload = await self._get_json_with_headers(
+            endpoint,
+            params={"fields": FIELDS, "limit": min(max(limit, 1), 100)},
+        )
+        key = "citedPaper" if relation == "references" else "citingPaper"
+        results: list[PaperCandidate] = []
+        for entry in payload.get("data") or []:
+            parsed = self._parse_paper(entry.get(key) or {})
+            if parsed is not None:
+                results.append(parsed)
+        return results
+
+    async def get_references(self, identifier: str, *, limit: int = 20) -> list[PaperCandidate]:
+        return await self._citation_papers(identifier, relation="references", limit=limit)
+
+    async def get_citations(self, identifier: str, *, limit: int = 20) -> list[PaperCandidate]:
+        return await self._citation_papers(identifier, relation="citations", limit=limit)
 
     def _parse_paper(self, paper: dict[str, Any]) -> PaperCandidate | None:
         title = (paper.get("title") or "").strip()

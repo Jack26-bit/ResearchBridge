@@ -9,6 +9,7 @@ FieldStatus = Literal["found", "not_reported"]
 Provenance = Literal["published", "ai_suggested"]
 Confidence = Literal["high", "medium", "low"]
 FutureScopeType = Literal["explicit_future_work", "limitation", "open_problem"]
+CitationDirection = Literal["references", "citing", "both"]
 
 
 class ErrorDetail(BaseModel):
@@ -151,6 +152,92 @@ class SuggestImprovementsRequest(BaseModel):
     project_context: ProjectAnalysis
     paper_ids: list[str] = Field(min_length=1, max_length=10)
     max_items: int = Field(default=5, ge=1, le=10)
+
+
+class CitationItem(BaseModel):
+    title: str
+    authors: list[str] = Field(default_factory=list)
+    year: int | None = None
+    venue: str | None = None
+    doi: str | None = None
+    arxiv_id: str | None = None
+    url: str | None = None
+    source: str
+    relationship: Literal["reference", "citing"]
+    provenance: Literal["published"] = "published"
+
+
+class CitationsData(BaseModel):
+    paper_id: str
+    direction: CitationDirection
+    references: list[CitationItem] = Field(default_factory=list)
+    citing: list[CitationItem] = Field(default_factory=list)
+
+
+class ImplementationRepo(BaseModel):
+    name: str
+    url: str
+    owner: str | None = None
+    framework: str | None = None
+    stars: int | None = None
+    license: str | None = None
+    linked_from: str
+    source: str
+    provenance: Literal["published"] = "published"
+
+
+class ImplementationsData(BaseModel):
+    paper_id: str
+    repositories: list[ImplementationRepo] = Field(default_factory=list)
+
+
+class EquationRequest(BaseModel):
+    equation: str = Field(min_length=1, max_length=2000)
+
+
+class EquationSymbol(BaseModel):
+    symbol: str = Field(min_length=1)
+    meaning: str = Field(min_length=1)
+    defined_in_paper: bool = True
+    evidence: list[Evidence] = Field(default_factory=list)
+
+
+class EquationExplanation(BaseModel):
+    paper_id: str
+    equation: str
+    status: FieldStatus
+    explanation: str | None = None
+    symbols: list[EquationSymbol] = Field(default_factory=list)
+    evidence: list[Evidence] = Field(default_factory=list)
+    provenance: Literal["ai_suggested"] = "ai_suggested"
+
+
+class ResearchGap(BaseModel):
+    text: str = Field(min_length=1)
+    type: FutureScopeType
+    paper_id: str
+    paper_title: str
+    evidence: list[Evidence] = Field(min_length=1)
+    confidence: Confidence
+    provenance: Literal["published"] = "published"
+
+
+class ResearchGapsData(BaseModel):
+    topic: str | None = None
+    paper_ids: list[str] = Field(default_factory=list)
+    gaps: list[ResearchGap] = Field(default_factory=list)
+
+
+class ResearchGapsRequest(BaseModel):
+    paper_ids: list[str] | None = Field(default=None, max_length=10)
+    topic: str | None = Field(default=None, min_length=1, max_length=500)
+    max_items: int = Field(default=10, ge=1, le=20)
+
+    @model_validator(mode="after")
+    def source_required(self) -> ResearchGapsRequest:
+        if not self.paper_ids and not (self.topic and self.topic.strip()):
+            raise ValueError("paper_ids or topic is required")
+        return self
 
 
 class AnswerData(BaseModel):

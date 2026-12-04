@@ -18,10 +18,14 @@ from mcp_server.service import MCPService
 INSTRUCTIONS = """ResearchBridge finds papers, indexes open-access PDFs and answers
 questions with verified evidence. Use search_papers first; pass the returned
 paper_id to read_paper, summarize_paper, extract_methodology, extract_results,
-extract_future_scope, ask_paper and compare_papers. Use analyse_project on a
-project summary plus explicitly allowed files, then suggest_improvements to link
-paper future-scope statements to project facts. Never invent citations: when a
-field is not_reported, say so. Responses use status ok, partial or error."""
+extract_future_scope, ask_paper and compare_papers. Use find_citations for
+references or citing papers, find_implementation for repositories actually
+linked from the paper, explain_equation for a cited equation and symbol table,
+and find_research_gaps to aggregate future-scope gaps across papers or a topic.
+Use analyse_project on a project summary plus explicitly allowed files, then
+suggest_improvements to link paper future-scope statements to project facts.
+Never invent citations or repositories: when a field is not_reported, say so.
+Responses use status ok, partial or error."""
 
 
 def build_server(service: MCPService) -> MCPServer:
@@ -150,6 +154,56 @@ def build_server(service: MCPService) -> MCPServer:
             paper_ids,
             max_items,
         )
+
+    @mcp.tool(
+        description=(
+            "List references or citing papers for one paper. direction is "
+            "references, citing or both. Uses OpenAlex and Semantic Scholar; if a "
+            "source is unavailable the envelope carries a warning. Returns "
+            "citation metadata only, never invented papers."
+        )
+    )
+    async def find_citations(
+        paper_id: str,
+        direction: Literal["references", "citing", "both"] = "both",
+        limit: int = 20,
+    ) -> Envelope:
+        return await service.find_citations(paper_id, direction, limit)
+
+    @mcp.tool(
+        description=(
+            "Find repositories linked from the paper, its source pages or Papers "
+            "with Code. Returns repository URL, owner, framework, stars and licence. "
+            "Never guesses a repository; returns NO_IMPLEMENTATION when none is linked."
+        )
+    )
+    async def find_implementation(paper_id: str, limit: int = 5) -> Envelope:
+        return await service.find_implementation(paper_id, limit)
+
+    @mcp.tool(
+        description=(
+            "Explain an equation from one paper in plain language with a symbol "
+            "table. Pass the equation text or label. Definitions come only from the "
+            "surrounding indexed text; symbols undefined in the paper are marked "
+            "defined_in_paper=false."
+        )
+    )
+    async def explain_equation(paper_id: str, equation: str) -> Envelope:
+        return await service.explain_equation(paper_id, equation)
+
+    @mcp.tool(
+        description=(
+            "Find research gaps across several papers or a topic. Pass paper_ids "
+            "or topic. Aggregates verified future work, limitations and open "
+            "problems; every gap includes paper evidence and a provenance tag."
+        )
+    )
+    async def find_research_gaps(
+        paper_ids: list[str] | None = None,
+        topic: str | None = None,
+        max_items: int = 10,
+    ) -> Envelope:
+        return await service.find_research_gaps(paper_ids, topic, max_items)
 
     @mcp.tool(
         description=(

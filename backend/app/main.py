@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.api.compare import router as compare_router
+from app.api.gaps import router as gaps_router
 from app.api.health import router as health_router
 from app.api.jobs import router as jobs_router
 from app.api.library import router as library_router
@@ -75,6 +76,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
     app.include_router(papers_router)
     app.include_router(projects_router)
+    app.include_router(gaps_router)
     app.include_router(compare_router)
     app.include_router(library_router)
     app.include_router(jobs_router)

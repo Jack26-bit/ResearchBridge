@@ -10,15 +10,20 @@ from app.api.deps import get_current_user
 from app.db import get_session
 from app.envelope import ok, partial
 from app.intelligence.ask import ask_paper
+from app.intelligence.citations import find_citations
+from app.intelligence.equations import explain_equation
 from app.intelligence.extraction import (
     extract_methodology,
     extract_results,
     summarize_paper,
 )
 from app.intelligence.future_scope import extract_future_scope
+from app.intelligence.implementations import find_implementation
 from app.models.db import User
 from app.models.schemas import (
     AskRequest,
+    CitationDirection,
+    EquationRequest,
     IngestPendingData,
     ResolveRequest,
     WarningMessage,
@@ -218,6 +223,62 @@ async def paper_future_scope(
         paper,
         outcome.data,
         dropped=outcome.dropped,
+        warnings=outcome.warnings,
+    )
+
+
+@router.get("/{paper_id}/citations")
+async def paper_citations(
+    paper_id: str,
+    direction: CitationDirection = "both",
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(get_current_user),
+):
+    context = build_context(session, user=user)
+    outcome = await find_citations(
+        context,
+        paper_id,
+        direction=direction,
+        limit=limit,
+    )
+    return ok(
+        outcome.data,
+        sources=[source_ref(outcome.paper)],
+        warnings=outcome.warnings,
+    )
+
+
+@router.get("/{paper_id}/implementations")
+async def paper_implementations(
+    paper_id: str,
+    limit: Annotated[int, Query(ge=1, le=10)] = 5,
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(get_current_user),
+):
+    context = build_context(session, user=user)
+    outcome = await find_implementation(context, paper_id, limit=limit)
+    return ok(
+        outcome.data,
+        sources=[source_ref(outcome.paper)],
+        warnings=outcome.warnings,
+    )
+
+
+@router.post("/{paper_id}/equations/explain")
+async def paper_equation(
+    paper_id: str,
+    request: EquationRequest,
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(get_current_user),
+):
+    paper = await get_paper(session, paper_id, user=user)
+    context = build_context(session, user=user)
+    outcome = await explain_equation(context, paper_id, equation=request.equation)
+    builder = partial if outcome.dropped else ok
+    return builder(
+        outcome.data,
+        sources=[source_ref(paper)],
         warnings=outcome.warnings,
     )
 

@@ -11,6 +11,10 @@ from app.acquisition.base import (
 )
 
 ARXIV_URL_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/([^/?#]+)", re.IGNORECASE)
+WORK_SELECT = (
+    "id,doi,title,display_name,publication_year,authorships,"
+    "primary_location,best_oa_location,abstract_inverted_index"
+)
 
 
 def reconstruct_abstract(inverted_index: dict[str, list[int]] | None) -> str | None:
@@ -67,6 +71,59 @@ class OpenAlexClient(BaseSourceClient):
             payload = await self._get_json(identifier)
             return self._parse_work(payload)
         return None
+
+    async def _work_id(self, doi: str | None) -> str | None:
+        doi = normalize_doi(doi)
+        if not doi:
+            return None
+        payload = await self._get_json(
+            self.base_url,
+            params={"filter": f"doi:{doi}", "per-page": 1, "select": "id"},
+        )
+        results = payload.get("results") or []
+        if not results:
+            return None
+        work_id = str(results[0].get("id") or "")
+        return work_id.rsplit("/", 1)[-1] or None
+
+    async def get_references(self, doi: str | None, *, limit: int = 20) -> list[PaperCandidate]:
+        work_id = await self._work_id(doi)
+        if work_id is None:
+            return []
+        payload = await self._get_json(
+            f"{self.base_url}/{work_id}",
+            params={"select": "referenced_works"},
+        )
+        referenced = [
+            str(item).rsplit("/", 1)[-1] for item in payload.get("referenced_works") or [] if item
+        ][: min(max(limit, 1), 50)]
+        if not referenced:
+            return []
+        works = await self._get_json(
+            self.base_url,
+            params={
+                "filter": f"openalex_id:{'|'.join(referenced)}",
+                "per-page": len(referenced),
+                "select": WORK_SELECT,
+            },
+        )
+        parsed = [self._parse_work(work) for work in works.get("results") or []]
+        return [item for item in parsed if item is not None][:limit]
+
+    async def get_citations(self, doi: str | None, *, limit: int = 20) -> list[PaperCandidate]:
+        work_id = await self._work_id(doi)
+        if work_id is None:
+            return []
+        payload = await self._get_json(
+            self.base_url,
+            params={
+                "filter": f"cites:{work_id}",
+                "per-page": min(max(limit, 1), 50),
+                "select": WORK_SELECT,
+            },
+        )
+        parsed = [self._parse_work(work) for work in payload.get("results") or []]
+        return [item for item in parsed if item is not None][:limit]
 
     def _parse_work(self, work: dict[str, Any]) -> PaperCandidate | None:
         title = (work.get("display_name") or work.get("title") or "").strip()

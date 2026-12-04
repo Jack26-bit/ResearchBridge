@@ -181,6 +181,20 @@ class EvidenceVerifier:
         )
         return verdicts.get("item") is True
 
+    async def verify_evidence(self, raw_evidence: list[dict[str, Any]]) -> list[Evidence]:
+        """Public wrapper used by tools that verify free-standing evidence lists."""
+        return await self._verify_evidence(raw_evidence)
+
+    async def verify_claim(
+        self,
+        *,
+        name: str,
+        value: Any,
+        evidence: list[Evidence],
+    ) -> bool:
+        """Public wrapper for the batched support judge on one claim."""
+        return await self._is_supported(name=name, value=value, evidence=evidence)
+
     async def verify_fields(self, raw_fields: list[dict[str, Any]]) -> VerificationResult:
         results: list[ExtractedField | None] = [None] * len(raw_fields)
         pending: list[tuple[int, str | None, Any, list[Evidence]]] = []

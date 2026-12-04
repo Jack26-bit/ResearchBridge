@@ -88,10 +88,12 @@ Start Claude Code in the repository:
 claude
 ```
 
-Run `/mcp` to confirm that `researchbridge` is connected and lists the eleven
+Run `/mcp` to confirm that `researchbridge` is connected and lists the fifteen
 tools: `search_papers`, `get_paper`, `read_paper`, `summarize_paper`,
 `extract_methodology`, `extract_results`, `extract_future_scope`,
-`analyse_project`, `suggest_improvements`, `ask_paper` and `compare_papers`.
+`analyse_project`, `suggest_improvements`, `find_citations`,
+`find_implementation`, `explain_equation`, `find_research_gaps`, `ask_paper`
+and `compare_papers`.
 
 Example prompt:
 
