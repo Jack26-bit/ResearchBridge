@@ -3,9 +3,16 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    // Shared components live outside web/; keep a single React copy.
+    dedupe: ["react", "react-dom"],
+  },
   server: {
     port: 5173,
     strictPort: true,
+    fs: {
+      allow: [".."],
+    },
   },
   test: {
     environment: "jsdom",
