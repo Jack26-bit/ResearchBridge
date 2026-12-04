@@ -6,7 +6,7 @@ MCP-based research intelligence for AI coding agents. This repository is the P0 
 
 - Python 3.11+
 - Docker Desktop with Compose
-- Node.js 20.19+ (for the web app)
+- Node.js 20.19+ (for the web app and Chrome extension)
 
 ## Quick start
 
@@ -80,6 +80,25 @@ npm run dev
 Open `http://localhost:5173`, go to **Settings**, and paste the token printed by `seed_demo`. The token stays in this browser's local storage. The default API base URL is `http://localhost:8000`; change it in Settings for another environment.
 
 The dev origins are allowed by `CORS_ORIGINS` in `.env` (default: `localhost`/`127.0.0.1` on ports 5173 and 4173). Keep that list narrow in production. `npm test` runs the component tests for the evidence and provenance badge components, and `npm run build` creates `web/dist`. When serving the production build, configure the host to fall back to `index.html` for client-side routes.
+
+## Chrome extension
+
+The Manifest V3 extension in `extension/` brings the same evidence-first views to the page where the paper is being read. It has Summary, Ask, Future scope, Code and Compare tabs, plus a popup for quick save. Evidence, provenance badges and warnings are rendered with the same components as the web app.
+
+Build and load it:
+
+```powershell
+cd extension
+npm install
+npm run typecheck
+npm run build
+```
+
+Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select `extension/dist` (not `extension/`). Open the side panel, go to **Settings**, and paste the token printed by `seed_demo`. The default API base URL is `http://localhost:8000`.
+
+Permissions are limited to `activeTab`, `storage` and `sidePanel`, plus host access to localhost and the supported paper sites. Detection is local; a page URL is sent to the API only after the user clicks Load, Save, Ask or another action. For PDFs the extension sends the PDF URL to the backend and never scrapes Chrome's PDF viewer. The token is stored in `chrome.storage.local`, never in page context. A custom non-localhost API origin requests optional host permission for that origin only when settings are saved.
+
+The backend accepts Chrome extension origins through `CORS_ORIGIN_REGEX` (default: `chrome-extension://[a-p]{32}`). The full manual acceptance checklist, including the MCP retrieval check, is in [`docs/extension-testing.md`](docs/extension-testing.md).
 
 ## REST API
 
@@ -178,4 +197,4 @@ Search depends on public academic APIs, so a Semantic Scholar rate limit can add
 
 ## Scope and limitations
 
-This slice covers P0, the Phase 4 future-scope and project-intelligence tools, and the React web app. The Chrome extension is not part of this slice. Future-scope extraction and improvement suggestions only use indexed paper passages and the project files explicitly passed to `analyse_project`; empty future scope returns a `NO_FUTURE_SCOPE` warning. The deterministic `extractive` provider is for offline demos/tests; Gemini or another configured provider is required for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. Figure and table captions are excluded from indexed body sections; section detection is still heuristic. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.
+This slice covers P0, the Phase 4 future-scope and project-intelligence tools, the React web app and the Chrome extension. Future-scope extraction and improvement suggestions only use indexed paper passages and the project files explicitly passed to `analyse_project`; empty future scope returns a `NO_FUTURE_SCOPE` warning. The deterministic `extractive` provider is for offline demos/tests; Gemini or another configured provider is required for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. Figure and table captions are excluded from indexed body sections; section detection is still heuristic. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.

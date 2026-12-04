@@ -71,7 +71,8 @@ class Settings(BaseSettings):
         default_factory=lambda: ["arxiv", "openalex", "semanticscholar", "crossref"]
     )
 
-    # Browser clients. Keep this narrow in production.
+    # Browser clients. Keep this narrow in production. Chrome extension IDs are
+    # 32 characters in the a-p range; the extension still needs the API token.
     cors_origins: list[str] = Field(
         default_factory=lambda: [
             "http://localhost:5173",
@@ -80,6 +81,7 @@ class Settings(BaseSettings):
             "http://127.0.0.1:4173",
         ]
     )
+    cors_origin_regex: str = r"chrome-extension://[a-p]{32}"
 
     @property
     def pdf_dir(self) -> Path:
