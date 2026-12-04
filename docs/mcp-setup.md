@@ -88,15 +88,25 @@ Start Claude Code in the repository:
 claude
 ```
 
-Run `/mcp` to confirm that `researchbridge` is connected and lists the eight
+Run `/mcp` to confirm that `researchbridge` is connected and lists the eleven
 tools: `search_papers`, `get_paper`, `read_paper`, `summarize_paper`,
-`extract_methodology`, `extract_results`, `ask_paper` and `compare_papers`.
+`extract_methodology`, `extract_results`, `extract_future_scope`,
+`analyse_project`, `suggest_improvements`, `ask_paper` and `compare_papers`.
 
 Example prompt:
 
 ```text
 Use ResearchBridge to summarize arXiv 1706.03762 and compare it with
 1810.04805 and 2005.11401. Cite the evidence for every field.
+```
+
+Project intelligence example:
+
+```text
+Extract future scope from arXiv 1706.03762, 1810.04805 and 2005.11401.
+Then analyse demo/sample_project using only README.md, requirements.txt,
+config.json and the files in src/, and suggest improvements linked to the
+papers and to project facts.
 ```
 
 The server resolves and indexes papers lazily. The first call for a paper can
