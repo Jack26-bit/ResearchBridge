@@ -298,6 +298,25 @@ npm run build
 npm audit
 ```
 
-## Scope and limitations
+## Documentation
 
-This slice covers P0, the Phase 4 future-scope and project-intelligence tools, the React web app and the Chrome extension. Future-scope extraction and improvement suggestions only use indexed paper passages and the project files explicitly passed to `analyse_project`; empty future scope returns a `NO_FUTURE_SCOPE` warning. The deterministic `extractive` provider is for offline demos/tests; Gemini or another configured provider is required for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. Figure and table captions are excluded from indexed body sections; section detection is still heuristic. See `docs/ResearchBridge Documentation Pack.md` section 2.7 for the full P0 limitation list.
+- [`docs/demo-script.md`](docs/demo-script.md): end-to-end extension + Claude Code demo with expected outputs.
+- [`docs/clients.md`](docs/clients.md): MCP client versions, configuration, per-tool matrix and transcripts.
+- [`docs/extension-testing.md`](docs/extension-testing.md): manual Chrome extension acceptance checklist.
+- [`docs/security-review.md`](docs/security-review.md): security, privacy and licensing review.
+- [`docs/spec-status.md`](docs/spec-status.md): what changed, what was not run, and what a new teammate needs.
+
+## Known limitations
+
+This slice covers P0, the Phase 4 future-scope and project-intelligence tools, the React web app and the Chrome extension. Future-scope extraction and improvement suggestions only use indexed paper passages and the project files explicitly passed to `analyse_project`; empty future scope returns a `NO_FUTURE_SCOPE` warning. The deterministic `extractive` provider is for offline demos/tests; Gemini or another configured provider is required for production-quality summaries. Ingestion uses an in-process background worker rather than a durable queue. Figure and table captions are excluded from indexed body sections; section detection is still heuristic.
+
+The evaluation run and `docs/evaluation-report.md` were not produced; the harness
+reports `UNANNOTATED` until humans fill the gold annotations. A clean
+`docker compose up` was not verified in this environment because Docker Desktop
+was not running. The Claude Code per-tool matrix was not rerun on 4-5 December;
+only the 2 December connection check is recorded. The Antigravity IDE/desktop
+app and the manual browser extension checklist were not tested. All commits are
+local; no deployment was performed. See [`docs/spec-status.md`](docs/spec-status.md)
+for the complete list and [`docs/security-review.md`](docs/security-review.md)
+for the remaining security risks. `docs/ResearchBridge Documentation Pack.md`
+section 2.7 has the full P0 limitation list.

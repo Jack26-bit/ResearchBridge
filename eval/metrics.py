@@ -429,6 +429,19 @@ def future_scope_agreement(
             relevance.append(None)
         if text:
             gold_text.append(str(text))
+            relevance_by_text[str(text)] = rating
+    rated = sum(1 for rating in relevance if rating is not None)
+    rating_status = "rated" if gold_text and rated == len(gold_text) else "requires_human"
+
+    extracted_text: list[str] = []
+    if extracted_statements is not None:
+        for item in extracted_statements:
+            if isinstance(item, dict):
+                text = next((item.get(key) for key in FUTURE_SCOPE_KEYS if item.get(key)), "")
+            else:
+                text = item
+            if text:
+                extracted_text.append(str(text))
 
     if not gold_text:
         return {

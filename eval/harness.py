@@ -625,6 +625,57 @@ async def run_harness(args: argparse.Namespace) -> int:
                 "annotation_stats": aggregate_annotation_stats([]),
             }
 
+        future_papers: list[dict[str, Any]] = []
+        for paper in resolved:
+            scope_entry = (extraction_by_key.get(paper["paper_key"], {}) or {}).get(
+                "future_scope"
+            ) or {}
+            area = ((agreement_by_key.get(paper["paper_key"], {}) or {}).get("areas") or {}).get(
+                "future_scope"
+            ) or {}
+            future_papers.append(
+                {
+                    "paper_key": paper["paper_key"],
+                    "title": paper["title"],
+                    "extraction_status": scope_entry.get("status", "not_run"),
+                    "gold_items": int(area.get("gold_items") or 0),
+                    "extracted_items": int(area.get("extracted_items") or 0),
+                    "matched": int(area.get("matched") or 0),
+                    "recall": area.get("recall"),
+                    "precision": area.get("precision"),
+                    "agreement": area.get("agreement"),
+                    "human_relevance": area.get("human_relevance") or [],
+                    "rating_status": area.get("rating_status", "unannotated"),
+                    "items": scope_entry.get("items") or [],
+                    "matches": area.get("items") or [],
+                    "warnings": scope_entry.get("warnings") or [],
+                }
+            )
+        future_area = ((metrics.get("extraction_agreement") or {}).get("areas") or {}).get(
+            "future_scope"
+        ) or {}
+        if future_papers:
+            metrics["future_scope"] = {
+                **future_area,
+                "gold_items": sum(int(paper.get("gold_items") or 0) for paper in future_papers),
+                "extracted_items": sum(
+                    int(paper.get("extracted_items") or 0) for paper in future_papers
+                ),
+                "papers": future_papers,
+            }
+        else:
+            metrics["future_scope"] = {
+                "status": "not_run",
+                "reason": "No papers resolved.",
+                "matched": 0,
+                "gold_items": 0,
+                "extracted_items": 0,
+                "precision": None,
+                "recall": None,
+                "agreement": None,
+                "papers": [],
+            }
+
         if not args.skip_citation:
             filtered_claims: list[dict[str, Any]] = []
             raw_claims: list[dict[str, Any]] = []
