@@ -1,0 +1,717 @@
+/* ResearchBridge Shared Component Styles
+ * Strict adherence to Vellum / Reading Room tokens, booktabs rules, and typographic hierarchy.
+ */
+
+/* --- Buttons --- */
+.rb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-enter),
+    border-color var(--dur-fast) var(--ease-enter),
+    color var(--dur-fast) var(--ease-enter);
+}
+
+.rb-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rb-btn--primary {
+  background: var(--oxblood);
+  color: var(--oxblood-ink);
+  border-color: var(--oxblood);
+}
+
+.rb-btn--primary:hover:not(:disabled) {
+  background: var(--oxblood-hover);
+  border-color: var(--oxblood-hover);
+}
+
+.rb-btn--secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+
+.rb-btn--secondary:hover:not(:disabled) {
+  border-color: var(--oxblood);
+  color: var(--oxblood);
+}
+
+.rb-btn--quiet {
+  background: transparent;
+  color: var(--graphite);
+  border-color: transparent;
+}
+
+.rb-btn--quiet:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--brass-soft);
+}
+
+.rb-btn--sm {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* --- Inputs & Selects --- */
+.rb-input,
+.rb-textarea,
+.rb-select-trigger {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.4;
+  transition: border-color var(--dur-fast) var(--ease-enter);
+}
+
+.rb-input:focus,
+.rb-textarea:focus,
+.rb-select-trigger:focus {
+  border-color: var(--oxblood);
+}
+
+.rb-select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.rb-select-content {
+  z-index: 60;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-overlay);
+  padding: 4px;
+  min-width: var(--radix-select-trigger-width);
+}
+
+.rb-select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+  outline: none;
+}
+
+.rb-select-item[data-highlighted] {
+  background: var(--brass-soft);
+}
+
+/* --- Underline Tabs (not pills) --- */
+.rb-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 24px;
+}
+
+.rb-tabs__trigger {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 10px 2px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--graphite);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-enter);
+}
+
+.rb-tabs__trigger:hover {
+  color: var(--ink);
+}
+
+.rb-tabs__trigger[data-state="active"],
+.rb-tabs__trigger--active {
+  color: var(--ink);
+}
+
+.rb-tabs__trigger[data-state="active"]::after,
+.rb-tabs__trigger--active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--oxblood);
+}
+
+/* --- Typographic Provenance & Status Marks (no rainbow pills) --- */
+.badge-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 2px 6px;
+  border-radius: var(--radius-paper);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--graphite);
+}
+
+.badge--published {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--verdigris);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.badge--published::before {
+  content: "■";
+  font-size: 9px;
+  line-height: 1;
+  color: var(--verdigris);
+}
+
+.badge--ai {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--oxblood);
+  font-variant-caps: all-small-caps;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.badge--ai::before {
+  content: "□";
+  font-style: normal;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--oxblood);
+}
+
+.badge--success {
+  color: var(--verdigris);
+  border-color: var(--verdigris);
+  background: var(--verdigris-soft);
+}
+
+.badge--warning {
+  color: var(--status-warn-ink);
+  border-color: var(--brass);
+  background: var(--status-warn-bg);
+}
+
+.badge--danger {
+  color: var(--status-danger-ink);
+  border-color: var(--oxblood);
+  background: var(--status-danger-bg);
+}
+
+.badge--info {
+  color: var(--ink);
+  border-color: var(--rule-strong);
+  background: var(--surface);
+}
+
+.rb-ai-text {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--oxblood);
+  text-underline-offset: 4px;
+}
+
+.rb-provenance-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--graphite);
+}
+
+/* --- Warning Note --- */
+.rb-warning-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--brass);
+  background: var(--status-warn-bg);
+  color: var(--ink);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 14px;
+}
+
+.rb-warning-note--danger {
+  border-left-color: var(--oxblood);
+  background: var(--status-danger-bg);
+}
+
+.rb-warning-note__code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--status-warn-ink);
+}
+
+/* --- Reference Numeral & Tufte Sidenote --- */
+.rb-ref-numeral {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: super;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  margin: 0 2px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-paper);
+  background: var(--surface);
+  color: var(--oxblood);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-enter),
+    border-color var(--dur-fast) var(--ease-enter);
+}
+
+.rb-ref-numeral:hover,
+.rb-ref-numeral[data-active="true"] {
+  background: var(--oxblood);
+  border-color: var(--oxblood);
+  color: var(--oxblood-ink);
+}
+
+.rb-sidenote {
+  position: relative;
+  padding: 10px 12px;
+  border-left: 2px solid var(--rule-strong);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.45;
+  transition: border-color var(--dur-fast) var(--ease-enter),
+    background-color var(--dur-fast) var(--ease-enter);
+}
+
+.rb-sidenote[data-active="true"] {
+  border-left-color: var(--brass);
+  background: var(--surface-raised);
+}
+
+.rb-sidenote__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--oxblood);
+  margin-right: 6px;
+}
+
+.rb-sidenote__loc {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.05em;
+  color: var(--graphite);
+}
+
+.rb-sidenote__excerpt {
+  font-family: var(--font-reading);
+  font-style: italic;
+  margin: 6px 0;
+  color: var(--ink);
+}
+
+.rb-sidenote__action {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--oxblood);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* --- Compact EvidenceList (used in extension & cards) --- */
+.evidence {
+  margin-top: 8px;
+}
+
+.evidence__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  font-size: 12px;
+  color: var(--graphite);
+  cursor: pointer;
+}
+
+.evidence__trigger:hover {
+  border-color: var(--oxblood);
+  color: var(--oxblood);
+}
+
+.evidence__hover {
+  display: none;
+}
+
+.evidence__panel {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--brass);
+  background: var(--surface);
+}
+
+.evidence__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.evidence__location {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.05em;
+  color: var(--graphite);
+}
+
+.evidence__excerpt {
+  margin: 8px 0;
+  font-family: var(--font-reading);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.evidence__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--graphite);
+}
+
+.evidence-empty {
+  font-size: 12px;
+  color: var(--graphite);
+  font-style: italic;
+}
+
+/* --- Source Drawer --- */
+.rb-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(18, 17, 14, 0.38);
+}
+
+.rb-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 75;
+  width: min(540px, 94vw);
+  background: var(--surface-raised);
+  border-left: 1px solid var(--rule-strong);
+  box-shadow: var(--shadow-drawer);
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.rb-drawer__page {
+  margin-top: 16px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-paper);
+  font-family: var(--font-reading);
+  font-variation-settings: "opsz" 18;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.rb-highlighter {
+  position: relative;
+  display: inline;
+  background: var(--highlight-stroke);
+  padding: 1px 2px;
+}
+
+/* --- Journal-style Booktabs Table --- */
+.rb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.rb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+
+.rb-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  color: var(--graphite);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--bg);
+}
+
+.rb-table td {
+  padding: 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+
+.rb-table tr:last-child td {
+  border-bottom: none;
+}
+
+.rb-table__sticky {
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+  font-family: var(--font-reading);
+  font-weight: 600;
+  min-width: 180px;
+}
+
+.rb-not-reported {
+  color: var(--graphite);
+  cursor: help;
+}
+
+/* --- Catalogue Card --- */
+.rb-catalogue-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-paper);
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rb-catalogue-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.rb-catalogue-card__callnum {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--graphite);
+  white-space: nowrap;
+}
+
+.rb-catalogue-card__title {
+  font-family: var(--font-reading);
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 0;
+  color: var(--ink);
+}
+
+.rb-catalogue-card__rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--rule);
+}
+
+.rb-catalogue-card__rule-fill {
+  height: 100%;
+  background: var(--verdigris);
+  transition: width var(--dur-panel) var(--ease-enter);
+}
+
+/* --- Typeset Ingestion Progress Line --- */
+.rb-progress-line {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rb-progress-line__stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.05em;
+  font-size: 12px;
+  color: var(--graphite);
+}
+
+.rb-progress-line__stage--active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rb-progress-line__track {
+  height: 2px;
+  background: var(--rule);
+  width: 100%;
+}
+
+.rb-progress-line__fill {
+  height: 100%;
+  background: var(--brass);
+  transition: width var(--dur-panel) var(--ease-enter);
+}
+
+/* --- Command Bar (Radix Dialog) --- */
+.rb-cmd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(18, 17, 14, 0.44);
+}
+
+.rb-cmd-dialog {
+  position: fixed;
+  top: 16vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 85;
+  width: min(560px, 92vw);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+}
+
+.rb-cmd-list {
+  max-height: 320px;
+  overflow-y: auto;
+  border-top: 1px solid var(--rule);
+}
+
+.rb-cmd-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rb-cmd-item:hover,
+.rb-cmd-item[data-selected="true"] {
+  background: var(--brass-soft);
+}
+
+/* --- Empty State & Paper Skeleton --- */
+.rb-empty-state {
+  padding: 36px 24px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-paper);
+  text-align: center;
+  background: var(--surface);
+}
+
+.rb-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface) 25%,
+    var(--surface-inset) 50%,
+    var(--surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: rb-shimmer 2.8s infinite linear;
+  border-radius: var(--radius-paper);
+}
+
+@keyframes rb-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-skeleton {
+    animation: none;
+    background: var(--surface-inset);
+  }
+}
+
+[data-reduced-motion="true"] .rb-skeleton {
+  animation: none;
+  background: var(--surface-inset);
+}
+
+.muted {
+  color: var(--graphite);
+}

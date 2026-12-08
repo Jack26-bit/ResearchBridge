@@ -55,6 +55,14 @@ The P0 vertical slice and the Phase 4/5 extensions are built:
 | `pip-audit` | Added to the `dev` extras | Make the dependency audit reproducible. |
 | Alembic paths | `script_location` and `prepend_sys_path` use `%(here)s` | `alembic -c backend/alembic.ini` now works from the repository root. |
 | Docker image | Copies `demo/` and receives the same token/pepper env vars | The full Compose stack can run the demo project and share a token with a local MCP server. |
+| `@fontsource/libre-caslon-display` | Self-hosted display serif font | Phase 3 typography without runtime Google Fonts requests. |
+| `@fontsource-variable/source-serif-4` | Self-hosted variable reading serif font (optical-size axis) | Phase 3 reading copy, summaries, and excerpts. |
+| `@fontsource/ibm-plex-sans` | Self-hosted UI sans-serif font | Phase 3 navigation, labels, forms, and table headers. |
+| `@fontsource/ibm-plex-mono` | Self-hosted monospace font | Phase 3 arXiv IDs, DOIs, page numbers, chunk IDs, and metrics. |
+| `motion` | Component and layout transitions | Phase 3 signature evidence-trail, drawer, and matrix transitions. |
+| `@phosphor-icons/react` | Light-weight icon family | Phase 3 restrained iconography alongside text labels. |
+| `@radix-ui/react-{dialog,popover,tooltip,tabs,select,toast}` | Accessible unstyled UI primitives | Phase 3 keyboard/ARIA-compliant dialogs, drawers, tabs, selects, and toasts. |
+| `@tanstack/react-query` | Server-state caching and job polling | Phase 3/4 API queries and async ingestion job polling. |
 
 ## Not built or not run
 

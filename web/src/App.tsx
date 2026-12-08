@@ -15,6 +15,7 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { PaperPage } from "./pages/PaperPage";
 import { SearchPage } from "./pages/SearchPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { StyleGuidePage } from "./pages/StyleGuidePage";
 import { SettingsProvider } from "./settings/SettingsContext";
 
 function ScrollToTop() {
@@ -40,6 +41,9 @@ export default function App() {
                 <Route path="/compare" element={<ComparePage />} />
                 <Route path="/library" element={<LibraryPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                {import.meta.env.DEV ? (
+                  <Route path="/styleguide" element={<StyleGuidePage />} />
+                ) : null}
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </AppShell>
