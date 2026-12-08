@@ -452,8 +452,8 @@ Status rules: `ok` (no dropped items, no pending ingestion), `partial` (verifier
 | GET | /v1/papers/{id}/future-scope | Future-scope items |
 | POST | /v1/papers/{id}/ask | Cited question answering |
 | POST | /v1/compare | Compare 2 to 6 papers |
-| POST | /v1/project/analyse | Summarise a project's stack, task and gaps |
-| POST | /v1/project/suggestions | Improvement suggestions from papers and project context |
+| POST | /v1/projects/analyse | Summarise a project's stack, task and gaps |
+| POST | /v1/projects/suggestions | Improvement suggestions from papers and project context |
 | GET | /v1/library | List saved papers |
 | POST | /v1/library | Save a paper |
 | DELETE | /v1/library/{paper\_id} | Remove a saved paper |

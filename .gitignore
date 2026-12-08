@@ -12,3 +12,7 @@ build/
 *.egg-info/
 .DS_Store
 Thumbs.db
+desktop.ini
+.coverage
+htmlcov/
+*.log

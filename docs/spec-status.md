@@ -2,7 +2,7 @@
 
 This page records what the repository actually implements, what changed from the
 original prompt pack, and what was not run. It is the companion to
-[`CLAUDE.md`](CLAUDE.md) and [`demo-script.md`](demo-script.md).
+[`CLAUDE.md`](../CLAUDE.md) and [`demo-script.md`](demo-script.md).
 
 Last updated: 5 December 2026.
 
