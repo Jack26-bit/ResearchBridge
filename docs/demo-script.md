@@ -375,16 +375,16 @@ What to check:
   suggestion count may be zero. That is expected for the offline provider; use a
   configured provider for a richer demo.
 
-## 7. Verify in the web app
+## 7. Verify in the redesigned web app
 
-1. Open <http://localhost:5173> and go to **Library**.
-2. Open the saved Transformer paper.
-3. Confirm the Summary, Methodology, Results, Future scope, Ask, Citations and
-   Code tabs render.
-4. Confirm every found field shows an evidence excerpt, a section and a page.
-5. Confirm the paper header shows the source, access status and licence badges.
-6. Open **Compare**, select the five demo papers and confirm the matrix matches
-   the MCP result.
+1. Open <http://localhost:5173> to see the Landing page evidence-trail demonstration, then open **Library**.
+2. Toggle between **Catalogue cards** and **List** view, and confirm the saved Transformer paper shows its mono call number (`arXiv:1706.03762`) and `Full text` / `arXiv terms (see article page)`.
+3. Open the saved Transformer paper. Confirm the three-column layout: sticky **Section rail** on the left, reading column in the middle, and **Marginalia** sidenotes on the right (with **View in paper** opening the slide-in Source Drawer).
+4. Confirm all eight tabs render: **Summary**, **Methodology**, **Results**, **Future scope**, **Ask**, **Citations**, **Code**, and **Equations**.
+5. Confirm every claim displays its provenance mark (`■ Published` vs `□ AI suggested`) and evidence excerpt/section/page.
+6. Open **Compare**, select the demo papers, and confirm the booktabs matrix (`—` em-dash for `not_reported`), AI-suggested **Key differences**, and merged future scope match the MCP result.
+7. Open **Project** (`/project`), run `analyse_project` on `demo/sample_project`, and verify `read_policy`, `files_read`, and grounded suggestions (separating `■ Published` author statements from `□ AI suggested` changes).
+8. Open **Research gaps** (`/research-gaps`) and **Connect** (`/connect`) to copy client configs.
 
 ## 8. Optional CLI demo
 

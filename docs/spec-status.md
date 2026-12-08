@@ -24,9 +24,9 @@ The P0 vertical slice and the Phase 4/5 extensions are built:
 - Startup ingestion job re-queuing (`requeue_unfinished_jobs` in FastAPI `lifespan`) so `queued`/`running` jobs resume after restart.
 - `web/Dockerfile`, `web/nginx.conf` (`index.html` fallback), and `web` service in `docker-compose.yml`.
 - Controlled-experiment kit (`eval/experiment/`) and [`evaluation-report.md`](evaluation-report.md).
-- React 19 + TypeScript + Vite web app with evidence-first paper views.
-- Manifest V3 Chrome extension with side panel, popup, detection, save,
-  future-scope handoff, highlight-to-explain and compare tray.
+- Redesigned React 19 + TypeScript + Vite 8 web app (`Vellum` light & `Reading Room` dark themes) with self-hosted Fontsource typography, Radix UI primitives, Motion transitions, TanStack Query, Landing evidence-trail hero, Search, 3-column Paper view (Section rail, Marginalia sidenotes, Source drawer, and Equations tab), Compare matrix, Project studio, Research gaps, Library (catalogue cards, ProgressLine, undo toast), Connect, Settings, and `⌘K` Command bar. See [`design-system.md`](design-system.md).
+- Restyled Manifest V3 Chrome extension (popup catalogue card + side panel) using the same shared tokens and bundled self-hosted Fontsource fonts without changing manifest permissions.
+- Playwright offline E2E suite and automated `@axe-core/playwright` WCAG AA verification across all 9 web pages in both themes (0 violations).
 - Shared evidence/badge/warning UI under `shared/`, used by both browser
   clients.
 - Security review and fixes for cross-user isolation, project-root confinement,
@@ -82,18 +82,19 @@ The P0 vertical slice and the Phase 4/5 extensions are built:
 
 | Check | Result |
 | --- | --- |
-| Backend `pytest` | 129 passed, 1 warning (PyMuPDF `fitz` deprecation) |
+| Backend `pytest` | 130 passed, 1 skipped, 1 warning (PyMuPDF `fitz` deprecation) |
 | Backend `ruff` | All checks passed |
 | Web `npm run typecheck` | Passed |
-| Web `npm test` | 2 files, 7 tests passed |
-| Web `npm run build` | Passed |
+| Web `npm test` | 3 files, 11 tests passed |
+| Web `npm run build` | Passed (code-split routes + bundled fonts) |
+| Web Playwright E2E + axe WCAG AA | 2 passed (offline E2E flow + 0 axe violations across 9 routes in light & dark) |
 | Extension `npm run typecheck` | Passed |
-| Extension `npm run build` | Passed |
+| Extension `npm run build` | Passed (bundled fonts + `shared/styles/`) |
 | `pip-audit` | No known vulnerabilities; local `researchbridge` package skipped |
 | `npm audit` (web) | 0 vulnerabilities |
 | `npm audit` (extension) | 0 vulnerabilities |
-| Eval harness | CLI loads (`python -m eval.harness --help`); full run not performed (see above) |
-| Docker Compose | `docker compose config` validates; stack not started (see above) |
+| Eval harness | Sample run (`d83a8d484d084584a6aeb0f509fb51b6`) recorded in [`evaluation-report.md`](evaluation-report.md); gold metrics `UNANNOTATED` |
+| Docker Compose | `docker` CLI not installed on this host; Compose file + `web/Dockerfile` updated, stack build not run |
 
 The backend tests use SQLite with hash embeddings and the extractive provider.
 They do not exercise the PostgreSQL/pgvector path, a real LLM provider or the

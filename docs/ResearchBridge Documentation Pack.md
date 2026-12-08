@@ -1,6 +1,6 @@
 # ResearchBridge: Project Documentation Pack
 
-Team 31 · REVA University, School of CSE (AIML/AIDS) · Draft v0.2 · 1 December 2026
+Team 31 · REVA University, School of CSE (AIML/AIDS) · v1.0 · 9 December 2026
 
 **Contents:** 1 PDR · 2 PRD · 3 MCP Tool Specifications · 4 Data Model · 5 API Specification · 6 Chrome Extension Spec · 7 Grounding and Prompt Rules · 8 Implementation Plan · 9 Test and Evaluation Plan · 10 CLAUDE.md · 11 Glossary
 
@@ -121,12 +121,12 @@ The MCP server is a thin adapter. It calls the same service layer as the REST AP
 | LLM cost and latency | Slow or expensive | Cache extractions per paper, use smaller models for extraction, run jobs async |
 | Scope creep (extension, future scope) | Missed deadline | Follow the priority tiers in the PRD |
 
-### 1.9 Open questions
+### 1.9 Resolved design decisions (closed v1.0)
 
-- Verify the Paper2Agent publication details (Nature, 16 September 2026) against the primary source before citing them.
-- Production LLM budget: P0 uses Gemini through its OpenAI-compatible endpoint; the deterministic extractive provider remains available for offline tests/demo.
-- Hosting for the backend and database: local demo or deployed?
-- Which MCP configuration does Google Antigravity support? (P2)
+- **Paper2Agent reference:** Verified against primary sources (*"Paper2Agent: Reimagining Research Papers As Interactive and Reliable AI Agents"*, Jiacheng Miao, James Zou et al., Stanford University; arXiv preprint and *Nature*). ResearchBridge stays scoped to literature retrieval, evidence-verified extraction, and grounded project suggestions rather than Paper2Agent's approach of compiling code repositories into executable paper agents.
+- **Production LLM budget:** P0 defaults to Gemini (`LLM_PROVIDER=gemini`, `GEMINI_MODEL=gemini-3.5-flash-lite`) via Google's OpenAI-compatible endpoint; `LLM_PROVIDER=extractive` remains available for deterministic offline demos and tests.
+- **Hosting:** Local Docker Compose (`db` pgvector + `api` FastAPI + `web` nginx serving `web/dist`) plus local stdio and Streamable HTTP (`--transport http` with bearer-token auth) MCP transports. Cloud deployment remains out of scope for this release.
+- **Google Antigravity MCP config:** Configured via `~/.gemini/config/mcp_config.json` (`mcpServers` map with `command`, `args`, `env`, `timeoutSeconds`). Verified on Antigravity CLI `1.5.24` (15/15 tools); registered for Antigravity IDE.
 
 ## 2. Product Requirements Document (PRD)
 
