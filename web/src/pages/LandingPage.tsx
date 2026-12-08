@@ -138,16 +138,7 @@ export function LandingPage() {
           </p>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            gap: 16,
-            borderLeft: "1px solid var(--rule)",
-            paddingLeft: 24,
-          }}
-        >
+        <div className="rb-hero-answer-col">
           <div>
             <div className="rb-small-caps muted" style={{ marginBottom: 6 }}>
               Question

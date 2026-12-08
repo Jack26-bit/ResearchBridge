@@ -20,6 +20,7 @@
 
   /* Accents & Provenance */
   --oxblood: #6b1f24;
+  --oxblood-fill: #6b1f24;
   --oxblood-hover: #53171b;
   --oxblood-ink: #faf7f0;
   --oxblood-soft: rgba(107, 31, 36, 0.08);
@@ -79,10 +80,11 @@
   --rule: #34302a;
   --rule-strong: #575046;
 
-  --oxblood: #c0606a;
-  --oxblood-hover: #d1747d;
-  --oxblood-ink: #12110e;
-  --oxblood-soft: rgba(192, 96, 106, 0.14);
+  --oxblood: #ce737c;
+  --oxblood-fill: #8b2c34;
+  --oxblood-hover: #a0353e;
+  --oxblood-ink: #faf7f0;
+  --oxblood-soft: rgba(206, 115, 124, 0.14);
 
   --brass: #c2a05e;
   --brass-soft: rgba(194, 160, 94, 0.16);
@@ -115,10 +117,11 @@
     --rule: #34302a;
     --rule-strong: #575046;
 
-    --oxblood: #c0606a;
-    --oxblood-hover: #d1747d;
-    --oxblood-ink: #12110e;
-    --oxblood-soft: rgba(192, 96, 106, 0.14);
+    --oxblood: #ce737c;
+    --oxblood-fill: #8b2c34;
+    --oxblood-hover: #a0353e;
+    --oxblood-ink: #faf7f0;
+    --oxblood-soft: rgba(206, 115, 124, 0.14);
 
     --brass: #c2a05e;
     --brass-soft: rgba(194, 160, 94, 0.16);

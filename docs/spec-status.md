@@ -63,6 +63,8 @@ The P0 vertical slice and the Phase 4/5 extensions are built:
 | `@phosphor-icons/react` | Light-weight icon family | Phase 3 restrained iconography alongside text labels. |
 | `@radix-ui/react-{dialog,popover,tooltip,tabs,select,toast}` | Accessible unstyled UI primitives | Phase 3 keyboard/ARIA-compliant dialogs, drawers, tabs, selects, and toasts. |
 | `@tanstack/react-query` | Server-state caching and job polling | Phase 3/4 API queries and async ingestion job polling. |
+| `@playwright/test` | End-to-end browser test runner (`devDependencies`) | Phase 6 offline E2E verification and responsive screenshot checks. |
+| `@axe-core/playwright` | Automated WCAG AA accessibility checker (`devDependencies`) | Phase 6 automated axe checks across all pages in both themes. |
 
 ## Not built or not run
 

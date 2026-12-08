@@ -99,12 +99,35 @@
   }
 }
 
+.rb-rail-col {
+  position: sticky;
+  top: 20px;
+  max-height: 75vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.rb-hero-answer-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  border-left: 1px solid var(--rule);
+  padding-left: 24px;
+}
+
 @media (max-width: 760px) {
   .rb-paper-layout {
     grid-template-columns: 1fr;
   }
   .rb-rail-col {
     display: none;
+  }
+  .rb-hero-answer-col {
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
   }
 }
 

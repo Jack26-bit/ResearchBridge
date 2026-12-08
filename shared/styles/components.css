@@ -29,9 +29,9 @@
 }
 
 .rb-btn--primary {
-  background: var(--oxblood);
+  background: var(--oxblood-fill);
   color: var(--oxblood-ink);
-  border-color: var(--oxblood);
+  border-color: var(--oxblood-fill);
 }
 
 .rb-btn--primary:hover:not(:disabled) {
@@ -128,7 +128,7 @@
 .rb-tabs__list {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 14px;
   border-bottom: 1px solid var(--rule);
   margin-bottom: 24px;
 }
@@ -866,8 +866,8 @@
 }
 
 .button--primary {
-  background: var(--oxblood);
-  border-color: var(--oxblood);
+  background: var(--oxblood-fill);
+  border-color: var(--oxblood-fill);
   color: var(--oxblood-ink);
 }
 
