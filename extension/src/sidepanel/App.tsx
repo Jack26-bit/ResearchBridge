@@ -281,13 +281,8 @@ export function App() {
     <div className="ext-app">
       <header className="ext-header">
         <div className="ext-brand">
-          <span className="ext-brand__mark" aria-hidden="true">
-            RB
-          </span>
-          <div>
-            <strong>ResearchBridge</strong>
-            <span className="ext-brand__sub">Evidence-first reading</span>
-          </div>
+          <span className="ext-brand__wordmark">ResearchBridge</span>
+          <span className="ext-brand__sub">Evidence-first reading</span>
         </div>
         <div className="ext-header__actions">
           <span className={`badge ${settings?.hasToken ? "badge--success" : "badge--warning"}`}>

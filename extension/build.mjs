@@ -14,7 +14,7 @@ const common = {
   target: ["chrome116"],
   jsx: "automatic",
   define: { "process.env.NODE_ENV": '"production"' },
-  // Shared UI lives outside extension/; resolve React from this package.
+  // Shared UI lives outside extension/; resolve React and fonts from this package.
   nodePaths: [path.join(root, "node_modules")],
   legalComments: "none",
   logLevel: "info",
@@ -47,9 +47,17 @@ await Promise.all([
     outfile: path.join(outdir, "popup.js"),
     format: "iife",
   }),
+  build({
+    bundle: true,
+    entryPoints: [path.join(root, "src/styles.css")],
+    outfile: path.join(outdir, "styles.css"),
+    nodePaths: [path.join(root, "node_modules")],
+    loader: { ".woff2": "file", ".woff": "file" },
+    assetNames: "assets/[name]-[hash]",
+    legalComments: "none",
+    logLevel: "info",
+  }),
 ]);
 
 await cp(path.join(root, "public"), outdir, { recursive: true });
-await cp(path.join(root, "src/styles.css"), path.join(outdir, "styles.css"));
-await cp(path.join(root, "src/base.css"), path.join(outdir, "base.css"));
 console.log(`Built extension in ${outdir}`);
