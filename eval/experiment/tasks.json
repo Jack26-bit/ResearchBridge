@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "T1-sat-seg",
+      "title": "Select an architecture for satellite image segmentation",
+      "prompt": "Compare at least three published segmentation architectures (e.g., U-Net, SegFormer, Mask2Former) for multi-spectral satellite imagery under limited GPU memory. Recommend one with verbatim reported metrics, datasets, and stated limitations.",
+      "required_outputs": ["recommended_architecture", "verbatim_metrics_with_units", "dataset_names", "limitations", "source_citations"]
+    },
+    {
+      "id": "T2-rag-chunking",
+      "title": "Design retrieval and chunking for scientific PDFs",
+      "prompt": "Using RAG literature (e.g., Lewis et al. 2020 and follow-ups), recommend a retrieval and chunking strategy for technical PDFs, citing reported trade-offs and open problems.",
+      "required_outputs": ["retrieval_strategy", "reported_tradeoffs", "open_problems", "source_citations"]
+    },
+    {
+      "id": "T3-transformer-efficiency",
+      "title": "Evaluate attention complexity trade-offs",
+      "prompt": "Compare standard self-attention (Vaswani et al. 2017) against linear/sparse attention variants for long-sequence encoding. Report exact complexity or benchmark numbers from the papers and flag anything not reported.",
+      "required_outputs": ["complexity_or_benchmarks", "not_reported_gaps", "source_citations"]
+    },
+    {
+      "id": "T4-project-improvement",
+      "title": "Propose grounded improvements for demo/sample_project",
+      "prompt": "Inspect demo/sample_project (README.md, requirements.txt, config.json, src/) and propose 2 concrete improvements grounded in published future-scope or limitation statements from 2-3 papers. Separate author statements from your own suggestions.",
+      "required_outputs": ["project_facts_read", "author_future_scope_quotes", "ai_suggested_improvements", "effort_and_benefit"]
+    }
+  ]
+}

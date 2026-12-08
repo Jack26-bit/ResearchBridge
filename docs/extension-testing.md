@@ -1,5 +1,7 @@
 # Chrome extension manual test checklist
 
+> **Status:** `manual — not run` (unpacked Chrome extension loading is not available in the automated browser environment).
+
 Prompt 11 asks for a loadable unpacked Manifest V3 extension that can save an
 arXiv paper and make it retrievable through the MCP server. Run this checklist
 against a local backend. Record the date, Chrome version and API commit next to

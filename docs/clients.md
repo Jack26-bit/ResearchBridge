@@ -15,11 +15,7 @@ Verified on 4 December 2026 on Windows with:
 | Google Antigravity CLI (`agy`) | 1.5.24 |
 | Claude Code | 2.1.175 (connection check on 2 December 2026) |
 
-The server is stdio-only. All clients below launch the same
-`scripts/run_mcp_server.cmd` launcher, which sets `PYTHONPATH` and runs
-`python -m mcp_server.server`. The server reads `.env` from the repository root
-by absolute path, so the API token does not need to be copied into a client
-configuration file.
+The server supports **stdio** (local) and **Streamable HTTP** (`--transport http --host 127.0.0.1 --port 8001 --path /mcp`) with the same hashed bearer-token lookup. Local clients below launch `scripts/run_mcp_server.cmd` (Windows) or `scripts/run_mcp_server.sh` (macOS/Linux), which set `PYTHONPATH` and run `python -m mcp_server.server`. The server reads `.env` from the repository root by absolute path, so the API token does not need to be copied into a client configuration file.
 
 ## Test fixture
 
@@ -273,13 +269,18 @@ These are service-level warnings, not client failures:
 - `compare_papers` requires 2 to 6 paper IDs. A one-paper request is a contract
   validation error, not a server crash.
 
+## 9 December 2026 verification update
+
+- **Python MCP stdio client (`mcp 2.3.0`)** against `scripts/run_mcp_server.cmd` (SQLite + `EMBEDDING_PROVIDER=hash` + `LLM_PROVIDER=extractive`, 3 ingested demo papers): **all 15 tools** returned `status=ok`, both resources (`library://papers`, `paper://{paper_id}`) returned `ok`, and all 3 prompts (`literature_review`, `implement_from_paper`, `improve_my_project`) returned `messages=1`.
+- **Streamable HTTP transport (`mcp_server.server:build_http_app`)**: verified in `backend/tests/test_mcp.py::test_streamable_http_requires_valid_bearer_token` (401 `UNAUTHORIZED` on missing/invalid bearer token, 200 on valid `initialize`).
+- **Antigravity IDE (`~/.gemini/config/mcp_config.json`)**: registered `researchbridge` pointing to `scripts/run_mcp_server.cmd`. A live IDE chat restart was not performed in this session to invoke tools from the IDE UI.
+- **Claude Code (`2.1.220`)**: `claude mcp add` and `claude mcp list` verified `researchbridge - √ Connected`; `claude -p` returned `Not logged in · Please run /login`, so per-tool calls via Claude Code remain unrun on this host.
+
 ## Known limitations
 
-- The server is stdio-only. None of these clients were tested against a remote
-  HTTP MCP transport because one is not implemented.
-- Antigravity workspace configuration was not loaded by `agy mcp list` 1.5.24.
-  Use the global config or `agy mcp add` until this is confirmed fixed. The IDE
-  and app were not tested.
+- Streamable HTTP transport (`--transport http`) is verified by automated ASGI tests; it has not yet been tested against a remote hosted client over the network.
+- Antigravity workspace configuration was not loaded by `agy mcp list` 1.5.24; use `~/.gemini/config/mcp_config.json`.
+- Claude Code `2.1.220` connection is verified, but per-tool execution requires an authenticated Claude Code session (`/login`).
 - Antigravity's CLI list command does not probe server health; a successful
   `enabled` row is not proof that the server starts.
 - Claude Code was not exercised per tool in this session, by request. Only its

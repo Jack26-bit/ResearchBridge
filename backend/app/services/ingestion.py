@@ -450,3 +450,63 @@ async def run_ingestion_job(job_id: str) -> None:
         get_shared_embeddings(),
         get_shared_llm(),
     )
+
+
+async def requeue_unfinished_jobs(
+    *,
+    session_factory: async_sessionmaker[AsyncSession] | None = None,
+    settings: Settings | None = None,
+    acquisition: AcquisitionService | None = None,
+    embeddings: EmbeddingProvider | None = None,
+    llm: LLMProvider | None = None,
+) -> int:
+    """Re-queue ingestion jobs left in queued or running state after a restart."""
+    factory = session_factory or get_session_factory()
+    active_settings = settings or get_settings()
+    active_acquisition = acquisition or get_shared_acquisition()
+    active_embeddings = embeddings or get_shared_embeddings()
+    active_llm = llm or get_shared_llm()
+
+    requeued = 0
+    seen_papers: set[uuid.UUID] = set()
+    async with factory() as session:
+        rows = (
+            await session.scalars(
+                select(IngestionJob)
+                .where(IngestionJob.status.in_(("queued", "running")))
+                .order_by(IngestionJob.created_at.asc())
+            )
+        ).all()
+        if not rows:
+            return 0
+        context = ServiceContext(
+            session=session,
+            settings=active_settings,
+            acquisition=active_acquisition,
+            embeddings=active_embeddings,
+            llm=active_llm,
+            user=None,
+            session_factory=factory,
+        )
+        for job in rows:
+            if job.paper_id is None:
+                continue
+            paper = await session.get(Paper, job.paper_id)
+            if paper is None:
+                continue
+            if await has_chunks(session, paper.id):
+                job.status = "done"
+                continue
+            if paper.id in seen_papers:
+                continue
+            existing = _BACKGROUND_TASKS.get(paper.id)
+            if existing is not None and not existing.done():
+                seen_papers.add(paper.id)
+                continue
+            if job.status == "running":
+                job.status = "queued"
+            seen_papers.add(paper.id)
+            _schedule_ingestion(context, paper, job)
+            requeued += 1
+        await session.commit()
+    return requeued

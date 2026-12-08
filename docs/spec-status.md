@@ -4,7 +4,7 @@ This page records what the repository actually implements, what changed from the
 original prompt pack, and what was not run. It is the companion to
 [`CLAUDE.md`](../CLAUDE.md) and [`demo-script.md`](demo-script.md).
 
-Last updated: 5 December 2026.
+Last updated: 9 December 2026.
 
 ## Built
 
@@ -20,8 +20,10 @@ The P0 vertical slice and the Phase 4/5 extensions are built:
 - Cited summary, methodology, results, future-scope, ask, comparison, citation,
   implementation, equation, research-gap, project-analysis and
   improvement-suggestion services.
-- REST API under `/v1`, MCP server over stdio with 15 tools, two resources and
-  three prompts.
+- REST API under `/v1`, MCP server over stdio and Streamable HTTP (`--transport http` with bearer-token auth) with 15 tools, two resources and three prompts, plus `scripts/run_mcp_server.sh` for POSIX.
+- Startup ingestion job re-queuing (`requeue_unfinished_jobs` in FastAPI `lifespan`) so `queued`/`running` jobs resume after restart.
+- `web/Dockerfile`, `web/nginx.conf` (`index.html` fallback), and `web` service in `docker-compose.yml`.
+- Controlled-experiment kit (`eval/experiment/`) and [`evaluation-report.md`](evaluation-report.md).
 - React 19 + TypeScript + Vite web app with evidence-first paper views.
 - Manifest V3 Chrome extension with side panel, popup, detection, save,
   future-scope handoff, highlight-to-explain and compare tray.
@@ -59,11 +61,11 @@ The P0 vertical slice and the Phase 4/5 extensions are built:
 | Item | Status | What is needed |
 | --- | --- | --- |
 | Prompt 13 evaluation run | Not run | A filled `eval/annotations.csv` (human annotations, no invented values), a running PostgreSQL/pgvector stack, and the demo papers ingested. Then `python -m eval.harness --gold --annotations eval/annotations.csv`. |
-| `docs/evaluation-report.md` | Not produced | The report requires the run above. The harness intentionally reports `UNANNOTATED` rather than estimating. |
-| Clean `docker compose up` from scratch | Not verified in this session | Docker Desktop was not running. The Compose file, Dockerfile and `.dockerignore` were updated, but the image build and full PostgreSQL/API stack need a machine with Docker. |
-| Claude Code per-tool matrix | Not rerun on 4-5 December | The 2 December 2026 connection check is recorded in [`clients.md`](clients.md) and [`mcp-setup.md`](mcp-setup.md). Run the demo prompts in Claude Code to refresh the matrix. |
-| Antigravity IDE/desktop app | Not tested | Only the Antigravity CLI 1.5.24 was tested. The IDE and desktop app may use a different config path or UI. |
-| Manual browser extension checklist | Not run | Follow [`extension-testing.md`](extension-testing.md) in a real Chrome profile. The extension builds and typechecks, but a human still needs to load it and click through the tabs. |
+| `docs/evaluation-report.md` | Produced (sample run) | Sample run (`d83a8d484d084584a6aeb0f509fb51b6`, extractive) recorded; gold set and controlled experiment remain `UNANNOTATED` until humans fill `eval/annotations.csv` and run participants. |
+| Clean `docker compose up` from scratch | Not verified on this host | `docker` is not installed on this machine (`where.exe docker` returned not found). `docker-compose.yml`, `web/Dockerfile`, and `web/nginx.conf` were added, but the composed build was not run. |
+| Claude Code per-tool matrix | Connection verified (`2.1.220`) | `claude mcp list` shows `√ Connected`; `claude -p` returned `Not logged in · Please run /login`, so per-tool calls were not run. |
+| Antigravity IDE/desktop app | Config registered | Registered in `~/.gemini/config/mcp_config.json`; live IDE session restart was not performed. All 15 tools, 2 resources, and 3 prompts passed via Python MCP stdio client. |
+| Manual browser extension checklist | Manual — not run | Unpacked extension loading is not available in the automated browser environment; marked manual — not run in [`extension-testing.md`](extension-testing.md). |
 | Deployment / push | Not done | All commits are local. No hosting, TLS, reverse proxy or production secrets were configured. |
 
 ## Test status on this build

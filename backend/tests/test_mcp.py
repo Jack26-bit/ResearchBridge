@@ -198,3 +198,100 @@ async def test_suggest_improvements_tool_rejects_invalid_project_context(mcp_bun
     assert payload is not None
     assert payload["status"] == "error"
     assert payload["error"]["code"] == "INVALID_INPUT"
+
+
+@pytest.mark.asyncio
+async def test_streamable_http_requires_valid_bearer_token(db_engine, test_user, monkeypatch):
+    import httpx
+    from mcp_server.server import build_http_app
+
+    from app.services import context as context_module
+
+    monkeypatch.setattr(context_module, "_acquisition", FakeAcquisition())
+    monkeypatch.setattr(context_module, "_embeddings", HashEmbeddingProvider(384))
+    monkeypatch.setattr(context_module, "_llm", ExtractiveProvider())
+    factory = async_sessionmaker(db_engine, expire_on_commit=False)
+    http_app = build_http_app(MCPService(token="", session_factory=factory))
+
+    async with http_app.router.lifespan_context(http_app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=http_app),
+            base_url="http://127.0.0.1:8001",
+        ) as client:
+            unauth = await client.post(
+                "/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+            )
+            assert unauth.status_code == 401
+            assert unauth.json()["error"]["code"] == "UNAUTHORIZED"
+
+            bad = await client.post(
+                "/mcp",
+                headers={"Authorization": "Bearer wrong-token"},
+                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+            )
+            assert bad.status_code == 401
+            assert bad.json()["error"]["code"] == "UNAUTHORIZED"
+
+            init_resp = await client.post(
+                "/mcp",
+                headers={
+                    "Authorization": f"Bearer {TEST_TOKEN}",
+                    "Accept": "application/json, text/event-stream",
+                },
+                json={
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": {
+                        "protocolVersion": "2025-03-26",
+                        "capabilities": {},
+                        "clientInfo": {"name": "pytest", "version": "0.1"},
+                    },
+                },
+            )
+            assert init_resp.status_code == 200
+            assert "researchbridge" in init_resp.text
+
+
+@pytest.mark.asyncio
+async def test_requeue_unfinished_jobs_schedules_queued_and_running(
+    db_engine, db_session, monkeypatch
+):
+    import asyncio
+
+    from app.config import Settings
+    from app.models.db import IngestionJob, Paper
+    from app.services import ingestion as ingestion_module
+
+    paper = Paper(
+        source="arxiv",
+        title="Attention Is All You Need",
+        authors=[{"name": "Ashish Vaswani"}],
+        abstract="We propose the Transformer.",
+        access_status="abstract_only",
+    )
+    db_session.add(paper)
+    await db_session.commit()
+    await db_session.refresh(paper)
+
+    job = IngestionJob(paper_id=paper.id, status="running")
+    db_session.add(job)
+    await db_session.commit()
+    await db_session.refresh(job)
+
+    factory = async_sessionmaker(db_engine, expire_on_commit=False)
+    requeued = await ingestion_module.requeue_unfinished_jobs(
+        session_factory=factory,
+        settings=Settings(),
+        acquisition=FakeAcquisition(),
+        embeddings=HashEmbeddingProvider(384),
+        llm=ExtractiveProvider(),
+    )
+    assert requeued == 1
+
+    task = ingestion_module._BACKGROUND_TASKS.get(paper.id)
+    if task is not None:
+        await asyncio.wait_for(task, timeout=10)
+
+    await db_session.refresh(job)
+    assert job.status == "done"

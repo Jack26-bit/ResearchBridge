@@ -6,14 +6,21 @@ is the common envelope, including evidence objects and not_reported fields.
 
 from __future__ import annotations
 
+import argparse
 import sys
 from typing import Any, Literal
 
 from mcp.server.mcpserver import MCPServer
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.config import get_settings
+from app.db import get_session_factory
+from app.envelope import error as error_envelope
+from app.errors import UnauthorizedError
 from app.models.schemas import Envelope
-from mcp_server.service import MCPService
+from app.services.auth import get_user_by_token
+from mcp_server.service import MCPService, reset_request_token, set_request_token
 
 INSTRUCTIONS = """ResearchBridge finds papers, indexes open-access PDFs and answers
 questions with verified evidence. Use search_papers first; pass the returned
@@ -286,7 +293,86 @@ def build_server(service: MCPService) -> MCPServer:
     return mcp
 
 
+def _extract_bearer_token(scope: Scope) -> str | None:
+    for raw_name, raw_value in scope.get("headers", ()):
+        if raw_name.lower() == b"authorization":
+            value = raw_value.decode("latin-1").strip()
+            scheme, _, token = value.partition(" ")
+            if scheme.lower() == "bearer" and token.strip():
+                return token.strip()
+    return None
+
+
+class BearerAuthMiddleware:
+    """Authenticate Streamable HTTP MCP requests using the same hashed-token lookup."""
+
+    def __init__(self, app: ASGIApp, service: MCPService) -> None:
+        self.app = app
+        self.service = service
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        token = _extract_bearer_token(scope)
+        factory = self.service.session_factory or get_session_factory()
+        try:
+            async with factory() as session:
+                await get_user_by_token(session, token)
+        except UnauthorizedError as exc:
+            payload = error_envelope(exc.code, exc.message).model_dump(mode="json")
+            response = JSONResponse(status_code=exc.http_status, content=payload)
+            await response(scope, receive, send)
+            return
+
+        handle = set_request_token(token)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            reset_request_token(handle)
+
+
+def build_http_app(
+    service: MCPService | None = None,
+    *,
+    path: str = "/mcp",
+    host: str = "127.0.0.1",
+) -> ASGIApp:
+    active_service = service or MCPService(token="")
+    server = build_server(active_service)
+    starlette_app = server.streamable_http_app(
+        streamable_http_path=path,
+        stateless_http=True,
+        host=host,
+    )
+    starlette_app.add_middleware(BearerAuthMiddleware, service=active_service)
+    return starlette_app
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="ResearchBridge MCP server")
+    parser.add_argument(
+        "--transport",
+        choices=["stdio", "http"],
+        default="stdio",
+        help="MCP transport: stdio (default) or streamable http",
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="HTTP bind host")
+    parser.add_argument("--port", type=int, default=8001, help="HTTP bind port")
+    parser.add_argument("--path", default="/mcp", help="Streamable HTTP path")
+    args = parser.parse_args()
+
+    if args.transport == "http":
+        import uvicorn
+
+        uvicorn.run(
+            build_http_app(MCPService(token=""), path=args.path, host=args.host),
+            host=args.host,
+            port=args.port,
+        )
+        return
+
     settings = get_settings()
     if not settings.researchbridge_api_token:
         print(
@@ -296,8 +382,8 @@ def main() -> None:
             file=sys.stderr,
         )
         raise SystemExit(2)
-    mcp = build_server(MCPService(token=settings.researchbridge_api_token))
-    mcp.run(transport="stdio")
+    server = build_server(MCPService(token=settings.researchbridge_api_token))
+    server.run(transport="stdio")
 
 
 mcp = build_server(MCPService())

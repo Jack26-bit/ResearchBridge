@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from contextvars import ContextVar, Token
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -58,6 +59,16 @@ from app.services.presentation import (
 
 logger = logging.getLogger(__name__)
 
+_REQUEST_TOKEN: ContextVar[str | None] = ContextVar("mcp_request_token", default=None)
+
+
+def set_request_token(token: str | None) -> Token[str | None]:
+    return _REQUEST_TOKEN.set(token)
+
+
+def reset_request_token(token_handle: Token[str | None]) -> None:
+    _REQUEST_TOKEN.reset(token_handle)
+
 
 class MCPService:
     """Thin adapter shared by MCP tools and resources.
@@ -78,9 +89,12 @@ class MCPService:
     @asynccontextmanager
     async def _context(self) -> AsyncIterator[tuple[ServiceContext, User]]:
         factory = self.session_factory or get_session_factory()
+        active_token = _REQUEST_TOKEN.get()
+        if active_token is None:
+            active_token = self.token
         async with factory() as session:
             try:
-                user = await get_user_by_token(session, self.token)
+                user = await get_user_by_token(session, active_token)
                 context = build_context(
                     session,
                     user=user,
