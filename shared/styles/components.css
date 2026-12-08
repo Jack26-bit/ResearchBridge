@@ -715,3 +715,231 @@
 .muted {
   color: var(--graphite);
 }
+
+/* --- Shared Paper-Tab & Extension Surfaces (FieldCard, FutureScopeCard, Ask, Citations, Code) --- */
+.field-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field-card,
+.future-card,
+.answer-card,
+.citation-card,
+.repo-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-paper);
+  padding: 16px 18px;
+}
+
+.field-card__header,
+.future-card__header,
+.answer-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.field-card__header h3,
+.answer-card__header h3 {
+  font-family: var(--font-reading);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.value-text,
+.future-card__text,
+.answer-card__text {
+  font-family: var(--font-reading);
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0 0 8px;
+}
+
+.not-reported {
+  font-size: 14px;
+  color: var(--graphite);
+  font-style: italic;
+  margin: 0;
+}
+
+.mode-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mode {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+}
+
+.mode--active {
+  border-color: var(--oxblood);
+  background: var(--oxblood-soft);
+}
+
+.mode__label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mode__description {
+  font-size: 12px;
+  color: var(--graphite);
+}
+
+.ask-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.ask-form textarea {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.ask-form__actions,
+.toolbar,
+.suggestion-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.suggestion {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 5px 10px;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.suggestion:hover {
+  border-color: var(--oxblood);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button--primary {
+  background: var(--oxblood);
+  border-color: var(--oxblood);
+  color: var(--oxblood-ink);
+}
+
+.button--secondary {
+  background: var(--surface);
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+
+.button--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--graphite);
+}
+
+.button--small {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+.warning-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.inline-notice,
+.warning-item {
+  padding: 10px 14px;
+  border-left: 3px solid var(--brass);
+  background: var(--status-warn-bg);
+  font-size: 13.5px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.inline-notice--danger {
+  border-left-color: var(--oxblood);
+  background: var(--status-danger-bg);
+}
+
+.state {
+  padding: 24px 18px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-paper);
+}
+
+.state__eyebrow {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  font-size: 12px;
+  color: var(--graphite);
+  margin: 0 0 4px;
+}
+
+.state__title {
+  font-family: var(--font-reading);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.hint,
+.eyebrow {
+  font-size: 12.5px;
+  color: var(--graphite);
+}
+
+.eyebrow {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  margin: 0;
+}

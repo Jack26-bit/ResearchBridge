@@ -1,18 +1,21 @@
 import { Link } from "react-router-dom";
+import { EmptyState } from "../components/ui/EmptyState";
 
 export function NotFoundPage() {
   return (
-    <div className="page">
-      <div className="state state--empty">
-        <p className="state__eyebrow">404</p>
-        <p className="state__title">That page does not exist</p>
-        <div className="state__detail">Check the address, or start from search.</div>
-        <div className="state__actions">
-          <Link className="button button--primary" to="/search">
-            Go to search
+    <EmptyState
+      title="Page not found"
+      description="That route does not exist in this reading room. Return home or search the literature."
+      action={
+        <div className="rb-row" style={{ justifyContent: "center" }}>
+          <Link to="/" className="rb-btn rb-btn--primary rb-btn--sm">
+            Home
+          </Link>
+          <Link to="/search" className="rb-btn rb-btn--secondary rb-btn--sm">
+            Search papers
           </Link>
         </div>
-      </div>
-    </div>
+      }
+    />
   );
 }

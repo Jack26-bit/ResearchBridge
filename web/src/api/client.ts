@@ -5,6 +5,7 @@ import type {
   CitationsData,
   CompareMatrix,
   Envelope,
+  EquationExplanationData,
   FutureScopeData,
   ImplementationsData,
   IngestPendingData,
@@ -13,10 +14,12 @@ import type {
   LibraryItemOut,
   MethodologyData,
   PaperOut,
+  ProjectAnalysis,
   ResearchGapsData,
   ResultsData,
   SearchData,
   SectionOut,
+  SuggestionsData,
   SummaryData,
   SummaryMode,
   UploadData,
@@ -383,6 +386,47 @@ export function getResearchGaps(
       paper_ids: values.paperIds,
       topic: values.topic,
       max_items: values.maxItems ?? 10,
+    },
+    signal,
+  });
+}
+
+export function explainEquation(
+  paperId: string,
+  equation: string,
+  signal?: AbortSignal,
+): Promise<ApiResponse<EquationExplanationData>> {
+  return request<EquationExplanationData>(
+    `/v1/papers/${encodeURIComponent(paperId)}/equations/explain`,
+    {
+      method: "POST",
+      body: { equation },
+      signal,
+    },
+  );
+}
+
+export function analyseProject(
+  values: { summary: string; files?: string[] },
+  signal?: AbortSignal,
+): Promise<ApiResponse<ProjectAnalysis>> {
+  return request<ProjectAnalysis>("/v1/projects/analyse", {
+    method: "POST",
+    body: { summary: values.summary, files: values.files },
+    signal,
+  });
+}
+
+export function suggestImprovements(
+  values: { projectContext: ProjectAnalysis; paperIds: string[]; maxItems?: number },
+  signal?: AbortSignal,
+): Promise<ApiResponse<SuggestionsData>> {
+  return request<SuggestionsData>("/v1/projects/suggestions", {
+    method: "POST",
+    body: {
+      project_context: values.projectContext,
+      paper_ids: values.paperIds,
+      max_items: values.maxItems ?? 5,
     },
     signal,
   });
