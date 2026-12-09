@@ -1,45 +1,26 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import {
-  ApiError,
-  asApiError,
-  getPaper,
-  saveToLibrary,
-} from "../api/client";
-import type { PaperOut, SourceRef, WarningMessage } from "../api/types";
-import {
-  AccessBadge,
-  Badge,
-  SourceBadge,
-} from "../components/Badge";
-import { Tabs, type TabDefinition } from "../components/Tabs";
-import {
-  ErrorState,
-  InlineNotice,
-  LoadingState,
-} from "../components/States";
-import { WarningList } from "../components/WarningList";
+import { ApiError, asApiError, getPaper, getSections, saveToLibrary } from "../api/client";
+import type { Evidence, PaperOut, SectionOut, SourceRef, WarningMessage } from "../api/types";
 import { useCompare } from "../compare/CompareContext";
+import { AccessBadge, Badge, SourceBadge } from "../components/Badge";
+import { Button } from "../components/ui/Button";
+import { ProvenanceLegend } from "../components/ui/ProvenanceMark";
+import { RadixTabs } from "../components/ui/RadixTabs";
+import { SectionRail } from "../components/ui/SectionRail";
+import { Sidenote, SidenoteSheet } from "../components/ui/Sidenote";
+import { Skeleton } from "../components/ui/Skeleton";
+import { SourceDrawer } from "../components/ui/SourceDrawer";
+import { WarningNote } from "../components/ui/WarningNote";
 import { useAsync } from "../hooks/useAsync";
 import { formatAuthors, humanize } from "../lib/format";
 import { AskTab } from "./paper/AskTab";
 import { CitationsTab } from "./paper/CitationsTab";
 import { CodeTab } from "./paper/CodeTab";
+import { EquationsTab } from "./paper/EquationsTab";
 import { ExtractionPanel } from "./paper/ExtractionPanel";
 import { FutureScopeTab } from "./paper/FutureScopeTab";
 import { SummaryTab } from "./paper/SummaryTab";
-
-const TABS: TabDefinition[] = [
-  { id: "summary", label: "Summary" },
-  { id: "methodology", label: "Methodology" },
-  { id: "results", label: "Results" },
-  { id: "future-scope", label: "Future scope" },
-  { id: "ask", label: "Ask" },
-  { id: "citations", label: "Citations" },
-  { id: "code", label: "Code" },
-];
-
-type SaveState = "idle" | "saving" | "saved" | "error";
 
 function PaperView({
   paper,
@@ -51,25 +32,29 @@ function PaperView({
   warnings: WarningMessage[];
 }) {
   const [activeTab, setActiveTab] = useState("summary");
-  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [sections, setSections] = useState<SectionOut[]>([]);
+  const [activeSectionId, setActiveSectionId] = useState<string | undefined>(undefined);
+  const [drawerEvidence, setDrawerEvidence] = useState<Evidence | null>(null);
+  const [sheetState, setSheetState] = useState<{ index: number; evidence: Evidence } | null>(null);
+  const [activeRef, setActiveRef] = useState<number | null>(null);
   const compare = useCompare();
   const inCompare = compare.has(paper.id);
 
-  const externalLinks = new Map<string, string>();
-  if (paper.url) {
-    externalLinks.set(paper.url, "Publisher page");
-  }
-  if (paper.pdf_url) {
-    externalLinks.set(paper.pdf_url, "PDF");
-  }
-  if (paper.doi) {
-    externalLinks.set(`https://doi.org/${paper.doi}`, "DOI");
-  }
-  if (paper.arxiv_id) {
-    externalLinks.set(`https://arxiv.org/abs/${paper.arxiv_id}`, "arXiv");
-  }
+  useEffect(() => {
+    const controller = new AbortController();
+    getSections(paper.id, controller.signal)
+      .then(({ envelope }) => {
+        const list = envelope.data?.sections ?? [];
+        setSections(list);
+        if (list[0]) setActiveSectionId(list[0].id);
+      })
+      .catch(() => {
+        setSections([]);
+      });
+    return () => controller.abort();
+  }, [paper.id]);
 
   async function handleSave() {
     setSaveState("saving");
@@ -83,116 +68,201 @@ function PaperView({
     }
   }
 
-  function handleCompare() {
-    const outcome = compare.toggle({
-      paper_id: paper.id,
-      title: paper.title,
-      year: paper.year,
-    });
-    if (outcome === "full") {
-      setNotice(`Compare supports up to ${compare.max} papers. Remove one before adding another.`);
-    } else {
-      setNotice(null);
-    }
-  }
+  const callNumber = paper.arxiv_id
+    ? `arXiv:${paper.arxiv_id}`
+    : paper.doi
+      ? `doi:${paper.doi}`
+      : paper.id.slice(0, 8);
+
+  const lowConfWarning =
+    sections.length > 0 && sections.every((s) => s.name === "other" || s.name === "abstract")
+      ? "Heuristic section detection fell back to a single body block."
+      : null;
+
+  const sampleSidenotes: Evidence[] = paper.abstract
+    ? [
+        {
+          paper_id: paper.id,
+          chunk_id: sections[0]?.id ?? paper.id,
+          section: "abstract",
+          page: 1,
+          excerpt: paper.abstract.slice(0, 220),
+          provenance: "published",
+          confidence: "high",
+        },
+      ]
+    : [];
+
+  const selectedSection = sections.find((s) => s.id === activeSectionId);
 
   return (
-    <div className="page paper-page">
-      <Link to="/search" className="back-link">
-        ← Back to search
-      </Link>
+    <div className="rb-stack rb-stack--lg">
+      <div>
+        <Link to="/search" className="rb-small-caps" style={{ color: "var(--oxblood)", textDecoration: "none" }}>
+          ← Back to search
+        </Link>
+      </div>
 
-      <header className="paper-header">
-        <div className="paper-header__main">
+      <header style={{ borderBottom: "1px solid var(--rule)", paddingBottom: 20 }}>
+        <div className="rb-row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
           <div className="badge-row">
             <SourceBadge source={paper.source} />
             <AccessBadge status={paper.access_status} />
             {paper.license ? <Badge tone="neutral">{humanize(paper.license)}</Badge> : null}
           </div>
-          <h1>{paper.title}</h1>
-          <p className="paper-header__authors">{formatAuthors(paper.authors)}</p>
-          <p className="paper-header__meta">
-            {[paper.year, paper.venue].filter(Boolean).join(" · ") || "Year and venue not reported"}
-          </p>
-          {externalLinks.size > 0 ? (
-            <div className="paper-header__links">
-              {Array.from(externalLinks.entries()).map(([href, label]) => (
-                <a key={href} href={href} target="_blank" rel="noreferrer noopener">
-                  {label} ↗
-                </a>
-              ))}
-            </div>
-          ) : null}
+          <span className="rb-mono muted" style={{ fontSize: 12 }}>
+            {callNumber}
+          </span>
         </div>
 
-        <div className="paper-header__actions">
-          <button
-            type="button"
-            className="button button--primary"
+        <h1 style={{ fontFamily: "var(--font-reading)", fontSize: "clamp(1.75rem, 3vw, 2.35rem)", margin: "0 0 8px", lineHeight: 1.2 }}>
+          {paper.title}
+        </h1>
+        <p className="muted" style={{ margin: "0 0 4px", fontSize: 15 }}>
+          {formatAuthors(paper.authors)}
+        </p>
+        <p className="muted" style={{ margin: "0 0 14px", fontSize: 13.5 }}>
+          {[paper.year, paper.venue].filter(Boolean).join(" · ") || "Year and venue not reported"}
+        </p>
+
+        <div className="rb-row">
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => void handleSave()}
             disabled={saveState === "saving" || saveState === "saved"}
           >
-            {saveState === "saving"
-              ? "Saving…"
-              : saveState === "saved"
-                ? "Saved to library ✓"
-                : "Save to library"}
-          </button>
-          <button
-            type="button"
-            className={`button button--secondary${inCompare ? " is-active" : ""}`}
-            aria-pressed={inCompare}
-            onClick={handleCompare}
+            {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved to library" : "Save to library"}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              compare.toggle({ paper_id: paper.id, title: paper.title, year: paper.year })
+            }
           >
             {inCompare ? "In compare" : "Add to compare"}
-          </button>
+          </Button>
+          {paper.url ? (
+            <a href={paper.url} target="_blank" rel="noreferrer noopener" className="rb-btn rb-btn--quiet rb-btn--sm">
+              Original source
+            </a>
+          ) : null}
         </div>
       </header>
 
-      {warnings.length ? <WarningList warnings={warnings} /> : null}
+      {warnings.map((w, i) => (
+        <WarningNote key={`${w.code}-${i}`} code={w.code}>
+          {w.message}
+        </WarningNote>
+      ))}
 
       {paper.access_status === "abstract_only" ? (
-        <InlineNotice tone="warning">
-          Only the abstract is available for this paper. Full-text extraction may return{" "}
-          <strong>Not reported</strong>. If you have the PDF, upload it from the Library to index
-          the full text.
-        </InlineNotice>
+        <WarningNote code="ABSTRACT_ONLY">
+          Only the abstract is available for this paper. Upload the PDF in Library to index full text.
+        </WarningNote>
       ) : null}
 
-      {saveState === "error" && saveError ? (
-        <InlineNotice tone="danger">{saveError}</InlineNotice>
+      {saveError ? (
+        <WarningNote code="SAVE_ERROR" tone="danger">
+          {saveError}
+        </WarningNote>
       ) : null}
 
-      {notice ? <InlineNotice tone="warning">{notice}</InlineNotice> : null}
+      <div className="rb-paper-layout">
+        <div className="rb-rail-col">
+          <SectionRail
+            sections={sections.map((s) => ({
+              id: s.id,
+              name: s.name,
+              page_start: s.page_start ?? null,
+              page_end: s.page_end ?? null,
+            }))}
+            activeId={activeSectionId}
+            onSelect={(sid) => {
+              setActiveSectionId(sid);
+              const sec = sections.find((x) => x.id === sid);
+              if (sec) {
+                setDrawerEvidence({
+                  paper_id: paper.id,
+                  chunk_id: sec.id,
+                  section: sec.name,
+                  page: sec.page_start ?? null,
+                  excerpt: sec.text.slice(0, 260),
+                  provenance: "published",
+                  confidence: "high",
+                });
+              }
+            }}
+            lowConfidenceWarning={lowConfWarning}
+          />
+        </div>
 
-      {paper.abstract ? (
-        <details className="abstract">
-          <summary>Abstract</summary>
-          <p>{paper.abstract}</p>
-        </details>
-      ) : null}
+        <div>
+          <ProvenanceLegend />
+          <RadixTabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            items={[
+              { id: "summary", label: "Summary", content: <SummaryTab paper={paper} sources={sources} /> },
+              {
+                id: "methodology",
+                label: "Methodology",
+                content: <ExtractionPanel paper={paper} sources={sources} kind="methodology" />,
+              },
+              {
+                id: "results",
+                label: "Results",
+                content: <ExtractionPanel paper={paper} sources={sources} kind="results" />,
+              },
+              { id: "future-scope", label: "Future scope", content: <FutureScopeTab paper={paper} sources={sources} /> },
+              { id: "ask", label: "Ask", content: <AskTab paper={paper} sources={sources} /> },
+              { id: "citations", label: "Citations", content: <CitationsTab paper={paper} /> },
+              { id: "code", label: "Code", content: <CodeTab paper={paper} /> },
+              {
+                id: "equations",
+                label: "Equations",
+                content: <EquationsTab paper={paper} onSelectEvidence={(ev) => setDrawerEvidence(ev)} />,
+              },
+            ]}
+          />
+        </div>
 
-      <Tabs tabs={TABS} active={activeTab} onChange={setActiveTab} label="Paper views" />
-
-      <div
-        className="tab-panel"
-        role="tabpanel"
-        id={`panel-${activeTab}`}
-        aria-labelledby={`tab-${activeTab}`}
-        tabIndex={0}
-      >
-        {activeTab === "summary" ? <SummaryTab paper={paper} sources={sources} /> : null}
-        {activeTab === "methodology" ? (
-          <ExtractionPanel paper={paper} sources={sources} kind="methodology" />
-        ) : null}
-        {activeTab === "results" ? (
-          <ExtractionPanel paper={paper} sources={sources} kind="results" />
-        ) : null}
-        {activeTab === "future-scope" ? <FutureScopeTab paper={paper} sources={sources} /> : null}
-        {activeTab === "ask" ? <AskTab paper={paper} sources={sources} /> : null}
-        {activeTab === "citations" ? <CitationsTab paper={paper} /> : null}
-        {activeTab === "code" ? <CodeTab paper={paper} /> : null}
+        <div className="rb-marginalia-col rb-stack">
+          <div className="rb-small-caps muted">Marginalia</div>
+          {sampleSidenotes.map((ev, idx) => (
+            <Sidenote
+              key={idx}
+              index={idx + 1}
+              evidence={ev}
+              active={activeRef === idx + 1}
+              onHover={setActiveRef}
+              onViewInPaper={(clicked) => setDrawerEvidence(clicked)}
+            />
+          ))}
+        </div>
       </div>
+
+      <SourceDrawer
+        open={Boolean(drawerEvidence)}
+        onOpenChange={(open) => {
+          if (!open) setDrawerEvidence(null);
+        }}
+        evidence={drawerEvidence}
+        passageText={selectedSection?.text}
+        paperTitle={paper.title}
+        sourceUrl={paper.url}
+      />
+
+      <SidenoteSheet
+        open={Boolean(sheetState)}
+        onOpenChange={(open) => {
+          if (!open) setSheetState(null);
+        }}
+        index={sheetState?.index ?? null}
+        evidence={sheetState?.evidence ?? null}
+        onViewInPaper={(ev) => setDrawerEvidence(ev)}
+      />
     </div>
   );
 }
@@ -205,36 +275,33 @@ export function PaperPage() {
       if (!envelope.data) {
         throw new ApiError("Paper not found.", { code: "NOT_FOUND" });
       }
-      return {
-        paper: envelope.data,
-        sources: envelope.sources,
-        warnings: envelope.warnings,
-      };
+      return { paper: envelope.data, sources: envelope.sources, warnings: envelope.warnings };
     },
     [id],
     { enabled: Boolean(id) },
   );
 
   if (!id) {
-    return <ErrorState error={new ApiError("No paper id was provided.", { code: "INVALID_INPUT" })} />;
-  }
-
-  if (state.loading) {
-    return <LoadingState label="Loading the paper…" />;
-  }
-
-  if (state.error) {
     return (
-      <ErrorState
-        error={state.error}
-        title="This paper could not be loaded"
-        onRetry={state.reload}
-      />
+      <WarningNote code="INVALID_INPUT" tone="danger">
+        No paper id was provided.
+      </WarningNote>
     );
   }
-
-  if (!state.data) {
-    return <ErrorState error={new ApiError("Paper not found.", { code: "NOT_FOUND" })} />;
+  if (state.loading) {
+    return (
+      <div className="rb-stack">
+        <Skeleton height={44} width="65%" />
+        <Skeleton height={220} />
+      </div>
+    );
+  }
+  if (state.error || !state.data) {
+    return (
+      <WarningNote code={state.error?.code ?? "NOT_FOUND"} tone="danger">
+        {state.error?.message ?? "This paper could not be loaded."}
+      </WarningNote>
+    );
   }
 
   return (

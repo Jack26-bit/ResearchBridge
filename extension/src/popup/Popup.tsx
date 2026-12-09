@@ -1,13 +1,8 @@
 import { useEffect, useState } from "react";
+import { formatAuthors, humanize } from "../../../shared/lib/format";
 import type { ActiveContextResult, SettingsInfo } from "../shared/protocol";
 import { openSidePanel } from "../shared/messaging";
-import { formatAuthors } from "../../../shared/lib/format";
-import {
-  asApiError,
-  getActiveContext,
-  getSettings,
-  saveDetected,
-} from "../sidepanel/api";
+import { asApiError, getActiveContext, getSettings, saveDetected } from "../sidepanel/api";
 import { InlineNotice, LoadingState } from "../sidepanel/components/States";
 
 export function Popup() {
@@ -59,9 +54,7 @@ export function Popup() {
 
   async function save() {
     const detected = context?.detected;
-    if (!detected) {
-      return;
-    }
+    if (!detected) return;
     setSaving(true);
     setMessage(null);
     setError(null);
@@ -71,7 +64,7 @@ export function Popup() {
         setError(outcome.error?.message ?? "The paper could not be saved.");
         return;
       }
-      setMessage("Saved. The MCP server can retrieve it from your library now.");
+      setMessage("Saved. Retrievable from your library and MCP tools.");
     } catch (caught) {
       setError(asApiError(caught).message);
     } finally {
@@ -82,35 +75,40 @@ export function Popup() {
   const detected = context?.detected;
   const supported = detected?.supported === true;
   const title = detected?.title ?? detected?.pageTitle ?? "No paper detected";
+  const callNumber = detected?.arxivId
+    ? `arXiv:${detected.arxivId}`
+    : detected?.doi
+      ? `doi:${detected.doi}`
+      : "Exact-title match";
+  const accessLabel = detected?.pdfUrl
+    ? "Open PDF detected"
+    : detected?.source
+      ? humanize(detected.source)
+      : "Metadata";
 
   return (
     <div className="popup">
       <header className="popup__header">
         <div className="ext-brand">
-          <span className="ext-brand__mark" aria-hidden="true">
-            RB
-          </span>
-          <div>
-            <strong>ResearchBridge</strong>
-            <span className="ext-brand__sub">Evidence-first reading</span>
-          </div>
+          <span className="ext-brand__wordmark">ResearchBridge</span>
+          <span className="ext-brand__sub">Catalogue card</span>
         </div>
         <span className={`badge ${settings?.hasToken ? "badge--success" : "badge--warning"}`}>
           {settings?.hasToken ? "Token set" : "No token"}
         </span>
       </header>
 
-      {loading ? <LoadingState label="Detecting the page…" compact /> : null}
+      {loading ? <LoadingState label="Detecting page…" compact /> : null}
 
       {!loading && error ? <InlineNotice tone="danger">{error}</InlineNotice> : null}
 
       {!loading && !supported ? (
-        <div className="popup__body">
+        <div className="popup__card">
           <p className="popup__title">Unsupported page</p>
-          <p className="hint">
+          <p className="hint" style={{ margin: 0 }}>
             {detected?.reason ??
               context?.error ??
-              "This page has no arXiv id, DOI or citation metadata. Nothing was sent to the API."}
+              "No arXiv id, DOI or citation metadata found. Nothing was sent to the API."}
           </p>
           <div className="popup__actions">
             <button
@@ -132,19 +130,22 @@ export function Popup() {
       ) : null}
 
       {!loading && supported ? (
-        <div className="popup__body">
-          <p className="popup__eyebrow">
-            {detected?.arxivId
-              ? `arXiv:${detected.arxivId}`
-              : detected?.doi
-                ? `DOI:${detected.doi}`
-                : "Exact-title match"}
-          </p>
-          <p className="popup__title">{title}</p>
+        <article className="popup__card">
+          <div className="popup__meta-row">
+            <span className="popup__access">{accessLabel}</span>
+            <span className="popup__callnum">{callNumber}</span>
+          </div>
+          <h2 className="popup__title">{title}</h2>
           {detected?.authors && detected.authors.length > 0 ? (
-            <p className="hint">{formatAuthors(detected.authors)}</p>
+            <p className="hint" style={{ margin: 0 }}>
+              {formatAuthors(detected.authors)}
+              {detected?.year ? ` · ${detected.year}` : ""}
+            </p>
+          ) : detected?.year ? (
+            <p className="hint" style={{ margin: 0 }}>
+              {detected.year}
+            </p>
           ) : null}
-          {detected?.year ? <p className="hint">{detected.year}</p> : null}
 
           {!settings?.hasToken ? (
             <InlineNotice tone="warning">
@@ -178,10 +179,10 @@ export function Popup() {
               Settings
             </button>
           </div>
-          <p className="hint">
-            Detection is local. The page URL is sent only after you click Save or another action.
+          <p className="hint" style={{ margin: 0 }}>
+            Detection is local. The URL is sent only when you click Save or Open.
           </p>
-        </div>
+        </article>
       ) : null}
     </div>
   );

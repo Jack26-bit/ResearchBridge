@@ -6,547 +6,316 @@ import {
   comparePapers,
   getLibrary,
   getResearchGaps,
-  searchPapers,
+  withIngestion,
 } from "../api/client";
 import type {
-  CompareCell,
   CompareMatrix,
-  LibraryItemOut,
-  ResearchGapsData,
-  SearchResult,
-  SourceRef,
+  Evidence,
+  FutureScopeType,
+  ResearchGap,
   WarningMessage,
 } from "../api/types";
-import { Badge, ProvenanceBadge } from "../components/Badge";
-import { EvidenceList } from "../components/Evidence";
-import { FutureScopeCard } from "../components/FutureScopeCard";
-import {
-  EmptyState,
-  ErrorState,
-  InlineNotice,
-  LoadingState,
-} from "../components/States";
-import { WarningList } from "../components/WarningList";
 import { useCompare } from "../compare/CompareContext";
+import { Button } from "../components/ui/Button";
+import { ComparisonMatrix, type MatrixRow } from "../components/ui/ComparisonMatrix";
+import { EmptyState } from "../components/ui/EmptyState";
+import { Input } from "../components/ui/Input";
+import { ProvenanceLegend, ProvenanceMark } from "../components/ui/ProvenanceMark";
+import { ReferenceNumeral } from "../components/ui/Sidenote";
+import { Skeleton } from "../components/ui/Skeleton";
+import { SourceDrawer } from "../components/ui/SourceDrawer";
+import { WarningNote } from "../components/ui/WarningNote";
 import { useAsync } from "../hooks/useAsync";
-import { formatAuthors, humanize, pluralize } from "../lib/format";
+import { futureScopeLabel } from "../lib/format";
 
-const ALL_ASPECTS = ["architecture", "dataset", "metrics", "results", "limitations"];
-
-function CompareCellView({
-  cell,
-  sources,
-}: {
-  cell: CompareCell;
-  sources: SourceRef[];
-}) {
-  if (cell.status === "not_reported") {
-    return <Badge tone="warning">Not reported</Badge>;
-  }
-  return (
-    <div className="matrix-cell">
-      <p>{cell.value ?? "No value"}</p>
-      <EvidenceList evidence={cell.evidence} sources={sources} compact />
-    </div>
-  );
-}
-
-function MatrixTable({
-  matrix,
-  items,
-  sources,
-}: {
-  matrix: CompareMatrix;
-  items: Array<{ paper_id: string; title: string }>;
-  sources: SourceRef[];
-}) {
-  const titles = new Map(items.map((item) => [item.paper_id, item.title]));
-  return (
-    <div className="matrix-wrap">
-      <table className="matrix">
-        <caption className="sr-only">
-          Comparison of {matrix.papers.length} papers across {matrix.aspects.join(", ")}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Aspect</th>
-            {matrix.papers.map((paperId) => (
-              <th scope="col" key={paperId}>
-                {titles.get(paperId) ?? paperId}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {matrix.aspects.map((aspect) => (
-            <tr key={aspect}>
-              <th scope="row">{humanize(aspect)}</th>
-              {matrix.papers.map((paperId) => {
-                const cell = matrix.cells[paperId]?.[aspect];
-                return (
-                  <td key={`${paperId}-${aspect}`}>
-                    {cell ? (
-                      <CompareCellView cell={cell} sources={sources} />
-                    ) : (
-                      <span className="muted">No data</span>
-                    )}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+const DEFAULT_ASPECTS = ["architecture", "dataset", "metrics", "results", "limitations"];
+const TYPE_ORDER: FutureScopeType[] = ["explicit_future_work", "limitation", "open_problem"];
 
 export function ComparePage() {
   const compare = useCompare();
-  const [selectedAspects, setSelectedAspects] = useState<string[]>(ALL_ASPECTS);
-  const [pickerQuery, setPickerQuery] = useState("");
-  const [pickerResults, setPickerResults] = useState<SearchResult[] | null>(null);
-  const [pickerWarnings, setPickerWarnings] = useState<WarningMessage[]>([]);
-  const [pickerLoading, setPickerLoading] = useState(false);
-  const [pickerError, setPickerError] = useState<ApiError | null>(null);
-  const [matrix, setMatrix] = useState<CompareMatrix | null>(null);
-  const [compareSources, setCompareSources] = useState<SourceRef[]>([]);
-  const [compareWarnings, setCompareWarnings] = useState<WarningMessage[]>([]);
-  const [compareLoading, setCompareLoading] = useState(false);
-  const [compareError, setCompareError] = useState<ApiError | null>(null);
-  const [comparedIds, setComparedIds] = useState<string[]>([]);
-  const [gaps, setGaps] = useState<ResearchGapsData | null>(null);
-  const [gapWarnings, setGapWarnings] = useState<WarningMessage[]>([]);
-  const [gapsLoading, setGapsLoading] = useState(false);
-  const [gapsError, setGapsError] = useState<ApiError | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  const libraryState = useAsync(async (signal) => {
+  const library = useAsync(async (signal) => {
     const { envelope } = await getLibrary(signal);
     return envelope.data?.items ?? [];
   }, []);
 
-  const selectedIds = compare.items.map((item) => item.paper_id);
-  const selectionChanged =
-    matrix !== null && comparedIds.join(",") !== selectedIds.join(",");
+  const [aspectsText, setAspectsText] = useState(DEFAULT_ASPECTS.join(", "));
+  const [matrix, setMatrix] = useState<CompareMatrix | null>(null);
+  const [gaps, setGaps] = useState<ResearchGap[]>([]);
+  const [warnings, setWarnings] = useState<WarningMessage[]>([]);
+  const [paperTitles, setPaperTitles] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [drawerEvidence, setDrawerEvidence] = useState<Evidence | null>(null);
+  const [drawerTitle, setDrawerTitle] = useState<string | undefined>(undefined);
 
-  function toggleAspect(aspect: string) {
-    setSelectedAspects((current) =>
-      current.includes(aspect)
-        ? current.filter((item) => item !== aspect)
-        : [...current, aspect],
-    );
-  }
-
-  function togglePaper(item: { paper_id: string; title: string; year?: number | null }) {
-    const outcome = compare.toggle(item);
-    if (outcome === "full") {
-      setNotice(`Compare supports up to ${compare.max} papers. Remove one before adding another.`);
-    } else {
-      setNotice(null);
-    }
-  }
-
-  async function runPickerSearch(term: string) {
-    const trimmed = term.trim();
-    if (!trimmed) {
-      return;
-    }
-    setPickerLoading(true);
-    setPickerError(null);
-    try {
-      const response = await searchPapers({ query: trimmed, limit: 8 });
-      setPickerResults(response.envelope.data?.results ?? []);
-      setPickerWarnings(response.envelope.warnings);
-    } catch (caught) {
-      setPickerError(asApiError(caught));
-      setPickerResults(null);
-      setPickerWarnings([]);
-    } finally {
-      setPickerLoading(false);
-    }
-  }
-
-  function handlePickerSearch(event: FormEvent<HTMLFormElement>) {
+  async function handleCompare(event: FormEvent) {
     event.preventDefault();
-    void runPickerSearch(pickerQuery);
-  }
-
-  async function loadGaps(ids: string[]) {
-    if (ids.length < 2) {
-      return;
-    }
-    setGapsLoading(true);
-    setGapsError(null);
-    setGaps(null);
-    setGapWarnings([]);
-    try {
-      const response = await getResearchGaps({ paperIds: ids, maxItems: 20 });
-      setGaps(response.envelope.data);
-      setGapWarnings(response.envelope.warnings);
-    } catch (caught) {
-      setGapsError(asApiError(caught));
-    } finally {
-      setGapsLoading(false);
-    }
-  }
-
-  async function runCompare() {
     if (compare.items.length < 2) {
-      setNotice("Choose at least two papers to compare.");
+      setError("Select between 2 and 6 papers to compare.");
       return;
     }
-    if (selectedAspects.length === 0) {
-      setNotice("Choose at least one aspect to compare.");
-      return;
-    }
-
+    setLoading(true);
+    setError(null);
+    setWarnings([]);
+    const aspects = aspectsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
     const ids = compare.items.map((item) => item.paper_id);
-    setCompareLoading(true);
-    setCompareError(null);
-    setNotice(null);
-    setMatrix(null);
-    setGaps(null);
-    setGapsError(null);
-    setGapWarnings([]);
+    const titlesMap: Record<string, string> = {};
+    for (const item of compare.items) {
+      titlesMap[item.paper_id] = item.title;
+    }
+    setPaperTitles(titlesMap);
 
     try {
-      const { envelope } = await comparePapers(ids, selectedAspects);
+      const [{ envelope }, gapsRes] = await Promise.all([
+        withIngestion(() =>
+          comparePapers(ids, aspects.length > 0 ? aspects : DEFAULT_ASPECTS),
+        ),
+        getResearchGaps({ paperIds: ids, maxItems: 12 }).catch(() => null),
+      ]);
       if (!envelope.data) {
-        throw new ApiError("The comparison returned no matrix.", { code: "BAD_RESPONSE" });
+        throw new ApiError("Comparison returned no matrix.", { code: "BAD_RESPONSE" });
       }
       setMatrix(envelope.data);
-      setCompareSources(envelope.sources);
-      setCompareWarnings(envelope.warnings);
-      setComparedIds(ids);
-      await loadGaps(ids);
+      setWarnings(envelope.warnings);
+      setGaps(gapsRes?.envelope.data?.gaps ?? []);
     } catch (caught) {
-      setCompareError(asApiError(caught));
-      setMatrix(null);
-      setCompareWarnings([]);
+      setError(asApiError(caught).message);
     } finally {
-      setCompareLoading(false);
+      setLoading(false);
     }
   }
 
+  const rows: MatrixRow[] = matrix
+    ? matrix.papers.map((paperId) => ({
+        paperId,
+        title: paperTitles[paperId] ?? paperId.slice(0, 8),
+        cells: matrix.cells[paperId] ?? {},
+      }))
+    : [];
+
+  const groupedGaps = TYPE_ORDER.map((type) => ({
+    type,
+    items: gaps.filter((g) => g.type === type),
+  })).filter((g) => g.items.length > 0);
+
   return (
-    <div className="page">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">Synthesize</p>
-          <h1>Compare papers</h1>
-          <p className="page-header__lede">
-            Choose two to six papers. Compare architecture, data, metrics, results and
-            limitations, then see their verified future scope merged in one place.
-          </p>
-        </div>
+    <div className="rb-stack rb-stack--lg">
+      <header style={{ borderBottom: "1px solid var(--rule)", paddingBottom: 16 }}>
+        <div className="rb-small-caps muted">Comparative Analysis</div>
+        <h1 className="rb-display" style={{ fontSize: "clamp(2rem, 3.5vw, 2.75rem)" }}>
+          Compare papers
+        </h1>
+        <p className="rb-reading muted" style={{ margin: "8px 0 0" }}>
+          Pick 2–6 papers to build a journal-style matrix with evidence per cell and a merged
+          future-scope view.
+        </p>
       </header>
 
-      {notice ? <InlineNotice tone="warning">{notice}</InlineNotice> : null}
-
-      <div className="compare-layout">
-        <section className="card" aria-labelledby="selected-heading">
-          <div className="section-heading">
-            <h2 id="selected-heading">Selected papers</h2>
-            <span className="section-heading__count">
-              {compare.items.length} of {compare.max}
-            </span>
-          </div>
-
-          {compare.items.length === 0 ? (
-            <EmptyState title="No papers selected">
-              Add papers from your library or search below. You can also add them from the search
-              results.
-            </EmptyState>
-          ) : (
-            <ol className="selection-list">
-              {compare.items.map((item, index) => (
-                <li key={item.paper_id}>
-                  <span className="selection-list__index">{index + 1}</span>
-                  <div className="selection-list__body">
-                    <strong>{item.title}</strong>
-                    <span className="muted">{item.year ?? "Year not reported"}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="button button--ghost button--small"
-                    onClick={() => compare.remove(item.paper_id)}
-                  >
-                    Remove
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
-
-          <fieldset className="aspect-filter">
-            <legend>Compare aspects</legend>
-            <div className="source-filter__options">
-              {ALL_ASPECTS.map((aspect) => (
-                <label className="checkbox" key={aspect}>
-                  <input
-                    type="checkbox"
-                    checked={selectedAspects.includes(aspect)}
-                    onChange={() => toggleAspect(aspect)}
-                  />
-                  <span>{humanize(aspect)}</span>
-                </label>
-              ))}
+      <section
+        style={{
+          background: "var(--surface)",
+          border: "1px solid var(--rule)",
+          borderRadius: "var(--radius-paper)",
+          padding: 20,
+        }}
+      >
+        <form onSubmit={handleCompare} className="rb-stack">
+          <div>
+            <div className="rb-small-caps muted" style={{ marginBottom: 8 }}>
+              Selected ({compare.items.length}/{compare.max})
             </div>
-          </fieldset>
-
-          <div className="toolbar toolbar--end">
             {compare.items.length > 0 ? (
-              <button
-                type="button"
-                className="button button--ghost button--small"
-                onClick={compare.clear}
-              >
-                Clear all
-              </button>
+              <div className="rb-row" style={{ marginBottom: 10 }}>
+                {compare.items.map((item) => (
+                  <Button
+                    key={item.paper_id}
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => compare.remove(item.paper_id)}
+                    title="Remove from compare"
+                  >
+                    {item.title} ×
+                  </Button>
+                ))}
+              </div>
             ) : null}
-            <button
-              type="button"
-              className="button button--primary"
-              onClick={() => void runCompare()}
-              disabled={
-                compare.items.length < 2 ||
-                selectedAspects.length === 0 ||
-                compareLoading
-              }
-            >
-              {compareLoading ? "Comparing…" : `Compare ${compare.items.length} papers`}
-            </button>
-          </div>
-        </section>
 
-        <section className="card" aria-labelledby="library-picker-heading">
-          <div className="section-heading">
-            <h2 id="library-picker-heading">From your library</h2>
-            {libraryState.data ? (
-              <span className="section-heading__count">
-                {pluralize(libraryState.data.length, "paper")}
-              </span>
-            ) : null}
-          </div>
-
-          {libraryState.loading ? <LoadingState label="Loading your library…" /> : null}
-          {libraryState.error ? (
-            <ErrorState
-              error={libraryState.error}
-              title="Library unavailable"
-              onRetry={libraryState.reload}
-              compact
-            />
-          ) : null}
-          {!libraryState.loading && !libraryState.error && libraryState.data?.length === 0 ? (
-            <EmptyState
-              title="Your library is empty"
-              action={
-                <Link className="button button--secondary button--small" to="/search">
-                  Search papers
-                </Link>
-              }
-            />
-          ) : null}
-          {libraryState.data && libraryState.data.length > 0 ? (
-            <ul className="picker-list">
-              {libraryState.data.map((item: LibraryItemOut) => {
-                const selected = compare.has(item.paper.id);
-                return (
-                  <li key={item.paper.id}>
-                    <div className="picker-list__body">
-                      <strong>{item.paper.title}</strong>
-                      <span className="muted">
-                        {formatAuthors(item.paper.authors)} · {item.paper.year ?? "n.d."}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      className={`button button--small ${selected ? "button--ghost" : "button--secondary"}`}
-                      onClick={() =>
-                        togglePaper({
-                          paper_id: item.paper.id,
-                          title: item.paper.title,
-                          year: item.paper.year,
-                        })
-                      }
-                    >
-                      {selected ? "Remove" : "Add"}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-        </section>
-
-        <section className="card compare-search" aria-labelledby="compare-search-heading">
-          <div className="section-heading">
-            <h2 id="compare-search-heading">Search for more papers</h2>
-          </div>
-          <form className="picker-search" onSubmit={handlePickerSearch} role="search">
-            <label className="sr-only" htmlFor="compare-query">
-              Search papers to add to the comparison
-            </label>
-            <input
-              id="compare-query"
-              type="search"
-              value={pickerQuery}
-              onChange={(event) => setPickerQuery(event.target.value)}
-              placeholder="Search by topic or title"
-            />
-            <button className="button button--secondary" type="submit" disabled={pickerLoading}>
-              {pickerLoading ? "Searching…" : "Search"}
-            </button>
-          </form>
-
-          {pickerError ? (
-            <ErrorState
-              error={pickerError}
-              title="Search failed"
-              onRetry={() => void runPickerSearch(pickerQuery)}
-              compact
-            />
-          ) : null}
-
-          {pickerResults !== null ? (
-            <>
-              <WarningList warnings={pickerWarnings} />
-              {pickerResults.length === 0 ? (
-                <p className="hint">No papers matched that search.</p>
-              ) : (
-                <ul className="picker-list">
-                  {pickerResults.map((result) => {
-                    const selected = compare.has(result.paper_id);
+            {(library.data ?? []).length > 0 ? (
+              <details>
+                <summary className="rb-small-caps" style={{ cursor: "pointer" }}>
+                  Pick from your library
+                </summary>
+                <div className="rb-stack" style={{ gap: 6, marginTop: 8, maxHeight: 180, overflowY: "auto" }}>
+                  {(library.data ?? []).map((item) => {
+                    const checked = compare.has(item.paper.id);
                     return (
-                      <li key={result.paper_id}>
-                        <div className="picker-list__body">
-                          <strong>{result.title}</strong>
-                          <span className="muted">
-                            {formatAuthors(result.authors)} · {result.year ?? "n.d."}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          className={`button button--small ${selected ? "button--ghost" : "button--secondary"}`}
-                          onClick={() =>
-                            togglePaper({
-                              paper_id: result.paper_id,
-                              title: result.title,
-                              year: result.year,
+                      <label key={item.paper.id} className="rb-row" style={{ gap: 8, fontSize: 14, cursor: "pointer" }}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            compare.toggle({
+                              paper_id: item.paper.id,
+                              title: item.paper.title,
+                              year: item.paper.year,
                             })
                           }
-                        >
-                          {selected ? "Remove" : "Add"}
-                        </button>
-                      </li>
+                        />
+                        <span>{item.paper.title}</span>
+                      </label>
                     );
                   })}
-                </ul>
-              )}
-            </>
-          ) : null}
-        </section>
-      </div>
-
-      {compareError ? (
-        <ErrorState
-          error={compareError}
-          title="The comparison could not be completed"
-          onRetry={() => void runCompare()}
-        />
-      ) : null}
-
-      {selectionChanged ? (
-        <InlineNotice tone="warning">
-          The selection changed. Run the comparison again to refresh the matrix and merged future
-          scope.
-        </InlineNotice>
-      ) : null}
-
-      {compareLoading ? (
-        <LoadingState
-          label="Comparing the selected papers…"
-          detail="Each paper is checked for indexed full text first."
-        />
-      ) : null}
-
-      {!compareLoading && matrix ? (
-        <section className="compare-results" aria-label="Comparison results">
-          <WarningList warnings={compareWarnings} />
-
-          <article className="card compare-summary">
-            <div className="section-heading">
-              <h2>Comparison summary</h2>
-              <ProvenanceBadge provenance={matrix.summary_provenance} />
-            </div>
-            <p>{matrix.summary}</p>
-            <EvidenceList evidence={matrix.summary_evidence} sources={compareSources} />
-          </article>
-
-          <MatrixTable matrix={matrix} items={compare.items} sources={compareSources} />
-
-          <section className="card" aria-labelledby="merged-heading">
-            <div className="section-heading">
-              <h2 id="merged-heading">Merged future scope</h2>
-              {gaps ? (
-                <span className="section-heading__count">{pluralize(gaps.gaps.length, "gap")}</span>
-              ) : null}
-            </div>
-            <p className="hint">
-              Verified future-work, limitation and open-problem statements aggregated across the
-              selected papers.
-            </p>
-
-            {gapsLoading ? (
-              <LoadingState label="Merging future scope across the selected papers…" />
+                </div>
+              </details>
             ) : null}
-            {gapsError ? (
-              <ErrorState
-                error={gapsError}
-                title="Merged future scope could not be loaded"
-                onRetry={() => void loadGaps(comparedIds)}
+          </div>
+
+          <div className="rb-row" style={{ alignItems: "flex-end" }}>
+            <div style={{ flex: 1, minWidth: 260 }}>
+              <label htmlFor="compare-aspects" className="rb-small-caps" style={{ display: "block", marginBottom: 6 }}>
+                Aspects (comma-separated)
+              </label>
+              <Input
+                id="compare-aspects"
+                value={aspectsText}
+                onChange={(e) => setAspectsText(e.target.value)}
               />
-            ) : null}
-            {!gapsLoading && !gapsError && gaps ? (
-              <>
-                <WarningList warnings={gapWarnings} />
-                {gaps.gaps.length === 0 ? (
-                  <EmptyState title="No verified future scope found">
-                    None of the selected papers reported a future-work, limitation or open-problem
-                    statement in the indexed text.
-                  </EmptyState>
-                ) : (
-                  <div className="future-list">
-                    {gaps.gaps.map((gap, index) => (
-                      <FutureScopeCard
-                        key={`${gap.paper_id}-${index}`}
-                        item={gap}
-                        sources={compareSources}
-                        paperTitle={gap.paper_title}
-                      />
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : null}
-          </section>
-        </section>
+            </div>
+            <Button variant="primary" type="submit" disabled={loading || compare.items.length < 2}>
+              {loading ? "Comparing…" : "Run comparison"}
+            </Button>
+          </div>
+        </form>
+      </section>
+
+      {error ? (
+        <WarningNote code="COMPARE_ERROR" tone="danger">
+          {error}
+        </WarningNote>
       ) : null}
 
-      {!compareLoading && !matrix && !compareError && compare.items.length === 0 ? (
+      {warnings.map((w, idx) => (
+        <WarningNote key={`${w.code}-${idx}`} code={w.code}>
+          {w.message}
+        </WarningNote>
+      ))}
+
+      {loading ? (
+        <div className="rb-stack">
+          <Skeleton height={180} />
+          <Skeleton height={90} />
+        </div>
+      ) : null}
+
+      {!loading && !matrix && compare.items.length < 2 ? (
         <EmptyState
-          title="Choose papers to begin"
+          title="Select at least 2 papers"
+          description="Add papers from Search or your Library to compare their methods, datasets, metrics, and limitations."
           action={
-            <Link className="button button--primary" to="/search">
-              Search papers
+            <Link to="/library" className="rb-btn rb-btn--primary rb-btn--sm">
+              Open library
             </Link>
           }
-        >
-          You can also add papers from your library or with the search box above.
-        </EmptyState>
+        />
       ) : null}
+
+      {!loading && matrix ? (
+        <div className="rb-stack rb-stack--lg">
+          <ProvenanceLegend />
+
+          <ComparisonMatrix
+            aspects={matrix.aspects}
+            rows={rows}
+            onSelectEvidence={(ev, title) => {
+              setDrawerTitle(title);
+              setDrawerEvidence(ev);
+            }}
+          />
+
+          <section
+            style={{
+              background: "var(--surface)",
+              borderLeft: "2px solid var(--oxblood)",
+              padding: "16px 20px",
+            }}
+          >
+            <div className="rb-row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
+              <h2 className="rb-small-caps" style={{ margin: 0 }}>
+                Key differences
+              </h2>
+              <ProvenanceMark provenance={matrix.summary_provenance} />
+            </div>
+            <p className="rb-reading rb-ai-text" style={{ margin: 0, fontSize: 17 }}>
+              {matrix.summary}
+              {matrix.summary_evidence.map((ev, idx) => (
+                <ReferenceNumeral
+                  key={`${ev.chunk_id}-${idx}`}
+                  index={idx + 1}
+                  onSelect={() => {
+                    setDrawerTitle(paperTitles[ev.paper_id]);
+                    setDrawerEvidence(ev);
+                  }}
+                />
+              ))}
+            </p>
+          </section>
+
+          {groupedGaps.length > 0 ? (
+            <section className="rb-stack">
+              <h2 style={{ fontFamily: "var(--font-reading)", fontSize: 22, margin: 0 }}>
+                Merged future scope
+              </h2>
+              {groupedGaps.map((group) => (
+                <div key={group.type} className="rb-stack" style={{ gap: 10 }}>
+                  <div className="rb-small-caps muted">{futureScopeLabel(group.type)}</div>
+                  {group.items.map((gap, idx) => (
+                    <article
+                      key={`${gap.paper_id}-${idx}`}
+                      style={{
+                        background: "var(--surface)",
+                        border: "1px solid var(--rule)",
+                        borderRadius: "var(--radius-paper)",
+                        padding: 14,
+                      }}
+                    >
+                      <div className="rb-row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
+                        <span className="rb-small-caps muted">
+                          {gap.paper_title} · Confidence: {gap.confidence}
+                        </span>
+                        <ProvenanceMark provenance={gap.provenance} />
+                      </div>
+                      <p className="rb-reading" style={{ margin: 0, fontSize: 16 }}>
+                        {gap.text}
+                        {gap.evidence[0] ? (
+                          <ReferenceNumeral
+                            index={idx + 1}
+                            onSelect={() => {
+                              setDrawerTitle(gap.paper_title);
+                              setDrawerEvidence(gap.evidence[0]);
+                            }}
+                          />
+                        ) : null}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              ))}
+            </section>
+          ) : null}
+        </div>
+      ) : null}
+
+      <SourceDrawer
+        open={Boolean(drawerEvidence)}
+        onOpenChange={(open) => {
+          if (!open) setDrawerEvidence(null);
+        }}
+        evidence={drawerEvidence}
+        paperTitle={drawerTitle}
+      />
     </div>
   );
 }

@@ -1,21 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import {
-  ApiError,
-  asApiError,
-  saveToLibrary,
-  searchPapers,
-} from "../api/client";
+import { ApiError, asApiError, saveToLibrary, searchPapers } from "../api/client";
 import type { SearchResult, WarningMessage } from "../api/types";
-import { SourceBadge } from "../components/Badge";
-import {
-  EmptyState,
-  ErrorState,
-  InlineNotice,
-  LoadingState,
-} from "../components/States";
-import { WarningList } from "../components/WarningList";
 import { useCompare } from "../compare/CompareContext";
+import { SourceBadge } from "../components/Badge";
+import { Button } from "../components/ui/Button";
+import { EmptyState } from "../components/ui/EmptyState";
+import { Input } from "../components/ui/Input";
+import { Skeleton } from "../components/ui/Skeleton";
+import { WarningNote } from "../components/ui/WarningNote";
 import { formatAuthors, pluralize } from "../lib/format";
 
 const ALL_SOURCES = [
@@ -26,9 +19,9 @@ const ALL_SOURCES = [
 ];
 
 const SUGGESTIONS = [
+  "attention is all you need",
   "retrieval augmented generation evaluation",
-  "diffusion models for image generation",
-  "graph neural networks for drug discovery",
+  "satellite image segmentation transformer",
 ];
 
 type SaveState = "saving" | "saved" | "error";
@@ -38,7 +31,7 @@ export function SearchPage() {
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
   const [yearFrom, setYearFrom] = useState("");
   const [selectedSources, setSelectedSources] = useState<string[]>(
-    ALL_SOURCES.map((source) => source.id),
+    ALL_SOURCES.map((s) => s.id),
   );
   const [results, setResults] = useState<SearchResult[] | null>(null);
   const [warnings, setWarnings] = useState<WarningMessage[]>([]);
@@ -95,11 +88,6 @@ export function SearchPage() {
     void executeSearch(query);
   }
 
-  function applySuggestion(suggestion: string) {
-    setQuery(suggestion);
-    void executeSearch(suggestion);
-  }
-
   async function handleSave(result: SearchResult) {
     setSaveStates((current) => ({ ...current, [result.paper_id]: "saving" }));
     setSaveErrors((current) => {
@@ -133,55 +121,71 @@ export function SearchPage() {
   }
 
   return (
-    <div className="page">
-      <header className="page-header">
-        <div>
-          <p className="eyebrow">Discover</p>
-          <h1>Search the literature</h1>
-          <p className="page-header__lede">
-            Find open-access papers across four sources, then read, compare and question them
-            with every claim tied to a verified excerpt.
-          </p>
-        </div>
+    <div className="rb-stack rb-stack--lg">
+      <header style={{ borderBottom: "1px solid var(--rule)", paddingBottom: 16 }}>
+        <div className="rb-small-caps muted">Discover</div>
+        <h1 className="rb-display" style={{ fontSize: "clamp(2rem, 3.5vw, 2.75rem)" }}>
+          Search the literature
+        </h1>
+        <p className="rb-reading muted" style={{ margin: "8px 0 0" }}>
+          Query four academic sources, inspect access status, and open any paper to read with
+          verified marginalia.
+        </p>
       </header>
 
-      <section className="card search-panel" aria-label="Paper search">
-        <form className="search-form" onSubmit={handleSubmit} role="search">
-          <div className="field field--grow">
-            <label htmlFor="search-query">Query</label>
-            <input
-              id="search-query"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="e.g. retrieval augmented generation evaluation"
-              autoComplete="off"
-              maxLength={500}
-              required
-            />
+      <section
+        aria-label="Paper search"
+        style={{
+          background: "var(--surface)",
+          border: "1px solid var(--rule)",
+          borderRadius: "var(--radius-paper)",
+          padding: 20,
+        }}
+      >
+        <form onSubmit={handleSubmit} role="search" className="rb-stack">
+          <div className="rb-row" style={{ alignItems: "flex-end" }}>
+            <div style={{ flex: "1 1 320px" }}>
+              <label htmlFor="search-query" className="rb-small-caps" style={{ display: "block", marginBottom: 6 }}>
+                Query
+              </label>
+              <Input
+                id="search-query"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="e.g. retrieval augmented generation evaluation"
+                autoComplete="off"
+                maxLength={500}
+                required
+              />
+            </div>
+            <div style={{ width: 130 }}>
+              <label htmlFor="search-year" className="rb-small-caps" style={{ display: "block", marginBottom: 6 }}>
+                Year from
+              </label>
+              <Input
+                id="search-year"
+                type="number"
+                min={1900}
+                max={2100}
+                value={yearFrom}
+                onChange={(e) => setYearFrom(e.target.value)}
+                placeholder="Any"
+              />
+            </div>
+            <Button variant="primary" type="submit" disabled={loading}>
+              {loading ? "Searching…" : "Search"}
+            </Button>
           </div>
-          <div className="field field--year">
-            <label htmlFor="search-year">Year from</label>
-            <input
-              id="search-year"
-              type="number"
-              min={1900}
-              max={2100}
-              value={yearFrom}
-              onChange={(event) => setYearFrom(event.target.value)}
-              placeholder="Any"
-            />
-          </div>
-          <button className="button button--primary search-form__submit" type="submit" disabled={loading}>
-            {loading ? "Searching…" : "Search"}
-          </button>
-        </form>
 
-        <fieldset className="source-filter">
-          <legend>Sources</legend>
-          <div className="source-filter__options">
+          <div className="rb-row" role="group" aria-label="Academic sources">
+            <span className="rb-small-caps muted">Sources:</span>
             {ALL_SOURCES.map((source) => (
-              <label className="checkbox" key={source.id}>
+              <label
+                key={source.id}
+                className="rb-row"
+                style={{ gap: 6, fontSize: 13, cursor: "pointer" }}
+              >
                 <input
                   type="checkbox"
                   checked={selectedSources.includes(source.id)}
@@ -191,132 +195,189 @@ export function SearchPage() {
               </label>
             ))}
           </div>
-          <p className="hint">
-            {selectedSources.length === 0
-              ? "No source filter is selected, so every source will be searched."
-              : `${selectedSources.length} of ${ALL_SOURCES.length} sources selected.`}
-          </p>
-        </fieldset>
+        </form>
       </section>
 
+      {notice ? <WarningNote code="COMPARE_LIMIT">{notice}</WarningNote> : null}
+
+      {warnings.map((w, idx) => (
+        <WarningNote key={`${w.code}-${idx}`} code={w.code}>
+          {w.message}
+        </WarningNote>
+      ))}
+
       {error ? (
-        <ErrorState
-          error={error}
-          title="Search failed"
-          onRetry={() => void executeSearch(query)}
-        />
+        <WarningNote code={error.code} tone="danger">
+          <div>{error.message}</div>
+          {error.code === "NO_TOKEN" ? (
+            <div style={{ marginTop: 8 }}>
+              <Link to="/settings" className="rb-btn rb-btn--secondary rb-btn--sm">
+                Open settings
+              </Link>
+            </div>
+          ) : null}
+        </WarningNote>
       ) : null}
 
-      {notice ? <InlineNotice tone="warning">{notice}</InlineNotice> : null}
-
-      {loading ? <LoadingState label="Searching academic sources…" detail="This can take a few seconds." /> : null}
-
-      {!loading && results !== null ? (
-        <section className="results" aria-label="Search results">
-          <div className="section-heading">
-            <h2>
-              Results for <span className="section-heading__query">“{searchedQuery}”</span>
-            </h2>
-            <span className="section-heading__count">{pluralize(results.length, "paper")}</span>
-          </div>
-
-          <WarningList warnings={warnings} />
-
-          {results.length === 0 ? (
-            <EmptyState title="No papers found">
-              Try broader keywords, remove the year filter, or search another source.
-            </EmptyState>
-          ) : (
-            <div className="paper-list">
-              {results.map((result) => {
-                const saveState = saveStates[result.paper_id];
-                const inCompare = compare.has(result.paper_id);
-                return (
-                  <article className="paper-card" key={result.paper_id}>
-                    <div className="paper-card__meta">
-                      <SourceBadge source={result.source} />
-                      {result.year ? <span>{result.year}</span> : null}
-                      {result.venue ? <span className="paper-card__venue">{result.venue}</span> : null}
-                    </div>
-                    <h3 className="paper-card__title">
-                      <Link to={`/papers/${result.paper_id}`}>{result.title}</Link>
-                    </h3>
-                    <p className="paper-card__authors">{formatAuthors(result.authors)}</p>
-                    {result.abstract_snippet ? (
-                      <p className="paper-card__abstract">{result.abstract_snippet}</p>
-                    ) : null}
-                    <div className="paper-card__actions">
-                      <Link
-                        className="button button--primary button--small"
-                        to={`/papers/${result.paper_id}`}
-                      >
-                        Open paper
-                      </Link>
-                      <button
-                        type="button"
-                        className="button button--secondary button--small"
-                        onClick={() => void handleSave(result)}
-                        disabled={saveState === "saving" || saveState === "saved"}
-                      >
-                        {saveState === "saving"
-                          ? "Saving…"
-                          : saveState === "saved"
-                            ? "Saved ✓"
-                            : "Save"}
-                      </button>
-                      <button
-                        type="button"
-                        className={`button button--ghost button--small${inCompare ? " is-active" : ""}`}
-                        aria-pressed={inCompare}
-                        onClick={() => handleCompare(result)}
-                      >
-                        {inCompare ? "In compare" : "Compare"}
-                      </button>
-                      {result.link ? (
-                        <a
-                          className="text-link"
-                          href={result.link}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                        >
-                          Source ↗
-                        </a>
-                      ) : null}
-                    </div>
-                    {saveState === "error" && saveErrors[result.paper_id] ? (
-                      <p className="form-error" role="alert">
-                        {saveErrors[result.paper_id]}
-                      </p>
-                    ) : null}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
+      {loading ? (
+        <div className="rb-stack">
+          <Skeleton height={88} />
+          <Skeleton height={88} />
+          <Skeleton height={88} />
+        </div>
       ) : null}
 
       {!loading && results === null && !error ? (
         <EmptyState
-          title="Start with a question"
+          title="Begin a literature search"
+          description="Try one of the sample queries below or enter a topic, author, or title."
           action={
-            <div className="suggestion-row">
-              {SUGGESTIONS.map((suggestion) => (
-                <button
-                  type="button"
-                  className="suggestion"
-                  key={suggestion}
-                  onClick={() => applySuggestion(suggestion)}
+            <div className="rb-row" style={{ justifyContent: "center" }}>
+              {SUGGESTIONS.map((s) => (
+                <Button
+                  key={s}
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setQuery(s);
+                    void executeSearch(s);
+                  }}
                 >
-                  {suggestion}
-                </button>
+                  {s}
+                </Button>
               ))}
             </div>
           }
-        >
-          Search by topic, method or paper title. Results are stored locally so you can open,
-          save and compare them.
-        </EmptyState>
+        />
+      ) : null}
+
+      {!loading && results !== null && results.length === 0 ? (
+        <EmptyState
+          title="No matching papers found"
+          description={`No records matched “${searchedQuery}”. Broaden your terms or clear the year filter.`}
+        />
+      ) : null}
+
+      {!loading && results && results.length > 0 ? (
+        <section aria-label="Search results" className="rb-stack">
+          <div className="rb-small-caps muted">
+            {pluralize(results.length, "result")} for “{searchedQuery}”
+          </div>
+          <ol
+            style={{
+              listStyle: "none",
+              margin: 0,
+              padding: 0,
+              borderTop: "1px solid var(--rule)",
+            }}
+          >
+            {results.map((result) => {
+              const call = result.arxiv_id
+                ? `arXiv:${result.arxiv_id}`
+                : result.doi
+                  ? `doi:${result.doi}`
+                  : result.paper_id.slice(0, 8);
+              const saveState = saveStates[result.paper_id];
+              const inCompare = compare.has(result.paper_id);
+              return (
+                <li
+                  key={result.paper_id}
+                  style={{
+                    padding: "18px 0",
+                    borderBottom: "1px solid var(--rule)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
+                  }}
+                >
+                  <div className="rb-row" style={{ justifyContent: "space-between" }}>
+                    <div className="badge-row">
+                      <SourceBadge source={result.source} />
+                      {result.year ? (
+                        <span className="rb-mono muted" style={{ fontSize: 12 }}>
+                          {result.year}
+                        </span>
+                      ) : null}
+                      {result.venue ? (
+                        <span className="muted" style={{ fontSize: 13 }}>
+                          {result.venue}
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className="rb-mono muted" style={{ fontSize: 12 }}>
+                      {call}
+                    </span>
+                  </div>
+
+                  <h2 style={{ fontFamily: "var(--font-reading)", fontSize: 21, margin: 0 }}>
+                    <Link
+                      to={`/papers/${result.paper_id}`}
+                      style={{ color: "var(--ink)", textDecoration: "none" }}
+                    >
+                      {result.title}
+                    </Link>
+                  </h2>
+
+                  <div className="muted" style={{ fontSize: 13.5 }}>
+                    {formatAuthors(result.authors)}
+                  </div>
+
+                  {result.abstract_snippet ? (
+                    <p
+                      className="rb-reading"
+                      style={{ margin: 0, fontSize: 15, color: "var(--graphite)" }}
+                    >
+                      {result.abstract_snippet}
+                    </p>
+                  ) : null}
+
+                  <div className="rb-row" style={{ marginTop: 4 }}>
+                    <Link
+                      to={`/papers/${result.paper_id}`}
+                      className="rb-btn rb-btn--primary rb-btn--sm"
+                    >
+                      Open paper
+                    </Link>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={saveState === "saving" || saveState === "saved"}
+                      onClick={() => void handleSave(result)}
+                    >
+                      {saveState === "saving"
+                        ? "Saving…"
+                        : saveState === "saved"
+                          ? "Saved"
+                          : "Save to library"}
+                    </Button>
+                    <Button
+                      variant={inCompare ? "secondary" : "quiet"}
+                      size="sm"
+                      onClick={() => handleCompare(result)}
+                    >
+                      {inCompare ? "In compare" : "Add to compare"}
+                    </Button>
+                    {result.link ? (
+                      <a
+                        href={result.link}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="rb-btn rb-btn--quiet rb-btn--sm"
+                      >
+                        Source
+                      </a>
+                    ) : null}
+                  </div>
+                  {saveErrors[result.paper_id] ? (
+                    <WarningNote code="SAVE_FAILED" tone="danger">
+                      {saveErrors[result.paper_id]}
+                    </WarningNote>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       ) : null}
     </div>
   );

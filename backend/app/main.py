@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -20,8 +21,20 @@ from app.envelope import error as error_envelope
 from app.envelope import partial as partial_envelope
 from app.errors import AppError, IngestionPendingError
 from app.models.schemas import IngestPendingData, WarningMessage
+from app.services.ingestion import requeue_unfinished_jobs
 
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    try:
+        requeued = await requeue_unfinished_jobs()
+        if requeued:
+            logger.info("Re-queued %d unfinished ingestion job(s) on startup", requeued)
+    except Exception:
+        logger.exception("Failed to re-queue unfinished ingestion jobs on startup")
+    yield
 
 
 def create_app() -> FastAPI:
@@ -30,6 +43,7 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=__version__,
         description="ResearchBridge REST API. Every response uses the common envelope.",
+        lifespan=lifespan,
     )
     if settings.cors_origins or settings.cors_origin_regex:
         app.add_middleware(

@@ -2,9 +2,9 @@
 
 This page records what the repository actually implements, what changed from the
 original prompt pack, and what was not run. It is the companion to
-[`CLAUDE.md`](CLAUDE.md) and [`demo-script.md`](demo-script.md).
+[`CLAUDE.md`](../CLAUDE.md) and [`demo-script.md`](demo-script.md).
 
-Last updated: 5 December 2026.
+Last updated: 9 December 2026.
 
 ## Built
 
@@ -20,11 +20,13 @@ The P0 vertical slice and the Phase 4/5 extensions are built:
 - Cited summary, methodology, results, future-scope, ask, comparison, citation,
   implementation, equation, research-gap, project-analysis and
   improvement-suggestion services.
-- REST API under `/v1`, MCP server over stdio with 15 tools, two resources and
-  three prompts.
-- React 19 + TypeScript + Vite web app with evidence-first paper views.
-- Manifest V3 Chrome extension with side panel, popup, detection, save,
-  future-scope handoff, highlight-to-explain and compare tray.
+- REST API under `/v1`, MCP server over stdio and Streamable HTTP (`--transport http` with bearer-token auth) with 15 tools, two resources and three prompts, plus `scripts/run_mcp_server.sh` for POSIX.
+- Startup ingestion job re-queuing (`requeue_unfinished_jobs` in FastAPI `lifespan`) so `queued`/`running` jobs resume after restart.
+- `web/Dockerfile`, `web/nginx.conf` (`index.html` fallback), and `web` service in `docker-compose.yml`.
+- Controlled-experiment kit (`eval/experiment/`) and [`evaluation-report.md`](evaluation-report.md).
+- Redesigned React 19 + TypeScript + Vite 8 web app (`Vellum` light & `Reading Room` dark themes) with self-hosted Fontsource typography, Radix UI primitives, Motion transitions, TanStack Query, Landing evidence-trail hero, Search, 3-column Paper view (Section rail, Marginalia sidenotes, Source drawer, and Equations tab), Compare matrix, Project studio, Research gaps, Library (catalogue cards, ProgressLine, undo toast), Connect, Settings, and `⌘K` Command bar. See [`design-system.md`](design-system.md).
+- Restyled Manifest V3 Chrome extension (popup catalogue card + side panel) using the same shared tokens and bundled self-hosted Fontsource fonts without changing manifest permissions.
+- Playwright offline E2E suite and automated `@axe-core/playwright` WCAG AA verification across all 9 web pages in both themes (0 violations).
 - Shared evidence/badge/warning UI under `shared/`, used by both browser
   clients.
 - Security review and fixes for cross-user isolation, project-root confinement,
@@ -53,35 +55,46 @@ The P0 vertical slice and the Phase 4/5 extensions are built:
 | `pip-audit` | Added to the `dev` extras | Make the dependency audit reproducible. |
 | Alembic paths | `script_location` and `prepend_sys_path` use `%(here)s` | `alembic -c backend/alembic.ini` now works from the repository root. |
 | Docker image | Copies `demo/` and receives the same token/pepper env vars | The full Compose stack can run the demo project and share a token with a local MCP server. |
+| `@fontsource/libre-caslon-display` | Self-hosted display serif font | Phase 3 typography without runtime Google Fonts requests. |
+| `@fontsource-variable/source-serif-4` | Self-hosted variable reading serif font (optical-size axis) | Phase 3 reading copy, summaries, and excerpts. |
+| `@fontsource/ibm-plex-sans` | Self-hosted UI sans-serif font | Phase 3 navigation, labels, forms, and table headers. |
+| `@fontsource/ibm-plex-mono` | Self-hosted monospace font | Phase 3 arXiv IDs, DOIs, page numbers, chunk IDs, and metrics. |
+| `motion` | Component and layout transitions | Phase 3 signature evidence-trail, drawer, and matrix transitions. |
+| `@phosphor-icons/react` | Light-weight icon family | Phase 3 restrained iconography alongside text labels. |
+| `@radix-ui/react-{dialog,popover,tooltip,tabs,select,toast}` | Accessible unstyled UI primitives | Phase 3 keyboard/ARIA-compliant dialogs, drawers, tabs, selects, and toasts. |
+| `@tanstack/react-query` | Server-state caching and job polling | Phase 3/4 API queries and async ingestion job polling. |
+| `@playwright/test` | End-to-end browser test runner (`devDependencies`) | Phase 6 offline E2E verification and responsive screenshot checks. |
+| `@axe-core/playwright` | Automated WCAG AA accessibility checker (`devDependencies`) | Phase 6 automated axe checks across all pages in both themes. |
 
 ## Not built or not run
 
 | Item | Status | What is needed |
 | --- | --- | --- |
 | Prompt 13 evaluation run | Not run | A filled `eval/annotations.csv` (human annotations, no invented values), a running PostgreSQL/pgvector stack, and the demo papers ingested. Then `python -m eval.harness --gold --annotations eval/annotations.csv`. |
-| `docs/evaluation-report.md` | Not produced | The report requires the run above. The harness intentionally reports `UNANNOTATED` rather than estimating. |
-| Clean `docker compose up` from scratch | Not verified in this session | Docker Desktop was not running. The Compose file, Dockerfile and `.dockerignore` were updated, but the image build and full PostgreSQL/API stack need a machine with Docker. |
-| Claude Code per-tool matrix | Not rerun on 4-5 December | The 2 December 2026 connection check is recorded in [`clients.md`](clients.md) and [`mcp-setup.md`](mcp-setup.md). Run the demo prompts in Claude Code to refresh the matrix. |
-| Antigravity IDE/desktop app | Not tested | Only the Antigravity CLI 1.5.24 was tested. The IDE and desktop app may use a different config path or UI. |
-| Manual browser extension checklist | Not run | Follow [`extension-testing.md`](extension-testing.md) in a real Chrome profile. The extension builds and typechecks, but a human still needs to load it and click through the tabs. |
+| `docs/evaluation-report.md` | Produced (sample run) | Sample run (`d83a8d484d084584a6aeb0f509fb51b6`, extractive) recorded; gold set and controlled experiment remain `UNANNOTATED` until humans fill `eval/annotations.csv` and run participants. |
+| Clean `docker compose up` from scratch | Not verified on this host | `docker` is not installed on this machine (`where.exe docker` returned not found). `docker-compose.yml`, `web/Dockerfile`, and `web/nginx.conf` were added, but the composed build was not run. |
+| Claude Code per-tool matrix | Connection verified (`2.1.220`) | `claude mcp list` shows `√ Connected`; `claude -p` returned `Not logged in · Please run /login`, so per-tool calls were not run. |
+| Antigravity IDE/desktop app | Config registered | Registered in `~/.gemini/config/mcp_config.json`; live IDE session restart was not performed. All 15 tools, 2 resources, and 3 prompts passed via Python MCP stdio client. |
+| Manual browser extension checklist | Manual — not run | Unpacked extension loading is not available in the automated browser environment; marked manual — not run in [`extension-testing.md`](extension-testing.md). |
 | Deployment / push | Not done | All commits are local. No hosting, TLS, reverse proxy or production secrets were configured. |
 
 ## Test status on this build
 
 | Check | Result |
 | --- | --- |
-| Backend `pytest` | 129 passed, 1 warning (PyMuPDF `fitz` deprecation) |
+| Backend `pytest` | 130 passed, 1 skipped, 1 warning (PyMuPDF `fitz` deprecation) |
 | Backend `ruff` | All checks passed |
 | Web `npm run typecheck` | Passed |
-| Web `npm test` | 2 files, 7 tests passed |
-| Web `npm run build` | Passed |
+| Web `npm test` | 3 files, 11 tests passed |
+| Web `npm run build` | Passed (code-split routes + bundled fonts) |
+| Web Playwright E2E + axe WCAG AA | 2 passed (offline E2E flow + 0 axe violations across 9 routes in light & dark) |
 | Extension `npm run typecheck` | Passed |
-| Extension `npm run build` | Passed |
+| Extension `npm run build` | Passed (bundled fonts + `shared/styles/`) |
 | `pip-audit` | No known vulnerabilities; local `researchbridge` package skipped |
 | `npm audit` (web) | 0 vulnerabilities |
 | `npm audit` (extension) | 0 vulnerabilities |
-| Eval harness | CLI loads (`python -m eval.harness --help`); full run not performed (see above) |
-| Docker Compose | `docker compose config` validates; stack not started (see above) |
+| Eval harness | Sample run (`d83a8d484d084584a6aeb0f509fb51b6`) recorded in [`evaluation-report.md`](evaluation-report.md); gold metrics `UNANNOTATED` |
+| Docker Compose | `docker` CLI not installed on this host; Compose file + `web/Dockerfile` updated, stack build not run |
 
 The backend tests use SQLite with hash embeddings and the extractive provider.
 They do not exercise the PostgreSQL/pgvector path, a real LLM provider or the

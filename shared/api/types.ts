@@ -254,3 +254,42 @@ export interface IngestPendingData {
 export interface UploadData extends IngestPendingData {
   paper: PaperOut;
 }
+
+export interface ProjectFileRead {
+  path: string;
+  bytes: number;
+  reason: string;
+}
+
+export interface ProjectFileSkipped {
+  path: string;
+  reason: string;
+}
+
+export interface ProjectAnalysis {
+  summary: string;
+  stack: string[];
+  task_type: string;
+  existing_methods: string[];
+  apparent_gaps: string[];
+  files_read: ProjectFileRead[];
+  files_skipped: ProjectFileSkipped[];
+  read_policy: string;
+  provenance: "ai_suggested";
+}
+
+export interface ImprovementSuggestion {
+  suggestion: string;
+  authors_statement: string;
+  future_scope: FutureScopeItem;
+  project_fact: string;
+  benefit: string;
+  effort: "small" | "medium" | "large";
+  related_papers: SourceRef[];
+  provenance: "ai_suggested";
+}
+
+export interface SuggestionsData {
+  project_summary: string;
+  suggestions: ImprovementSuggestion[];
+}
