@@ -151,7 +151,7 @@ The MCP server exposes 15 tools, 2 resources (`library://papers`, `paper://{pape
 
 See [`docs/clients.md`](docs/clients.md) and [`docs/mcp-setup.md`](docs/mcp-setup.md) for client configuration JSON and transcripts.
 
-## Tests, accessibility, and evaluation
+## Tests, Accessibility, and Evaluation
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
