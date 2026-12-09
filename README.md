@@ -1,6 +1,6 @@
 # ResearchBridge
 
-MCP-based research intelligence for AI coding agents and researchers: academic search across four sources, PDF ingestion, pgvector retrieval, evidence-verified extractions, comparison matrices, grounded project suggestions, FastAPI REST API, MCP server (stdio + Streamable HTTP), React web app, and Manifest V3 Chrome extension. Team 31, REVA University.
+MCP-based research intelligence for AI coding agents and researchers: academic search across four sources, PDF ingestion, pgvector retrieval, evidence-verified extractions, comparison matrices, grounded project suggestions, FastAPI REST API, MCP server (stdio + Streamable HTTP), React web app, and Manifest V3 Chrome extension.
 
 ## Architecture
 
